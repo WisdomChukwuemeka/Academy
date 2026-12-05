@@ -146,6 +146,13 @@ export default function CourseDetails() {
                       <p className="text-gray-500">{course.duration}</p>
                     </div>
                   </li>
+                  <li className="flex items-center gap-3">
+                    <i className="bi bi-cash text-red-500 text-lg"></i>
+                    <div>
+                      <p className="font-medium">Tuition</p>
+                      <p className="text-gray-500">₦{course.price.toLocaleString("en-NG")}</p>
+                    </div>
+                  </li>
 
                   <li className="flex items-center gap-3">
                     <i className="bi bi-book text-red-500 text-lg"></i>

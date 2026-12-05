@@ -84,28 +84,7 @@ export default function FeaturedCoursesSection() {
                   {course.desc}
                 </p>
 
-                {/* Footer Info */}
-                <div className="mt-auto pt-6 border-t border-gray-50 flex items-center justify-between">
-                  <div className="flex flex-col">
-                    <span className="text-[10px] text-gray-400 uppercase font-bold">Duration</span>
-                    <span className="text-sm font-semibold text-gray-900">
-                      {course.weeks} Weeks
-                    </span>
-                  </div>
-                  
-                  <div className="flex flex-col text-right items-end">
-                    <span className="text-[10px] text-gray-400 uppercase font-bold">Tuition</span>
-                    <span className="text-sm font-bold text-gray-900">
-                      ₦{course.price.toLocaleString("en-NG")}
-                    </span>
-                    {/* NEW: Installment Option Tag */}
-                    <span className="text-[9px] font-bold text-blue-950 bg-blue-100 border border-blue-200/60 px-1.5 py-0.5 rounded-md mt-1 tracking-wide uppercase">
-                      Installments Available
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-4 w-full bg-red-600 group-hover:bg-red-700 text-white  group-hover:text-white text-center py-3 rounded-xl font-bold text-sm transition-all">
+                <div className="mt-auto w-full bg-red-600 group-hover:bg-red-700 text-white  group-hover:text-white text-center py-3 rounded-xl font-bold text-sm transition-all">
                   View Course Details
                 </div>
               </div>
