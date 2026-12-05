@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   MapPin,
   Search,
@@ -211,19 +211,6 @@ const JOBS = [
     deadline: null,
   },
   {
-    id: 15,
-    title: "Graphic Designer",
-    company: "Centre for Democracy and Development (CDD-West Africa)",
-    location: "Abuja",
-    locations: ["Abuja"],
-    type: "Contract · 6 weeks",
-    salary: null,
-    category: "Graphic Design",
-    url: "https://www.myjobnigeria.com/jobs/graphic-designer-at-centre-for-democracy-and-development-cdd-west-africa-abuja/",
-    source: "MyJobNigeria",
-    deadline: "Apply by 6 Dec 2026",
-  },
-  {
     id: 16,
     title: "Graphics Designer",
     company: "Edukom HR Solutions Limited",
@@ -261,19 +248,6 @@ const JOBS = [
     url: "https://www.jobberman.com/listings/uiux-designer-8mnd4z",
     source: "Jobberman",
     deadline: null,
-  },
-  {
-    id: 19,
-    title: "UI/UX, Data Visualisation & Product Design Specialist",
-    company: "Ascentech Services Limited",
-    location: "Oyo",
-    locations: ["Oyo"],
-    type: "Full Time",
-    salary: "₦300,000 – ₦400,000/month",
-    category: "UI/UX Design",
-    url: "https://www.myjobmag.com/job/ui-ux-data-visualisation-and-product-design-specialist-ascentech-services-limited",
-    source: "MyJobMag",
-    deadline: "Apply by 7 Dec 2026",
   },
   {
     id: 20,
@@ -346,6 +320,14 @@ export default function JobsPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [location, setLocation] = useState("All Locations");
+  const [page, setPage] = useState(1);
+
+  const PAGE_SIZE = 8;
+
+  // Back to page 1 whenever the search or filters change.
+  useEffect(() => {
+    setPage(1);
+  }, [query, category, location]);
 
   const filteredJobs = JOBS.filter((job) => {
     const q = query.trim().toLowerCase();
@@ -360,15 +342,22 @@ export default function JobsPage() {
     return matchesQuery && matchesCategory && matchesLocation;
   });
 
+  const totalPages = Math.max(1, Math.ceil(filteredJobs.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedJobs = filteredJobs.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  );
+
   return (
     <div className="min-h-screen bg-gray-50 font-sans">
       {/* HERO */}
-      <div className="bg-linear-to-r from-red-900 via-red-800 to-red-700 pb-24 pt-16 px-4">
+      <div className="bg-linear-to-r from-red-900 via-red-800 to-red-700 pb-20 pt-12 sm:pb-24 sm:pt-16 px-4">
         <div className="max-w-7xl mx-auto text-center space-y-4">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
             Find Your Next <span className="text-orange-200">Tech Role</span>
           </h1>
-          <p className="text-red-100 text-lg md:text-xl max-w-2xl mx-auto">
+          <p className="text-red-100 text-base sm:text-lg md:text-xl max-w-2xl mx-auto">
             Real, open tech jobs in Nigeria, matched to the skills we teach at
             Scippra. Tap a job to apply on the employer&apos;s own site.
           </p>
@@ -426,7 +415,7 @@ export default function JobsPage() {
       {/* JOB LIST */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-4">
-          <h2 className="text-xl font-bold text-gray-900">
+          <h2 className="text-lg sm:text-xl font-bold text-gray-900">
             {filteredJobs.length} open{" "}
             {filteredJobs.length === 1 ? "role" : "roles"} in Nigeria
           </h2>
@@ -436,24 +425,25 @@ export default function JobsPage() {
         </div>
 
         {filteredJobs.length > 0 ? (
+          <>
           <div className="space-y-4">
-            {filteredJobs.map((job) => (
+            {pagedJobs.map((job) => (
               <div
                 key={job.id}
-                className="group bg-white rounded-2xl shadow-sm hover:shadow-lg border border-gray-100 hover:border-red-100 transition-all duration-300 p-6 flex flex-col sm:flex-row gap-6 items-start sm:items-center relative overflow-hidden"
+                className="group bg-white rounded-2xl shadow-sm hover:shadow-lg border border-gray-100 hover:border-red-100 transition-all duration-300 p-5 sm:p-6 flex flex-col gap-4 sm:flex-row sm:gap-6 items-start sm:items-center relative overflow-hidden"
               >
                 <div className="absolute left-0 top-0 bottom-0 w-1 bg-red-600 scale-y-0 group-hover:scale-y-100 transition-transform origin-bottom"></div>
 
-                <div className="h-14 w-14 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 border border-red-100 group-hover:bg-red-600 group-hover:text-white transition-colors duration-300">
+                <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 border border-red-100 group-hover:bg-red-600 group-hover:text-white transition-colors duration-300">
                   <Briefcase size={24} />
                 </div>
 
-                <div className="flex-1 space-y-2 w-full">
+                <div className="flex-1 space-y-2 w-full min-w-0">
                   <a
                     href={job.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-lg font-bold text-gray-900 group-hover:text-red-700 transition-colors line-clamp-1"
+                    className="block text-base sm:text-lg font-bold text-gray-900 group-hover:text-red-700 transition-colors line-clamp-2 sm:line-clamp-1 break-words"
                   >
                     {job.title}
                   </a>
@@ -499,12 +489,12 @@ export default function JobsPage() {
                   </p>
                 </div>
 
-                <div className="w-full sm:w-auto mt-2 sm:mt-0 flex shrink-0">
+                <div className="w-full sm:w-auto mt-1 sm:mt-0 flex shrink-0">
                   <a
                     href={job.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full text-center bg-red-600 hover:bg-red-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition-colors duration-200 flex items-center justify-center gap-1.5"
+                    className="w-full text-center bg-red-600 hover:bg-red-700 text-white px-6 py-3 sm:py-2.5 rounded-xl text-sm font-semibold transition-colors duration-200 flex items-center justify-center gap-1.5"
                   >
                     View &amp; Apply <ArrowUpRight size={15} />
                   </a>
@@ -512,6 +502,53 @@ export default function JobsPage() {
               </div>
             ))}
           </div>
+
+          {/* PAGINATION */}
+          {totalPages > 1 && (
+            <nav
+              className="mt-8 flex flex-col items-center gap-3"
+              aria-label="Job pages"
+            >
+              <p className="text-sm text-gray-500 text-center">
+                Showing {(currentPage - 1) * PAGE_SIZE + 1}–
+                {Math.min(currentPage * PAGE_SIZE, filteredJobs.length)} of{" "}
+                {filteredJobs.length} roles
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <button
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={currentPage === 1}
+                  className="min-h-11 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-colors bg-white text-gray-700 border-gray-200 hover:border-red-300 hover:text-red-700 disabled:opacity-40 disabled:pointer-events-none"
+                >
+                  Previous
+                </button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                  (n) => (
+                    <button
+                      key={n}
+                      onClick={() => setPage(n)}
+                      aria-current={n === currentPage ? "page" : undefined}
+                      className={
+                        n === currentPage
+                          ? "min-h-11 min-w-11 px-3.5 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold"
+                          : "min-h-11 min-w-11 px-3.5 py-2.5 rounded-xl border bg-white text-gray-700 border-gray-200 hover:border-red-300 hover:text-red-700 text-sm font-semibold transition-colors"
+                      }
+                    >
+                      {n}
+                    </button>
+                  )
+                )}
+                <button
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages}
+                  className="min-h-11 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-colors bg-white text-gray-700 border-gray-200 hover:border-red-300 hover:text-red-700 disabled:opacity-40 disabled:pointer-events-none"
+                >
+                  Next
+                </button>
+              </div>
+            </nav>
+          )}
+          </>
         ) : (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 flex flex-col items-center justify-center text-center">
             <div className="bg-gray-50 p-6 rounded-full mb-4">
