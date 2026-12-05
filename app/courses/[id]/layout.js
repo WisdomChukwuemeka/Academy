@@ -19,7 +19,9 @@ export async function generateMetadata({ params }) {
   // AI Prompt Engineering targets the exact phrases people search for.
   if (course.id === 6) {
     return {
-      title: "AI Prompt Engineering in Port Harcourt",
+      title: {
+        absolute: "AI Prompt Engineering in Port Harcourt | Scippra Tech Academy",
+      },
       description:
         "Learn AI prompt engineering in Port Harcourt at Scippra Tech Academy. A one month practical course for ₦50,000, physical or online, that teaches you how to write prompts for ChatGPT and other AI tools to create content, automate tasks and boost productivity.",
       keywords: [
@@ -65,7 +67,9 @@ export async function generateMetadata({ params }) {
   const description = `${clean(course.desc)} A ${duration} course at Scippra Tech Academy in Port Harcourt for ${price}.`;
 
   return {
-    title,
+    title: {
+      absolute: `${title} | Scippra Tech Academy`,
+    },
     description,
     keywords: [
       clean(course.title.toLowerCase()),
