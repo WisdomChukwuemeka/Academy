@@ -23,26 +23,44 @@ export const metadata = {
   metadataBase: new URL("https://www.scippra.com"),
 
   title: {
-    default: "Scippra | Digital IT Training Academy, Data & AI Skill Development",
-    template: "%s | Scippra",
+    default: "Scippra Tech Academy | Learn AI Prompt Engineering and Tech Skills in Port Harcourt",
+    template: "%s | Scippra Tech Academy",
   },
 
   description:
-    "Scippra is a modern learning platform delivering industry focused IT training in data analytics, graphic design, machine learning, artificial intelligence, Power BI, and software engineering. Gain practical, career ready tech expertise.",
+    "Learn AI prompt engineering, web development, data analysis, video editing, graphic design and UI/UX at Scippra Tech Academy in Port Harcourt, Nigeria. Practical tech courses, physical or online.",
 
   keywords: [
   // Brand-focused
   "scippra",
+  "Scippra Tech Academy",
   "Scippra online courses",
   "Scippra IT training",
-  "Scippra tech academy",
-  "Scippra learning platform",
+  "Scippra tech academy Port Harcourt",
+  "scippra.com",
 
-  // Core search intent
-  "online IT courses",
-  "learn IT skills online",
-  "technology training platform",
-  "professional tech courses",
+  // Core search intent: AI prompt engineering
+  "AI prompt engineering",
+  "AI prompt engineering in Port Harcourt",
+  "AI prompt engineering Port Harcourt",
+  "learn AI prompt engineering",
+  "AI prompt engineering course Nigeria",
+  "ChatGPT course Port Harcourt",
+  "learn AI in Nigeria",
+
+  // Location
+  "tech academy Port Harcourt",
+  "tech training Port Harcourt",
+  "IT training Port Harcourt Nigeria",
+  "learn tech skills Port Harcourt",
+
+  // Courses
+  "web development training Port Harcourt",
+  "data analysis course Port Harcourt",
+  "video editing course Port Harcourt",
+  "graphic design course Port Harcourt",
+  "UI UX design course Port Harcourt",
+  "online IT courses Nigeria",
 
   // Data & AI
   "data analysis courses online",
@@ -59,7 +77,7 @@ export const metadata = {
 
   // Career-focused
   "tech skills for jobs",
-  "career-focused IT training",
+  "career focused IT training",
   "digital skills learning platform",
   "learn tech skills online",
 ],
@@ -76,33 +94,33 @@ export const metadata = {
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
-      { url: "/logo.png", type: "image/png" },
+      { url: "/logo/logo.png", type: "image/png" },
     ],
-    apple: "/logo.png",
+    apple: "/logo/logo.png",
   },
 
   openGraph: {
-    title: "Scippra | Build High-Demand Technology Skills",
+    title: "Scippra Tech Academy | Learn AI Prompt Engineering and Tech Skills in Port Harcourt",
     description:
-      "Advance your tech career through professionally curated courses in data science, AI, and software development.",
+      "Learn AI prompt engineering, web development, data analysis, video editing, graphic design and UI/UX at Scippra Tech Academy in Port Harcourt, Nigeria. Practical tech courses, physical or online.",
     url: "https://www.scippra.com",
-    siteName: "Scippra",
+    siteName: "Scippra Tech Academy",
     type: "website",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Scippra Digital Learning Platform",
+        alt: "Scippra Tech Academy in Port Harcourt",
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Scippra | Build High-Demand Technology Skills",
+    title: "Scippra Tech Academy | Learn AI Prompt Engineering and Tech Skills in Port Harcourt",
     description:
-      "Professionally guided IT training crafted to equip learners with practical, real-world technology skills.",
+      "Practical tech courses in Port Harcourt and online: AI prompt engineering, web development, data analysis, video editing, graphic design and UI/UX.",
     images: ["/og-image.png"],
   },
 
@@ -116,6 +134,11 @@ export const metadata = {
       "max-snippet": -1,
       "max-video-preview": -1,
     },
+  },
+
+  other: {
+    "geo.region": "NG-RI",
+    "geo.placename": "Port Harcourt, Rivers State, Nigeria",
   },
 };
 

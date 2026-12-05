@@ -1,4 +1,3 @@
-import Head from "next/head";
 import Image from "next/image";
 import AboutImage from "../../public/about/one.png";
 import AboutImageTwo from "../../public/about/two.png";
@@ -24,18 +23,18 @@ export const metadata = {
   openGraph: {
     title: "About Scippra | Our Mission & Vision",
     description:
-      "Learn how Scippra helps professionals build real-world skills in data analytics, AI and software development.",
+      "Learn how Scippra helps professionals build real world skills in data analytics, AI and software development.",
     url: "https://www.scippra.com/about",
     siteName: "Scippra",
-    images:[
+    type: "article",
+    images: [
       {
-        url: "/about/one.png",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Students learning at Scippra",
+        alt: "Scippra Tech Academy in Port Harcourt",
       },
     ],
-    type: "article",
   },
 
   twitter: {
@@ -43,21 +42,13 @@ export const metadata = {
     title: "About Scippra",
     description:
       "Learn about Scippra’s mission to teach modern digital skills and technology.",
-    images: ["/about/one.png"],
+    images: ["/og-image.png"],
   },
 };
 
 export default function About() {
   return (
     <div className="bg-gray-50 min-h-screen">
-      <Head>
-        <title>About Scippra | Learn Data & AI Skills</title>
-        <meta
-          name="description"
-          content="Scippra offers hands-on training in Data Analysis, Machine Learning, and AI to help you launch a career in tech."
-        />
-      </Head>
-
       {/* HERO SECTION */}
       <header className="relative bg-linear-to-b from-indigo-100/60 to-gray-50 pt-20 pb-16 px-6 text-center">
         <div className="max-w-3xl mx-auto">

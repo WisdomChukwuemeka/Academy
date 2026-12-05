@@ -2,9 +2,45 @@ import Head from "next/head";
 import ContactForm from "./ContactForm";
 
 export const metadata = {
-  title: "Contact Scippra | Get Support or Ask Questions",
-  description: "Contact Scippra for course enquiries, support, or partnerships...",
-  // ... (keep the rest of your metadata exactly as is)
+  title: {
+    absolute: "Contact Scippra Tech Academy in Port Harcourt",
+  },
+  description:
+    "Contact Scippra Tech Academy in Port Harcourt for course enquiries, support or partnerships. Visit #2 Salvation Close, off 114 Rumpokwu Eneka Road, call +234 905 998 7650 or email scippra@gmail.com.",
+  keywords: [
+    "contact Scippra",
+    "Scippra Tech Academy Port Harcourt",
+    "Scippra Tech Academy address",
+    "Scippra phone number",
+    "Scippra email",
+    "tech academy Port Harcourt contact",
+  ],
+  alternates: {
+    canonical: "https://www.scippra.com/contact",
+  },
+  openGraph: {
+    title: "Contact Scippra Tech Academy in Port Harcourt | Scippra Tech Academy",
+    description:
+      "Contact Scippra Tech Academy in Port Harcourt for course enquiries, support or partnerships. Visit #2 Salvation Close, off 114 Rumpokwu Eneka Road, call +234 905 998 7650 or email scippra@gmail.com.",
+    url: "https://www.scippra.com/contact",
+    siteName: "Scippra Tech Academy",
+    type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Scippra Tech Academy in Port Harcourt",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Contact Scippra Tech Academy in Port Harcourt | Scippra Tech Academy",
+    description:
+      "Contact Scippra Tech Academy in Port Harcourt for course enquiries, support or partnerships. Call +234 905 998 7650 or email scippra@gmail.com.",
+    images: ["/og-image.png"],
+  },
 };
 
 export default function Contact() {

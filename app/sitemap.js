@@ -25,6 +25,12 @@ export default function sitemap() {
       priority: 0.8,
     },
     {
+      url: "https://www.scippra.com/jobs",
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
       url: "https://www.scippra.com/courses/1",
       lastModified: new Date(),
       changeFrequency: "monthly",
