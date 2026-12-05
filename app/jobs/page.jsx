@@ -1,542 +1,547 @@
-// "use client";
-
-// import { useState, useEffect, FormEvent } from "react";
-// import {
-//   MapPin,
-//   Search,
-//   Briefcase,
-//   Clock,
-//   Building2,
-//   Layers,
-//   ChevronRight,
-//   Filter,
-//   SearchX,
-// } from "lucide-react";
-
-// export default function JobsPage() {
-//  const [jobs, setJobs] = useState([]);
-//   const [titleQuery, setTitleQuery] = useState("");
-//   const [locationQuery, setLocationQuery] = useState("Lagos");
-//   const [loading, setLoading] = useState(false);
-//   const [hasSearched, setHasSearched] = useState(false);
-
-//   const fetchJobs = async (e) => {
-//     if (e) e.preventDefault();
-
-//     setLoading(true);
-//     setHasSearched(true);
-
-//     try {
-//       const res = await fetch(
-//         `/api/jobs?keywords=${encodeURIComponent(
-//           titleQuery || "software developer"
-//         )}&location=${encodeURIComponent(locationQuery)}`
-//       );
-
-//       if (!res.ok) throw new Error("Failed to fetch jobs");
-
-//       const data = await res.json();
-
-//       console.log("API RESPONSE:", data);
-
-//       setJobs(data.jobs || []);
-//     } catch (error) {
-//       console.error("Error fetching jobs:", error);
-//       setJobs([]);
-//     }
-
-//     setLoading(false);
-//   };
-
-//   useEffect(() => {
-//     fetchJobs();
-//   }, []);
-
-//   return (
-//     <div className="min-h-screen bg-gray-50 font-sans">
-//       {/* 
-//         ========================================
-//         HERO SECTION
-//         ========================================
-//       */}
-//       <div className="bg-linear-to-r from-red-900 via-red-850 to-red-800 pb-24 pt-16 px-4">
-//         <div className="max-w-7xl mx-auto text-center space-y-4">
-//           <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-//             Find Your Next <span className="text-orange-200">Tech Role</span>
-//           </h1>
-//           <p className="text-indigo-200 text-lg md:text-xl max-w-2xl mx-auto">
-//             Discover thousands of job opportunities across top companies and
-//             startups in your area.
-//           </p>
-//         </div>
-//       </div>
-
-//       {/* 
-//         ========================================
-//         FLOATING SEARCH BAR
-//         ========================================
-//       */}
-//       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-10">
-//         <form
-//           onSubmit={fetchJobs}
-//           className="bg-white rounded-2xl shadow-xl p-3 flex flex-col md:flex-row gap-3 border border-gray-100"
-//         >
-//           <div className="flex items-center gap-3 w-full bg-gray-50 rounded-xl px-4 py-3 border border-transparent focus-within:border-red-500 focus-within:bg-white transition-all">
-//             <Search size={20} className="text-red-500 shrink-0" />
-//             <input
-//               type="text"
-//               placeholder="Job title, keywords, or company"
-//               value={titleQuery}
-//               onChange={(e) => setTitleQuery(e.target.value)}
-//               className="w-full bg-transparent outline-none text-gray-800 placeholder-gray-400"
-//             />
-//           </div>
-
-//           <div className="hidden md:block w-px bg-gray-200 my-2"></div>
-
-//           <div className="flex items-center gap-3 w-full bg-gray-50 rounded-xl px-4 py-3 border border-transparent focus-within:border-red-500 focus-within:bg-white transition-all">
-//             <MapPin size={20} className="text-red-500 shrink-0" />
-//             <input
-//               type="text"
-//               placeholder="City, state, or country"
-//               value={locationQuery}
-//               onChange={(e) => setLocationQuery(e.target.value)}
-//               className="w-full bg-transparent outline-none text-gray-800 placeholder-gray-400"
-//             />
-//           </div>
-
-//           <button
-//             type="submit"
-//             disabled={loading}
-//             className="bg-indigo-900 hover:bg-indigo-800 text-white px-8 py-3 rounded-xl font-medium transition-colors shadow-md shadow-red-600/20 disabled:opacity-70 flex items-center justify-center min-w-[140px]"
-//           >
-//             {loading ? (
-//               <span className="flex items-center gap-2">
-//                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-//                 Searching
-//               </span>
-//             ) : (
-//               "Search Jobs"
-//             )}
-//           </button>
-//         </form>
-//       </div>
-
-//       {/* 
-//         ========================================
-//         MAIN CONTENT LAYOUT
-//         ========================================
-//       */}
-//       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-//         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          
-//           {/* LEFT SIDEBAR */}
-//           <aside className="lg:col-span-3 space-y-6">
-//             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden sticky top-6">
-//               <div className="bg-gray-50/50 px-5 py-4 border-b border-gray-100 flex items-center gap-2">
-//                 <Filter size={18} className="text-red-600" />
-//                 <h3 className="font-semibold text-gray-800">Popular Categories</h3>
-//               </div>
-//               <ul className="divide-y divide-gray-50 text-sm text-gray-600">
-//                 {[
-//                   "Software Engineering",
-//                   "Frontend Development",
-//                   "Backend Development",
-//                   "Data Science & Analytics",
-//                   "UI/UX Design",
-//                   "DevOps & Cloud",
-//                   "Product Management",
-//                 ].map((cat, i) => (
-//                   <li
-//                     key={i}
-//                     onClick={() => {
-//                       setTitleQuery(cat);
-//                       // Auto trigger search with slight delay for state to update 
-//                       // (Ideally, refactor to pass query directly to fetchJobs)
-//                     }}
-//                     className="px-5 py-3 hover:bg-red-50 hover:text-red-700 cursor-pointer transition-colors flex items-center justify-between group"
-//                   >
-//                     {cat}
-//                     <ChevronRight size={14} className="opacity-0 group-hover:opacity-100 transition-opacity" />
-//                   </li>
-//                 ))}
-//               </ul>
-//             </div>
-//           </aside>
-
-//           {/* JOB FEED */}
-//           <main className="lg:col-span-9 space-y-6">
-            
-//             <div className="flex justify-between items-center mb-4">
-//               <h2 className="text-xl font-bold text-gray-900">
-//                 {hasSearched ? `Job Results` : `Recommended Jobs`}
-//               </h2>
-//               {!loading && jobs.length > 0 && (
-//                 <span className="text-sm font-medium text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
-//                   {jobs.length} jobs found
-//                 </span>
-//               )}
-//             </div>
-
-//             {loading ? (
-//               // SKELETON LOADERS
-//               <div className="space-y-4">
-//                 {[...Array(4)].map((_, idx) => (
-//                   <div key={idx} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-6 items-start sm:items-center animate-pulse">
-//                     <div className="w-14 h-14 bg-gray-200 rounded-xl shrink-0"></div>
-//                     <div className="flex-1 space-y-3 w-full">
-//                       <div className="h-5 bg-gray-200 rounded-md w-3/4"></div>
-//                       <div className="h-4 bg-gray-100 rounded-md w-1/2"></div>
-//                       <div className="flex gap-2 mt-2">
-//                         <div className="h-6 bg-gray-100 rounded-full w-20"></div>
-//                         <div className="h-6 bg-gray-100 rounded-full w-24"></div>
-//                       </div>
-//                     </div>
-//                     <div className="h-10 bg-gray-200 rounded-xl w-full sm:w-32 mt-4 sm:mt-0"></div>
-//                   </div>
-//                 ))}
-//               </div>
-//             ) : jobs.length > 0 ? (
-//               // ACTUAL JOB CARDS
-//               <div className="space-y-4">
-//                 {jobs.map((job, index) => (
-//                   <div
-//                     key={index}
-//                     className="group bg-white rounded-2xl shadow-sm hover:shadow-lg border border-gray-100 hover:border-red-100 transition-all duration-300 p-6 flex flex-col sm:flex-row gap-6 items-start sm:items-center relative overflow-hidden"
-//                   >
-//                     {/* Hover Left Border Accent */}
-//                     <div className="absolute left-0 top-0 bottom-0 w-1 bg-red-600 scale-y-0 group-hover:scale-y-100 transition-transform origin-bottom"></div>
-
-//                     {/* Icon / Avatar Placeholder */}
-//                     <div className="h-14 w-14 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 border border-red-100 group-hover:bg-red-600 group-hover:text-white transition-colors duration-300">
-//                       <Briefcase size={24} />
-//                     </div>
-
-//                     {/* Job Details */}
-//                     <div className="flex-1 space-y-2 w-full">
-//                       <a 
-//                         href={job.url} 
-//                         target="_blank" 
-//                         rel="noopener noreferrer"
-//                         className="text-lg font-bold text-gray-900 group-hover:text-red-700 transition-colors line-clamp-1"
-//                       >
-//                         {job.title}
-//                       </a>
-
-//                       <p className="text-sm text-gray-700 font-medium flex items-center gap-1.5">
-//                         <Building2 size={16} className="text-gray-400" />
-//                         {job.company}
-//                       </p>
-
-//                       <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-gray-500 pt-1">
-//                         <span className="flex items-center gap-1 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-100">
-//                           <MapPin size={13} className="text-red-500" /> 
-//                           {job.locations || job.location || "Remote"}
-//                         </span>
-
-//                         {job.date && (
-//                           <span className="flex items-center gap-1 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-100">
-//                             <Clock size={13} className="text-red-500" /> 
-//                             {job.date}
-//                           </span>
-//                         )}
-//                       </div>
-//                     </div>
-
-//                     {/* Actions */}
-//                     <div className="w-full sm:w-auto mt-2 sm:mt-0 flex shrink-0">
-//                       <a
-//                         href={job.url}
-//                         target="_blank"
-//                         rel="noopener noreferrer"
-//                         className="w-full text-center bg-gray-50 hover:bg-red-600 text-red-700 hover:text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition-colors duration-200 border border-gray-200 hover:border-red-600"
-//                       >
-//                         View & Apply
-//                       </a>
-//                     </div>
-//                   </div>
-//                 ))}
-//               </div>
-//             ) : (
-//               // EMPTY STATE
-//               <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 flex flex-col items-center justify-center text-center">
-//                 <div className="bg-gray-50 p-6 rounded-full mb-4">
-//                   <SearchX size={48} className="text-gray-400" />
-//                 </div>
-//                 <h3 className="text-xl font-bold text-gray-900 mb-2">No jobs found</h3>
-//                 <p className="text-gray-500 max-w-md">
-//                   We couldn't find any jobs matching "{titleQuery}" in "{locationQuery}". 
-//                   Try adjusting your search terms or location.
-//                 </p>
-//                 <button 
-//                   onClick={() => {
-//                     setTitleQuery("");
-//                     setLocationQuery("Nigeria");
-//                   }}
-//                   className="mt-6 text-red-600 font-medium hover:underline flex items-center gap-1"
-//                 >
-//                   Clear search filters <ChevronRight size={16} />
-//                 </button>
-//               </div>
-//             )}
-//           </main>
-
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
-
-
-
-
-
-
 "use client";
 
-import { useState, useEffect } from "react";
-import { jobs } from "../localAPI/api";
-import { 
-  MapPin, 
-  Layers, 
-  Search, 
-  User, 
-  Clock, 
-  Briefcase, 
-  MailOpen, 
-  Sparkles 
+import { useState } from "react";
+import {
+  MapPin,
+  Search,
+  Briefcase,
+  Clock,
+  Building2,
+  SearchX,
+  Banknote,
+  ArrowUpRight,
 } from "lucide-react";
 
+const CATEGORIES = [
+  "All",
+  "Video Editing",
+  "Web Development",
+  "Data Analysis",
+  "Graphic Design",
+  "UI/UX Design",
+  "AI & Prompt Engineering",
+];
+
+const LOCATIONS = ["All Locations", "Lagos", "Abuja", "Oyo", "Remote", "Nigeria"];
+
+// Real, open jobs in Nigeria, centred on the skills Scippra teaches.
+// Every apply link was verified live on 5 December 2026.
+// Salaries are shown only where the employer listed one.
+const JOBS = [
+  {
+    id: 1,
+    title: "Freelance Video Editor",
+    company: "Perry Vista",
+    location: "Nigeria",
+    locations: ["Nigeria"],
+    type: "Contract & Temporary",
+    salary: "₦150,000 – ₦200,000+/week",
+    category: "Video Editing",
+    url: "https://www.jobberman.com/listings/freelance-video-editor-qzggxp",
+    source: "Jobberman",
+    deadline: null,
+  },
+  {
+    id: 2,
+    title: "Video Editor & Motion Designer",
+    company: "Rebirthed Marketing",
+    location: "Remote (Nigeria)",
+    locations: ["Remote"],
+    type: "Full-time · Remote",
+    salary: "₦200,000 – ₦250,000/month",
+    category: "Video Editing",
+    url: "https://www.jobberman.com/listings/video-editor-motion-designer-8mnkw9",
+    source: "Jobberman",
+    deadline: null,
+  },
+  {
+    id: 3,
+    title: "Video Editor (Nigeria)",
+    company: "Nysonian Inc.",
+    location: "Remote (Nigeria)",
+    locations: ["Remote"],
+    type: "Full-time · Remote",
+    salary: null,
+    category: "Video Editing",
+    url: "https://www.jobberman.com/listings/video-editor-nigeria-k725pw",
+    source: "Jobberman",
+    deadline: null,
+  },
+  {
+    id: 4,
+    title: "Video Content Producer & Editor",
+    company: "Bricks and Beyond",
+    location: "Chevron, Lekki–Ajah Axis, Lagos",
+    locations: ["Lagos"],
+    type: "Full-time · Hybrid",
+    salary: "₦1,500,000 – ₦2,000,000/year",
+    category: "Video Editing",
+    url: "https://www.jobberman.com/listings/video-content-producer-editor-qz6j07",
+    source: "Jobberman",
+    deadline: null,
+  },
+  {
+    id: 5,
+    title: "Frontend Web Developer VueJs/React",
+    company: "Fortran House Technologies",
+    location: "Lagos (Remote / Hybrid)",
+    locations: ["Lagos"],
+    type: "Full Time",
+    salary: null,
+    category: "Web Development",
+    url: "https://www.jobberman.com/listings/frontend-web-developer-vuejsreact-2k5zk2",
+    source: "Jobberman",
+    deadline: null,
+  },
+  {
+    id: 6,
+    title: "Full Stack Web Developer Laravel",
+    company: "Fortran House Technologies",
+    location: "Lagos",
+    locations: ["Lagos"],
+    type: "Full Time · Hybrid",
+    salary: "₦400,000/month",
+    category: "Web Development",
+    url: "https://www.jobberman.com/listings/full-stack-web-developer-laravel-pg2m9q",
+    source: "Jobberman",
+    deadline: null,
+  },
+  {
+    id: 7,
+    title: "Full Stack Engineer (NestJS Backend & Next.js Frontend)",
+    company: "Lorgarithm",
+    location: "Lagos (Hybrid)",
+    locations: ["Lagos"],
+    type: "Full Time",
+    salary: "₦600,000 – ₦1,000,000",
+    category: "Web Development",
+    url: "https://www.jobberman.com/listings/full-stack-engineer-nestjs-backend-nextjs-frontend-6qzkp8",
+    source: "Jobberman",
+    deadline: null,
+  },
+  {
+    id: 8,
+    title: "Full Stack Developer (MERN)",
+    company: "Tezza Business Solutions Ltd",
+    location: "Magodo Phase 1, Lagos",
+    locations: ["Lagos"],
+    type: "Full Time · Hybrid",
+    salary: null,
+    category: "Web Development",
+    url: "https://www.jobberman.com/listings/full-stack-developer-mern-5pvd0n",
+    source: "Jobberman",
+    deadline: null,
+  },
+  {
+    id: 9,
+    title: "Data Analyst",
+    company: "Transsion Holdings",
+    location: "Lagos",
+    locations: ["Lagos"],
+    type: "Full Time",
+    salary: null,
+    category: "Data Analysis",
+    url: "https://www.myjobmag.com/jobs/data-analyst-at-transsion-holdings-1",
+    source: "MyJobMag",
+    deadline: null,
+  },
+  {
+    id: 10,
+    title: "Data Analyst Coordinator",
+    company: "Ieng Nigeria",
+    location: "Lagos",
+    locations: ["Lagos"],
+    type: "Full Time · Onsite",
+    salary: null,
+    category: "Data Analysis",
+    url: "https://www.myjobmag.com/jobs/data-analyst-coordinator-at-ieng-nigeria",
+    source: "MyJobMag",
+    deadline: null,
+  },
+  {
+    id: 11,
+    title: "Business & Performance Data Analyst",
+    company: "Dangote Industries Limited",
+    location: "Lagos",
+    locations: ["Lagos"],
+    type: "Full Time",
+    salary: null,
+    category: "Data Analysis",
+    url: "https://www.myjobmag.com/job/business-performance-data-analyst-dangote",
+    source: "MyJobMag",
+    deadline: null,
+  },
+  {
+    id: 12,
+    title: "Senior Systems Engineering Data Analyst",
+    company: "Zipline",
+    location: "Abuja, Lagos",
+    locations: ["Abuja", "Lagos"],
+    type: "Full Time",
+    salary: null,
+    category: "Data Analysis",
+    url: "https://www.myjobmag.com/job/senior-systems-engineering-data-analyst-zipline-1",
+    source: "MyJobMag",
+    deadline: null,
+  },
+  {
+    id: 13,
+    title: "Graphics Designer/ Social Media",
+    company: "National Institute of Credit Administration",
+    location: "Lagos",
+    locations: ["Lagos"],
+    type: "Full-time · Onsite",
+    salary: "₦150,000 – ₦200,000/month",
+    category: "Graphic Design",
+    url: "https://www.myjobmag.com/jobs/graphics-designer-social-media-at-national-institute-of-credit-administration-3",
+    source: "MyJobMag",
+    deadline: null,
+  },
+  {
+    id: 14,
+    title: "Graphics Designer",
+    company: "Lenzo Homes Ltd",
+    location: "Abuja",
+    locations: ["Abuja"],
+    type: "Full-time · Hybrid",
+    salary: "₦150,000 – ₦200,000/month",
+    category: "Graphic Design",
+    url: "https://www.myjobmag.com/job/graphics-designer-lenzo-homes-ltd",
+    source: "MyJobMag",
+    deadline: null,
+  },
+  {
+    id: 15,
+    title: "Graphic Designer",
+    company: "Centre for Democracy and Development (CDD-West Africa)",
+    location: "Abuja",
+    locations: ["Abuja"],
+    type: "Contract · 6 weeks",
+    salary: null,
+    category: "Graphic Design",
+    url: "https://www.myjobnigeria.com/jobs/graphic-designer-at-centre-for-democracy-and-development-cdd-west-africa-abuja/",
+    source: "MyJobNigeria",
+    deadline: "Apply by 6 Dec 2026",
+  },
+  {
+    id: 16,
+    title: "Graphics Designer",
+    company: "Edukom HR Solutions Limited",
+    location: "Abuja",
+    locations: ["Abuja"],
+    type: null,
+    salary: "₦4,000,000 – ₦6,480,000/year",
+    category: "Graphic Design",
+    url: "https://www.myjobnigeria.com/jobs/graphics-designer-via-edukom-hr-solutions-limited-abuja/",
+    source: "MyJobNigeria",
+    deadline: null,
+  },
+  {
+    id: 17,
+    title: "AI-Native UI/UX Designer",
+    company: "AmorServ",
+    location: "Nigeria (Remote)",
+    locations: ["Remote"],
+    type: "Full Time",
+    salary: null,
+    category: "UI/UX Design",
+    url: "https://www.jobberman.com/listings/ai-native-uiux-designer-8mgqez",
+    source: "Jobberman",
+    deadline: null,
+  },
+  {
+    id: 18,
+    title: "UI/UX Designer",
+    company: "Qataloog",
+    location: "Nigeria (Remote)",
+    locations: ["Remote"],
+    type: "Remote",
+    salary: null,
+    category: "UI/UX Design",
+    url: "https://www.jobberman.com/listings/uiux-designer-8mnd4z",
+    source: "Jobberman",
+    deadline: null,
+  },
+  {
+    id: 19,
+    title: "UI/UX, Data Visualisation & Product Design Specialist",
+    company: "Ascentech Services Limited",
+    location: "Oyo",
+    locations: ["Oyo"],
+    type: "Full Time",
+    salary: "₦300,000 – ₦400,000/month",
+    category: "UI/UX Design",
+    url: "https://www.myjobmag.com/job/ui-ux-data-visualisation-and-product-design-specialist-ascentech-services-limited",
+    source: "MyJobMag",
+    deadline: "Apply by 7 Dec 2026",
+  },
+  {
+    id: 20,
+    title: "UI/UX Designer",
+    company: "E-Hotels Transit Bnb Limited",
+    location: "Nigeria",
+    locations: ["Nigeria"],
+    type: "Full Time",
+    salary: null,
+    category: "UI/UX Design",
+    url: "https://www.jobberman.com/listings/uiux-designer-45pwz8",
+    source: "Jobberman",
+    deadline: null,
+  },
+  {
+    id: 21,
+    title: "Senior Prompt Engineer",
+    company: "Agentous Inc.",
+    location: "Nigeria",
+    locations: ["Nigeria"],
+    type: "Full-Time",
+    salary: "₦800,000 – ₦1,100,000/month",
+    category: "AI & Prompt Engineering",
+    url: "https://www.jobberman.com/listings/senior-prompt-engineer-rr52rn",
+    source: "Jobberman",
+    deadline: null,
+  },
+  {
+    id: 22,
+    title: "AI Engineer",
+    company: "Ardent Universe Consulting",
+    location: "Nigeria (Remote)",
+    locations: ["Remote"],
+    type: "Full Time",
+    salary: null,
+    category: "AI & Prompt Engineering",
+    url: "https://www.jobberman.com/listings/ai-engineer-0kdexd",
+    source: "Jobberman",
+    deadline: null,
+  },
+  {
+    id: 23,
+    title: "SENIOR SPECIALIST – AI/ML ENGINEER",
+    company: "Alphabeta Consulting LLP",
+    location: "Nigeria",
+    locations: ["Nigeria"],
+    type: null,
+    salary: null,
+    category: "AI & Prompt Engineering",
+    url: "https://www.jobberman.com/listings/senior-specialist-aiml-engineer-pg26q0",
+    source: "Jobberman",
+    deadline: null,
+  },
+  {
+    id: 24,
+    title: "Senior AI Engineer (Internal Tools & Agents)",
+    company: "Jobgether",
+    location: "Nigeria (Remote)",
+    locations: ["Remote"],
+    type: null,
+    salary: null,
+    category: "AI & Prompt Engineering",
+    url: "https://www.jobberman.com/listings/senior-ai-engineer-internal-tools-agents-5pvrxp",
+    source: "Jobberman",
+    deadline: null,
+  },
+];
+
 export default function JobsPage() {
-  // ============================================================================
-  // ORIGINAL LOGIC (Kept intact for future use)
-  // ============================================================================
-  const[titleQuery, setTitleQuery] = useState("");
-  const [locationQuery, setLocationQuery] = useState("");
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All");
+  const [location, setLocation] = useState("All Locations");
 
-  const filteredJobs = jobs.filter((job) => {
-    const titleMatch =
-      job.title.toLowerCase().includes(titleQuery.toLowerCase()) ||
-      job.company.toLowerCase().includes(titleQuery.toLowerCase());
-
-    const locationMatch = job.location
-      .toLowerCase()
-      .includes(locationQuery.toLowerCase());
-
-    return titleMatch && locationMatch;
+  const filteredJobs = JOBS.filter((job) => {
+    const q = query.trim().toLowerCase();
+    const matchesQuery =
+      q === "" ||
+      job.title.toLowerCase().includes(q) ||
+      job.company.toLowerCase().includes(q) ||
+      job.location.toLowerCase().includes(q);
+    const matchesCategory = category === "All" || job.category === category;
+    const matchesLocation =
+      location === "All Locations" || job.locations.includes(location);
+    return matchesQuery && matchesCategory && matchesLocation;
   });
 
-  // ============================================================================
-  // NEW ANIMATION LOGIC (For the Coming Soon Scene)
-  // ============================================================================
-  const[animPhase, setAnimPhase] = useState("waiting"); // 'waiting' | 'offer'
-
-  // This loops the animation between waiting and receiving an offer every 3.5 seconds
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setAnimPhase((prev) => (prev === "waiting" ? "offer" : "waiting"));
-    }, 3500);
-    return () => clearInterval(interval);
-  },[]);
-
   return (
-    <>
-      {/* 
-        =========================================================================
-        NEW COMING SOON UI & ANIMATION
-        ========================================================================= 
-      */}
-      <main className="min-h-screen bg-linear-to-br from-gray-50 to-gray-200 flex items-center justify-center p-6 overflow-hidden relative">
-        <div className="bg-white max-w-lg w-full rounded-3xl shadow-2xl p-8 md:p-12 text-center relative z-10 border border-gray-100">
-          
-          {/* Animated Scene Container */}
-          <div className="relative h-48 flex items-center justify-center mb-6">
-            
-            {/* The Candidate (Man) */}
-            <div
-              className={`transition-all duration-700 ease-in-out transform ${
-                animPhase === "offer" ? "scale-110 -translate-x-6" : "scale-100"
-              }`}
-            >
-              <div className="bg-indigo-50 p-6 rounded-full relative shadow-inner">
-                <User size={64} className="text-indigo-900" />
-                
-                {/* Waiting Clock Indicator */}
-                <div
-                  className={`absolute -top-2 -right-2 bg-white rounded-full p-2 shadow-md transition-opacity duration-300 ${
-                    animPhase === "waiting" ? "opacity-100" : "opacity-0"
-                  }`}
-                >
-                  <Clock size={24} className="text-amber-500 animate-[spin_4s_linear_infinite]" />
-                </div>
-              </div>
-            </div>
-
-            {/* The Job Offer Envelope */}
-            <div
-              className={`absolute transition-all duration-700 ease-out flex flex-col items-center ${
-                animPhase === "offer"
-                  ? "opacity-100 translate-x-12 -translate-y-4 scale-100"
-                  : "opacity-0 translate-x-24 -translate-y-12 scale-50"
-              }`}
-            >
-              <div className="bg-emerald-100 p-4 rounded-2xl shadow-xl relative animate-bounce">
-                <MailOpen size={40} className="text-emerald-600" />
-                <Sparkles
-                  size={20}
-                  className="text-amber-400 absolute -top-2 -right-2 animate-pulse"
-                />
-              </div>
-            </div>
-            
-          </div>
-
-          {/* Text Content */}
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 tracking-tight">
-            Job Board <span className="text-indigo-600">Coming Soon</span>
+    <div className="min-h-screen bg-gray-50 font-sans">
+      {/* HERO */}
+      <div className="bg-linear-to-r from-red-900 via-red-800 to-red-700 pb-24 pt-16 px-4">
+        <div className="max-w-7xl mx-auto text-center space-y-4">
+          <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight">
+            Find Your Next <span className="text-orange-200">Tech Role</span>
           </h1>
-          <p className="text-gray-500 mb-8 leading-relaxed text-sm md:text-base">
-            We are currently brewing up amazing tech career opportunities for you. 
-            Get your resume ready, your next big offer is on the way!
+          <p className="text-red-100 text-lg md:text-xl max-w-2xl mx-auto">
+            Real, open tech jobs in Nigeria, matched to the skills we teach at
+            Scippra. Tap a job to apply on the employer&apos;s own site.
           </p>
-
-          <div className="inline-flex items-center gap-2 bg-indigo-950 text-white px-6 py-3 rounded-full font-medium text-sm shadow-md hover:shadow-lg transition-shadow cursor-default">
-            <Briefcase size={16} />
-            <span>Stay tuned for updates</span>
-          </div>
-
         </div>
-      </main>
+      </div>
 
-      {/* 
-        =========================================================================
-        ORIGINAL JOB BOARD UI (COMMENTED OUT FOR FUTURE USE)
-        To use your job board again:
-        1. Delete or comment out the <main> block above.
-        2. Remove the {/* and *} wrapping the code below.
-        =========================================================================
-      */}
-      
-      {/*
-      <div className="bg-gray-100 min-h-screen py-10">
-        <div className="max-w-7xl mx-auto px-4 space-y-6">
-
-          <div className="bg-white rounded-xl shadow p-4 flex flex-col md:flex-row gap-4">
-            <div className="flex items-center gap-2 w-full">
-              <Search size={18} className="text-red-400" />
-              <input
-                type="text"
-                placeholder="Search job title or company"
-                value={titleQuery}
-                onChange={(e) => setTitleQuery(e.target.value)}
-                className="w-full outline-none text-sm text-black"
-              />
-            </div>
-
-            <div className="flex items-center gap-2 w-full">
-              <MapPin size={18} className="text-red-400" />
-              <input
-                type="text"
-                placeholder="Search by location"
-                value={locationQuery}
-                onChange={(e) => setLocationQuery(e.target.value)}
-                className="w-full outline-none text-sm text-black"
-              />
-            </div>
+      {/* SEARCH + FILTERS */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-10">
+        <div className="bg-white rounded-2xl shadow-xl p-3 border border-gray-100">
+          <div className="flex items-center gap-3 w-full bg-gray-50 rounded-xl px-4 py-3 border border-transparent focus-within:border-red-500 focus-within:bg-white transition-all">
+            <Search size={20} className="text-red-500 shrink-0" />
+            <input
+              type="text"
+              placeholder="Search job title, company or place"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="w-full bg-transparent outline-none text-gray-800 placeholder-gray-400"
+            />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <div className="flex flex-wrap gap-2 mt-3">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setCategory(cat)}
+                className={
+                  category === cat
+                    ? "bg-red-600 text-white px-4 py-2 rounded-full text-xs font-semibold transition-colors"
+                    : "bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-700 px-4 py-2 rounded-full text-xs font-semibold transition-colors"
+                }
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
 
-            <aside className="md:col-span-3">
-              <div className="bg-white rounded-xl shadow">
-                <div className="bg-linear-to-r from-blue-900 to-blue-700 text-white px-4 py-3 rounded-t-xl font-semibold flex items-center gap-2">
-                  <Layers size={18} /> Tech Job Categories
-                </div>
-
-                <ul className="divide-y text-sm text-gray-700">
-                  {[
-                    "Software Development Jobs",
-                    "Frontend Developer Jobs",
-                    "Backend Developer Jobs",
-                    "Full Stack Developer Jobs",
-                    "Mobile App Developer Jobs",
-                    "Data Analyst Jobs",
-                    "Data Science Jobs",
-                    "Machine Learning & AI Jobs",
-                    "Cloud & DevOps Jobs",
-                    "Cybersecurity Jobs",
-                    "UI / UX Designer Jobs",
-                    "QA & Software Testing Jobs",
-                  ].map((cat, i) => (
-                    <li
-                      key={i}
-                      className="px-4 py-3 hover:bg-gray-50 cursor-pointer"
-                    >
-                      {cat}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </aside>
-
-            <main className="md:col-span-6 space-y-6">
-              {filteredJobs.length > 0 ? (
-                filteredJobs.map((job) => (
-                  <div key={job.id} className="bg-white rounded-xl shadow p-5">
-                    <h2 className="text-lg font-semibold text-gray-800">
-                      {job.title}
-                    </h2>
-
-                    <p className="text-sm text-gray-600 font-medium mt-1">
-                      {job.company}
-                    </p>
-
-                    <div className="flex items-center gap-4 text-sm text-gray-500 mt-2">
-                      <span className="flex items-center gap-1">
-                        <MapPin size={14} /> {job.location}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Layers size={14} /> {job.amount}
-                      </span>
-                    </div>
-
-                    <div className="flex justify-end mt-4">
-                      <button className="bg-blue-900 text-white px-6 py-2 rounded-lg text-sm hover:bg-blue-800 transition">
-                        Apply Now →
-                      </button>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p className="text-center text-gray-500 text-sm">
-                  No jobs found matching your search.
-                </p>
-              )}
-            </main>
-
-            <aside className="md:col-span-3">
-              <div className="bg-white rounded-xl shadow">
-                <div className="bg-linear-to-r from-blue-900 to-blue-700 text-white px-4 py-3 rounded-t-xl font-semibold">
-                  Popular Jobs
-                </div>
-
-                <ul className="divide-y text-sm">
-                  {jobs.slice(0, 4).map((job) => (
-                    <li key={job.id} className="px-4 py-4">
-                      <p className="font-semibold text-gray-800">{job.title}</p>
-                      <p className="text-gray-500 text-xs">{job.company}</p>
-                      <p className="text-gray-500 text-xs">{job.location}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </aside>
-
+          <div className="flex flex-wrap gap-2 mt-2">
+            {LOCATIONS.map((loc) => (
+              <button
+                key={loc}
+                onClick={() => setLocation(loc)}
+                className={
+                  location === loc
+                    ? "bg-red-600 text-white px-4 py-2 rounded-full text-xs font-semibold transition-colors"
+                    : "bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-700 px-4 py-2 rounded-full text-xs font-semibold transition-colors"
+                }
+              >
+                {loc}
+              </button>
+            ))}
           </div>
         </div>
       </div>
-      */}
-    </>
+
+      {/* JOB LIST */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-4">
+          <h2 className="text-xl font-bold text-gray-900">
+            {filteredJobs.length} open{" "}
+            {filteredJobs.length === 1 ? "role" : "roles"} in Nigeria
+          </h2>
+          <span className="text-sm text-gray-500">
+            Listings checked 5 Dec 2026
+          </span>
+        </div>
+
+        {filteredJobs.length > 0 ? (
+          <div className="space-y-4">
+            {filteredJobs.map((job) => (
+              <div
+                key={job.id}
+                className="group bg-white rounded-2xl shadow-sm hover:shadow-lg border border-gray-100 hover:border-red-100 transition-all duration-300 p-6 flex flex-col sm:flex-row gap-6 items-start sm:items-center relative overflow-hidden"
+              >
+                <div className="absolute left-0 top-0 bottom-0 w-1 bg-red-600 scale-y-0 group-hover:scale-y-100 transition-transform origin-bottom"></div>
+
+                <div className="h-14 w-14 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 border border-red-100 group-hover:bg-red-600 group-hover:text-white transition-colors duration-300">
+                  <Briefcase size={24} />
+                </div>
+
+                <div className="flex-1 space-y-2 w-full">
+                  <a
+                    href={job.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-lg font-bold text-gray-900 group-hover:text-red-700 transition-colors line-clamp-1"
+                  >
+                    {job.title}
+                  </a>
+
+                  <p className="text-sm text-gray-700 font-medium flex items-center gap-1.5">
+                    <Building2 size={16} className="text-gray-400" />
+                    {job.company}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-gray-500 pt-1">
+                    <span className="flex items-center gap-1 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-100">
+                      <MapPin size={13} className="text-red-500" />
+                      {job.location}
+                    </span>
+
+                    {job.type && (
+                      <span className="flex items-center gap-1 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-100">
+                        <Clock size={13} className="text-red-500" />
+                        {job.type}
+                      </span>
+                    )}
+
+                    {job.salary && (
+                      <span className="flex items-center gap-1 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-100">
+                        <Banknote size={13} className="text-red-500" />
+                        {job.salary}
+                      </span>
+                    )}
+
+                    {job.deadline && (
+                      <span className="flex items-center gap-1 bg-amber-50 text-amber-700 px-2.5 py-1 rounded-md border border-amber-100">
+                        {job.deadline}
+                      </span>
+                    )}
+
+                    <span className="bg-red-50 text-red-700 px-2.5 py-1 rounded-md border border-red-100">
+                      {job.category}
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-gray-400">
+                    Listed on {job.source}
+                  </p>
+                </div>
+
+                <div className="w-full sm:w-auto mt-2 sm:mt-0 flex shrink-0">
+                  <a
+                    href={job.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full text-center bg-red-600 hover:bg-red-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition-colors duration-200 flex items-center justify-center gap-1.5"
+                  >
+                    View &amp; Apply <ArrowUpRight size={15} />
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 flex flex-col items-center justify-center text-center">
+            <div className="bg-gray-50 p-6 rounded-full mb-4">
+              <SearchX size={48} className="text-gray-400" />
+            </div>
+            <h3 className="text-xl font-bold text-gray-900 mb-2">
+              No jobs found
+            </h3>
+            <p className="text-gray-500 max-w-md">
+              We couldn&apos;t find any jobs matching your search. Try a
+              different title, company, place or filter.
+            </p>
+            <button
+              onClick={() => {
+                setQuery("");
+                setCategory("All");
+                setLocation("All Locations");
+              }}
+              className="mt-6 text-red-600 font-medium hover:underline"
+            >
+              Clear search and filters
+            </button>
+          </div>
+        )}
+
+        <p className="text-center text-xs text-gray-400 mt-10">
+          Scippra lists real openings from employers across Nigeria. Always
+          confirm the details on the employer&apos;s page before applying.
+        </p>
+      </div>
+    </div>
   );
 }

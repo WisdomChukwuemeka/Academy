@@ -4,9 +4,7 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 const isProtectedRoute = createRouteMatcher([
   "/courses/(.*)/enroll", // Protect the enrollment step
   "/courses/(.*)/lessons(.*)", // Protect the actual content
-  "/jobs(.*)",
   "/apply(.*)",
-  "/jobs(.*)", // Protect the job application page
   "/videocall(.*)", // Protect the video call page and its subroutes
 ]);
 
