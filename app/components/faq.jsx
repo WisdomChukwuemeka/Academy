@@ -13,11 +13,6 @@ const faqs = [
       "Course duration varies depending on the program, but all Scippra courses are self-paced and also physical.",
   },
   {
-    question: "Do you accept installment payments?",
-    answer:
-      "Yes! We offer flexible payment plans to make our courses accessible. You can split your tuition into 2 or 3 payments across the duration of the cohort. Contact our admissions team via WhatsApp or email to set up your plan.",
-  },
-  {
     question: "Do I need prior experience to enroll at Scippra?",
     answer:
       "No prior experience is required. Scippra is beginner-friendly and designed for learners starting from zero. At the same time, our courses are structured to help professionals upskill, reskill, and advance their careers in web development, data, and IT fields.",

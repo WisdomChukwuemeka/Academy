@@ -1,14 +1,13 @@
 "use client";
 import { useState, useEffect } from "react";
 import { images, studentimages } from "../localAPI/api";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 
 // ── HERO SECTION ───────────────────────────────────────────────────
 export default function HeroSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [showBanner, setShowBanner] = useState(true);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -19,42 +18,6 @@ export default function HeroSection() {
 
   return (
     <section className="relative w-full overflow-hidden">
-      {/* 1. TOP ANNOUNCEMENT BANNER */}
-      <AnimatePresence>
-        {showBanner && (
-          <motion.div 
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="w-full bg-neutral-900 border-b border-white/10 text-white text-xs md:text-sm font-medium relative z-30"
-          >
-            <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-center gap-x-2 text-center pr-10">
-              <span className="inline-flex items-center gap-1.5 text-gray-300">
-                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse inline-block" />
-                <strong>Flexible Payments:</strong> You can now split tuition into convenient installment plans!
-              </span>
-              <Link 
-                href="#courses" 
-                className="text-red-400 underline font-semibold hover:text-red-300 transition-colors inline-block whitespace-nowrap"
-              >
-                Learn More &rarr;
-              </Link>
-            </div>
-            
-            {/* Close Button */}
-            <button 
-              onClick={() => setShowBanner(false)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-white rounded-full transition-colors"
-              aria-label="Dismiss banner"
-            >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Background blobs */}
       <div className="absolute inset-0 opacity-10 pointer-events-none">
         <div className="absolute top-20 left-10 w-72 h-72 bg-emerald-400 rounded-full blur-3xl"></div>
