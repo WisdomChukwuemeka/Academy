@@ -61,6 +61,32 @@ export default function CourseDetails() {
               <p className="text-gray-600">{course.desc}</p>
             </section>
 
+            {course.whoFor && (
+              <section className="mb-12">
+                <h2 className="text-2xl font-bold text-black mb-4">Who should learn AI prompt engineering</h2>
+                <ul className="list-disc list-inside space-y-2 text-gray-600">
+                  {course.whoFor.map((item, index) => (
+                    <li key={index}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {course.outcomes && (
+              <section className="mb-12">
+                <h2 className="text-2xl font-bold text-black mb-4">What you will be able to do</h2>
+                <p className="text-gray-600 mb-4">By the end of this AI prompt engineering in Port Harcourt course, you will be able to:</p>
+                <ul className="grid md:grid-cols-2 gap-4 text-gray-600">
+                  {course.outcomes.map((item, index) => (
+                    <li key={index} className="flex items-start">
+                      <span className="mr-2 text-red-500">✔</span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-black mb-4">What you'll learn</h2>
               <ul className="grid md:grid-cols-2 gap-4 text-gray-600">
@@ -99,6 +125,21 @@ export default function CourseDetails() {
               <h2 className="text-2xl font-bold text-black mb-4">Description</h2>
               <p className="text-gray-600">{course.content}</p>
             </section>
+
+            {course.earlyPrice && (
+              <section className="mb-12">
+                <h2 className="text-2xl font-bold text-black mb-4">Fee and how to join</h2>
+                <p className="text-gray-600 mb-4">
+                  The fee for AI prompt engineering in Port Harcourt is ₦{course.price.toLocaleString("en-NG")} for the full {course.duration} course. The first five students to enroll pay ₦{course.earlyPrice.toLocaleString("en-NG")}.
+                </p>
+                <p className="text-gray-600 mb-4">
+                  Classes take place in Port Harcourt and online, so you can learn in our classroom or join from home. To enroll, send us a message on WhatsApp, call +234 905 998 7650 or email scippra@gmail.com.
+                </p>
+                <p className="text-gray-600">
+                  Visit us at #2 Salvation Close, off 114 Rumpokwu Eneka Road, Port Harcourt.
+                </p>
+              </section>
+            )}
 
             <section className="mb-12">
               <div className="flex flex-col md:flex-row gap-2 items-center">
@@ -200,7 +241,7 @@ export default function CourseDetails() {
                   </div>
                 </div>
 
-                <Link href={`https://wa.me{whatsappMessage}`}>
+                <Link href={`https://wa.me/2349059987650?text=${whatsappMessage}`}>
                   <button
                     className="w-full bg-red-500 text-white py-3 px-6 rounded-md hover:bg-red-600 transition mt-4 font-semibold text-center tracking-wide"
                   >

@@ -189,10 +189,25 @@ export const courses = [
   {
   id: 6,
   title: "AI Prompt Engineering",
-  desc: "This AI Prompt Engineering course teaches you how to effectively communicate with AI systems to get accurate, creative, and powerful results. You will learn how to structure prompts, refine outputs, and apply AI tools across different industries.",
+  desc: "This is a practical one month course in AI prompt engineering in Port Harcourt, for anyone who wants to use AI tools with confidence. You will learn how to talk to AI systems like ChatGPT so you get accurate, creative and useful results, and how to use those skills in your work, your business and your everyday life. Lessons are friendly and hands on, and you learn by doing from the very first class.",
   img: aiPromptImg,
   content:
-    "Master the art of writing effective prompts for AI tools like ChatGPT. Learn prompt structures, optimization, and real-world applications for business, content creation, and automation.",
+    "AI tools are only as good as the instructions you give them. In this course you learn how to write clear prompts that get the result you actually want, how to improve a weak answer, and how to use AI for writing, planning, content creation and everyday work. Every lesson is practical. You practice with real examples, build prompts you can use again, and finish the course with a small AI powered solution of your own.",
+  whoFor: [
+    "Beginners who are curious about AI and want a clear place to start",
+    "Business owners who want AI to help with writing, planning and customer messages",
+    "Students, job seekers and office workers who want a skill employers value",
+    "Content creators, marketers and teachers who want better results from AI tools",
+    "Anyone in Port Harcourt who wants to learn in a classroom or join online from home",
+  ],
+  outcomes: [
+    "Write prompts that give you clear, accurate and useful answers from AI tools",
+    "Create posts, letters, plans and ideas with AI in minutes",
+    "Automate small everyday tasks and save time at work",
+    "Build a simple AI powered solution you can show and use",
+    "Use ChatGPT and other AI tools with confidence in your job or business",
+  ],
+  earlyPrice: 40000,
   syllabus: [
     "Introduction to AI & Prompt Engineering",
     "How AI Understands Prompts",

@@ -338,7 +338,7 @@ export const courses =[
   {
     id: 6,
     title: "AI Prompt Engineering",
-    desc: "Learn how to effectively communicate with AI tools to generate high-quality content, automate tasks, and boost productivity.",
+    desc: "Learn how to effectively communicate with AI tools to generate high quality content, automate tasks, and boost productivity.",
     img: aiPromptImg,
     content: "This course teaches how to craft powerful prompts for AI tools like ChatGPT and other generative AI platforms. You will learn prompt structures, optimization techniques, and real-world use cases.",
     syllabus:[
