@@ -1,7 +1,38 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 
 export default function Footer() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState("idle");
+  const [message, setMessage] = useState("");
+
+  async function handleSubscribe(e) {
+    e.preventDefault();
+    if (status === "loading") return;
+    setStatus("loading");
+    setMessage("");
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setStatus("success");
+        setMessage("Thanks, you are subscribed");
+        setEmail("");
+      } else {
+        setStatus("error");
+        setMessage(data.message || "Sorry, something went wrong. Please try again.");
+      }
+    } catch {
+      setStatus("error");
+      setMessage("Sorry, something went wrong. Please try again.");
+    }
+  }
+
   return (
     <footer className="bg-red-900 text-white px-8 py-10">
         <div className="max-w-6xl mx-auto grid md:grid-cols-4 gap-8">
@@ -37,7 +68,7 @@ export default function Footer() {
             </ul>
           </div>
 <div>
-  <h4 
+  <h4
     id="contact"
     className="font-semibold mb-4"
   >
@@ -47,8 +78,8 @@ export default function Footer() {
   <div className="flex flex-col gap-4 mt-2">
     {[
       { icon: "bi-envelope", info: "scippra@gmail.com", link: "mailto:scippra@gmail.com" },
-      { 
-        icon: "bi-telephone", 
+      {
+        icon: "bi-telephone",
         info: "+234 905 998 7650",
         link: "https://wa.me/2349059987650" // WhatsApp link (remove spaces + add country code)
       },
@@ -79,8 +110,28 @@ export default function Footer() {
 
           <div>
             <h4 className="font-semibold mb-4">Subscribe to Newsletter</h4>
-            <input type="email" placeholder="Your email" className="w-full bg-orange-800 p-2 rounded-md mb-2 text-white placeholder-gray-400" />
-            <button className="w-full bg-blue-500 py-2 rounded-md">Subscribe</button>
+            <form onSubmit={handleSubscribe}>
+              <input
+                type="email"
+                placeholder="Your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="w-full bg-orange-800 p-2 rounded-md mb-2 text-white placeholder-gray-400"
+              />
+              <button
+                type="submit"
+                disabled={status === "loading"}
+                className="w-full bg-blue-500 py-2 rounded-md disabled:opacity-60"
+              >
+                {status === "loading" ? "Subscribing..." : "Subscribe"}
+              </button>
+            </form>
+            {message && (
+              <p className={`text-sm mt-2 ${status === "success" ? "text-green-300" : "text-yellow-300"}`}>
+                {message}
+              </p>
+            )}
           </div>
         </div>
         <div className="max-w-6xl mx-auto mt-8 flex justify-center items-center text-sm border-t pt-4 border-black/70">
