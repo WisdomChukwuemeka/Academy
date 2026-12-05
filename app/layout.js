@@ -7,6 +7,7 @@ import CookiesBanner from "./components/CookiesBanner";
 import { ClerkProvider } from "@clerk/nextjs";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import FlierModal from "./components/FlierModel";
+import ProtectContent from "./components/ProtectContent";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -131,6 +132,7 @@ export default function RootLayout({ children }) {
 
 
         <Header />
+        <ProtectContent />
         <FlierModal />
             <main className="grow w-full bg-zinc-50">
             <div className="max-w-7xl mx-auto">

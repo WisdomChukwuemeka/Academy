@@ -229,21 +229,21 @@ export default function CourseDetails() {
               </div>
               <div className="grid gap-6 md:grid-cols-2">
                 <div className="md:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                  <video controls preload="metadata" playsInline className="w-full aspect-video bg-black" src="/videos/students-mia-chloe.mp4" />
+                  <video controls controlsList="nodownload" disablePictureInPicture preload="metadata" playsInline className="w-full aspect-video bg-black" src="/videos/students-mia-chloe.mp4" />
                   <div className="p-5">
                     <h3 className="text-lg font-bold text-gray-900">Mia and Chloe teach and play</h3>
                     <p className="text-gray-600 text-sm mt-1">Fun learning videos made by our students, full of maths, colours and laughter.</p>
                   </div>
                 </div>
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                  <video controls preload="metadata" playsInline className="w-full aspect-video bg-black" src="/videos/velmora-trailer.mp4" />
+                  <video controls controlsList="nodownload" disablePictureInPicture preload="metadata" playsInline className="w-full aspect-video bg-black" src="/videos/velmora-trailer.mp4" />
                   <div className="p-5">
                     <h3 className="text-lg font-bold text-gray-900">Velmora</h3>
                     <p className="text-gray-600 text-sm mt-1">A romance thriller trailer made by our students.</p>
                   </div>
                 </div>
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                  <video controls preload="metadata" playsInline className="w-full aspect-video bg-black" src="/videos/narivelle-trailer.mp4" />
+                  <video controls controlsList="nodownload" disablePictureInPicture preload="metadata" playsInline className="w-full aspect-video bg-black" src="/videos/narivelle-trailer.mp4" />
                   <div className="p-5">
                     <h3 className="text-lg font-bold text-gray-900">Narivelle</h3>
                     <p className="text-gray-600 text-sm mt-1">A story trailer made by our students.</p>
