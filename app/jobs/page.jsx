@@ -378,15 +378,19 @@ export default function JobsPage() {
             />
           </div>
 
-          <div className="flex flex-wrap gap-2 mt-3">
+          <div className="grid grid-cols-2 gap-2 mt-3 sm:flex sm:flex-wrap">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setCategory(cat)}
                 className={
-                  category === cat
-                    ? "bg-red-600 text-white px-4 py-2 rounded-full text-xs font-semibold transition-colors"
-                    : "bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-700 px-4 py-2 rounded-full text-xs font-semibold transition-colors"
+                  (category === cat
+                    ? "bg-red-600 text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-700") +
+                  " flex w-full sm:w-auto min-h-11 sm:min-h-0 items-center justify-center px-4 py-2 rounded-full text-xs font-semibold text-center leading-tight transition-colors" +
+                  (cat === "AI & Prompt Engineering"
+                    ? " col-span-2 sm:col-span-1"
+                    : "")
                 }
               >
                 {cat}
@@ -394,15 +398,16 @@ export default function JobsPage() {
             ))}
           </div>
 
-          <div className="flex flex-wrap gap-2 mt-2">
+          <div className="grid grid-cols-2 gap-2 mt-2 sm:flex sm:flex-wrap">
             {LOCATIONS.map((loc) => (
               <button
                 key={loc}
                 onClick={() => setLocation(loc)}
                 className={
-                  location === loc
-                    ? "bg-red-600 text-white px-4 py-2 rounded-full text-xs font-semibold transition-colors"
-                    : "bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-700 px-4 py-2 rounded-full text-xs font-semibold transition-colors"
+                  (location === loc
+                    ? "bg-red-600 text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-700") +
+                  " flex w-full sm:w-auto min-h-11 sm:min-h-0 items-center justify-center px-4 py-2 rounded-full text-xs font-semibold text-center leading-tight transition-colors"
                 }
               >
                 {loc}
