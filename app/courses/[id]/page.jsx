@@ -205,6 +205,47 @@ export default function CourseDetails() {
           </div>
 
         </div>
+
+        {course.id === 6 && (
+          <section className="mt-4 mb-8">
+            <div className="bg-slate-50 border border-gray-100 rounded-2xl px-6 py-10 md:px-10">
+              <div className="text-center max-w-2xl mx-auto mb-8">
+                <span className="inline-block bg-red-600/10 text-red-600 text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-full mb-4">
+                  Made by our students
+                </span>
+                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                  See what our students are creating
+                </h2>
+                <p className="text-gray-600 leading-relaxed">
+                  These videos were made by our students while learning with us, from fun lessons for children to full movie trailers. When you learn here, you build real things too.
+                </p>
+              </div>
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="md:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                  <video controls preload="metadata" playsInline className="w-full aspect-video bg-black" src="/videos/students-mia-chloe.mp4" />
+                  <div className="p-5">
+                    <h3 className="text-lg font-bold text-gray-900">Mia and Chloe teach and play</h3>
+                    <p className="text-gray-600 text-sm mt-1">Fun learning videos made by our students, full of maths, colours and laughter.</p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                  <video controls preload="metadata" playsInline className="w-full aspect-video bg-black" src="/videos/velmora-trailer.mp4" />
+                  <div className="p-5">
+                    <h3 className="text-lg font-bold text-gray-900">Velmora</h3>
+                    <p className="text-gray-600 text-sm mt-1">A romance thriller trailer made by our students.</p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                  <video controls preload="metadata" playsInline className="w-full aspect-video bg-black" src="/videos/narivelle-trailer.mp4" />
+                  <div className="p-5">
+                    <h3 className="text-lg font-bold text-gray-900">Narivelle</h3>
+                    <p className="text-gray-600 text-sm mt-1">A story trailer made by our students.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );
