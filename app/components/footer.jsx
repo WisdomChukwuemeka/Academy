@@ -13,19 +13,19 @@ export default function Footer() {
     setStatus("loading");
     setMessage("");
     try {
-      const res = await fetch("/api/newsletter", {
+      const res = await fetch("https://formspree.io/f/xdezogpw", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({ email }),
       });
       const data = await res.json();
-      if (res.ok && data.success) {
+      if (res.ok) {
         setStatus("success");
         setMessage("Thanks, you are subscribed");
         setEmail("");
       } else {
         setStatus("error");
-        setMessage(data.message || "Sorry, something went wrong. Please try again.");
+        setMessage((data.errors && data.errors[0] && data.errors[0].message) || "Sorry, something went wrong. Please try again.");
       }
     } catch {
       setStatus("error");
