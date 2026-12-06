@@ -173,6 +173,7 @@ export default function Header() {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/courses", label: "Courses" },
+    { href: "/scholarships", label: "Scholarships" },
     {href: "/cohort", label: "Cohort"},
     { href: "/about", label: "About" },
     { href: "/jobs", label: "Jobs" },
