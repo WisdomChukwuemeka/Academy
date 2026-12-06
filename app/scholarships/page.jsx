@@ -171,6 +171,25 @@ export default function ScholarshipsPage() {
         </div>
       </section>
 
+      {/* ── WATCH HOW VELA WORKS ── */}
+      <section className="max-w-6xl mx-auto px-6 pb-16 md:pb-20">
+        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 text-center mb-3">
+          Watch how Vela works
+        </h2>
+        <p className="text-center text-slate-500 max-w-xl mx-auto mb-10">
+          See the app in action before you download it.
+        </p>
+        <div className="mx-auto w-full max-w-[360px] overflow-hidden rounded-3xl shadow-2xl border border-slate-100 bg-slate-900">
+          <video
+            src="/scholarships/vela-tutorial.mp4"
+            controls
+            playsInline
+            preload="metadata"
+            className="block w-full aspect-[9/16] object-cover"
+          />
+        </div>
+      </section>
+
       {/* ── CLOSING CALL TO ACTION ── */}
       <section className="bg-[#E40014] text-white text-center px-6 py-16">
         <h2 className="text-3xl md:text-4xl font-bold mb-3">
