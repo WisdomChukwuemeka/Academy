@@ -11,7 +11,9 @@ import FeaturedCoursesSection from "./featuredcourses";
 
 import { 
   CheckCircle2, 
-  Award
+  Award,
+  GraduationCap,
+  ArrowRight
 } from "lucide-react";
 
 
@@ -132,6 +134,15 @@ export default function HomePage() {
     <div className="w-full bg-white">
       {/* ── HERO ── */}
       <HeroSection />
+
+      {/* ── SCHOLARSHIPS BANNER ── */}
+      <Link href="/scholarships" className="block bg-[#E40014] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-center gap-2 text-center text-sm sm:text-base font-semibold">
+          <GraduationCap className="w-5 h-5 shrink-0" />
+          <span>Looking for a scholarship to study abroad? Get the Vela app</span>
+          <ArrowRight className="w-4 h-4 shrink-0" />
+        </div>
+      </Link>
 
       {/* ── ABOUT ── */}
       <AboutSection />
