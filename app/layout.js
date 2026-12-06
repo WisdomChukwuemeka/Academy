@@ -10,17 +10,102 @@ import FlierModal from "./components/FlierModel";
 import ProtectContent from "./components/ProtectContent";
 
 // Vela auth link handler: a small inline script that runs immediately when
-// the page loads with a Supabase auth hash (for example
-// #access_token=...&type=signup or &type=recovery, or
-// #error=access_denied). It replaces the page with a Vela green and gold
-// message screen so the user is never left on a blank page. It is rendered
-// from the root layout, so it is served on both the homepage and
-// /scholarships. The site chrome colour (Scippra red #E40014) is unchanged.
-// The screen is reapplied briefly after load because the site hydrates
-// client side, which can otherwise restore the homepage over the screen.
-// It also listens for hash changes, so a new auth hash on the same page
-// updates the screen instead of leaving the previous one in place.
-const VELA_AUTH_SCRIPT = `(function(){function show(){try{var h=window.location.hash||"";if(!h||h.length<2)return;var p=new URLSearchParams(h.slice(1));var t=p.get("type")||"";var e=p.get("error")||"";var has=p.has("access_token")||p.has("refresh_token");if(!e&&!t&&!has)return;if(!document.body)return;if(document.getElementById("vela-auth-screen"))return;var title,msg,btn;if(e==="access_denied"){title="This link has already been used or has expired";msg="Open the Vela app and ask for a new link.";btn="Open Vela and sign in";}else if(t==="recovery"){title="Your reset link is confirmed";msg="Open the Vela app and set your new password.";btn="Open Vela and set a new password";}else{title="Your email is confirmed";msg="Open the Vela app and sign in to continue.";btn="Open Vela and sign in";}document.title=title;document.body.innerHTML='<div id="vela-auth-screen" style="min-height:100vh;background:#ffffff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Arial,sans-serif;box-sizing:border-box;"><div style="max-width:520px;width:100%;text-align:center;border-top:6px solid #C9A227;padding:40px 28px;"><div style="font-size:56px;color:#0B4D2E;">&#10003;</div><h1 style="color:#0B4D2E;font-size:32px;line-height:1.25;margin:16px 0;">'+title+'</h1><p style="color:#333333;font-size:18px;line-height:1.5;margin:0 0 28px;">'+msg+'</p><a href="intent://#Intent;package=com.scippra.vela;end" style="display:block;background:#0B4D2E;color:#ffffff;border:3px solid #C9A227;border-radius:12px;padding:18px 24px;font-size:20px;font-weight:bold;text-decoration:none;">'+btn+'</a><p style="color:#555555;font-size:15px;line-height:1.5;margin:20px 0 0;">If the app does not open, open Vela yourself and sign in.</p></div></div>';document.body.style.margin="0";document.body.style.background="#ffffff";}catch(err){}}function start(){show();var n=setInterval(show,400);setTimeout(function(){clearInterval(n);},15000);}if(document.body){start();}else{document.addEventListener("DOMContentLoaded",start);}window.addEventListener("load",show);window.addEventListener("hashchange",function(){var s=document.getElementById("vela-auth-screen");if(s){s.remove();}show();});})();`;
+// the page loads with a Supabase auth hash (for example an access token
+// link or an access denied error). It paints a Vela green and gold
+// message screen over the page so the user is never left on a blank
+// page. It is rendered from the root layout, so it is served on both
+// the homepage and /scholarships. The site chrome colour (Scippra red
+// #E40014) is unchanged.
+// The screen is a fixed overlay added beside the app root, never a
+// replacement of the page, so hydration cannot wipe it. A watcher and
+// a one second check reapply it for as long as the page stays open,
+// with no time limit, and the page background is painted green at
+// once, so the screen is the only thing shown from the first paint
+// until the person leaves. It also listens for hash changes, so a new
+// auth hash on the same page updates the screen instead of leaving
+// the old one in place.
+const VELA_AUTH_SCRIPT = `(function(){
+  var GREEN = "#0B4D2E";
+  var GOLD = "#C9A227";
+  var ID = "vela-auth-screen";
+  function authState(){
+    try{
+      var h = window.location.hash || "";
+      if(!h || h.length < 2) return null;
+      var p = new URLSearchParams(h.slice(1));
+      var t = p.get("type") || "";
+      var e = p.get("error") || "";
+      var has = p.has("access_token") || p.has("refresh_token");
+      if(!e && !t && !has) return null;
+      if(e === "access_denied") return {title: "This link has already been used or has expired", msg: "Open the Vela app and ask for a new link.", btn: "Open Vela and sign in"};
+      if(t === "recovery") return {title: "Your reset link is confirmed", msg: "Now go back to the Vela app and set your new password.", btn: "Open Vela and set a new password"};
+      return {title: "Your email is confirmed", msg: "Now go back to the Vela app and sign in to continue.", btn: "Open Vela and sign in"};
+    }catch(err){ return null; }
+  }
+  function buildScreen(s){
+    var d = document.createElement("div");
+    d.id = ID;
+    d.setAttribute("role", "status");
+    d.setAttribute("data-vela-title", s.title);
+    d.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:" + GREEN + ";display:flex;align-items:center;justify-content:center;padding:24px;font-family:Arial,sans-serif;box-sizing:border-box;overflow:auto;";
+    d.innerHTML = '<div style="max-width:520px;width:100%;text-align:center;border-top:6px solid ' + GOLD + ';padding:40px 28px;box-sizing:border-box;">'
+      + '<div style="font-size:56px;line-height:1;color:' + GOLD + ';">&#10003;</div>'
+      + '<h1 style="color:#ffffff;font-size:32px;line-height:1.25;margin:16px 0;">' + s.title + '</h1>'
+      + '<p style="color:#D9EADF;font-size:18px;line-height:1.5;margin:0 0 28px;">' + s.msg + '</p>'
+      + '<a href="intent://#Intent;package=com.scippra.vela;end" style="display:block;background:' + GOLD + ';color:' + GREEN + ';border-radius:12px;padding:18px 24px;font-size:20px;font-weight:bold;text-decoration:none;">' + s.btn + '</a>'
+      + '<p style="color:#CFE3D6;font-size:15px;line-height:1.5;margin:20px 0 0;">If the app does not open, open Vela yourself and sign in.</p>'
+      + '</div>';
+    return d;
+  }
+  function paint(){
+    try{
+      var s = authState();
+      var old = document.getElementById(ID);
+      if(!s){
+        if(old) old.remove();
+        document.documentElement.style.background = "";
+        return;
+      }
+      /* Paint green from the first moment, so the page is never
+         white while it loads. */
+      document.documentElement.style.background = GREEN;
+      if(document.body) document.body.style.background = GREEN;
+      if(old){
+        if(old.getAttribute("data-vela-title") === s.title) return;
+        old.remove();
+      }
+      if(!document.body) return;
+      document.body.appendChild(buildScreen(s));
+      document.title = s.title;
+    }catch(err){}
+  }
+  function ensure(){
+    try{
+      if(!authState()) return;
+      var d = document.getElementById(ID);
+      if(!d || !document.body || !document.body.contains(d)){ paint(); return; }
+      if(d.style.display === "none") d.style.display = "flex";
+    }catch(err){}
+  }
+  function watch(){
+    try{
+      if(!window.MutationObserver || !document.body) return;
+      var mo = new MutationObserver(function(){ ensure(); });
+      mo.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["style"]});
+    }catch(err){}
+  }
+  function start(){
+    paint();
+    watch();
+    /* No time limit: the screen is reapplied for as long as the
+       page is open, so hydration or any later render can never
+       leave a blank page behind. */
+    setInterval(ensure, 1000);
+  }
+  if(document.body){ start(); }
+  else { document.addEventListener("DOMContentLoaded", start); }
+  window.addEventListener("hashchange", function(){ paint(); });
+})();`;
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
