@@ -9,6 +9,15 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import FlierModal from "./components/FlierModel";
 import ProtectContent from "./components/ProtectContent";
 
+// Vela auth link handler: a small inline script that runs immediately when
+// the page loads with a Supabase auth hash (for example
+// #access_token=...&type=signup or &type=recovery, or
+// #error=access_denied). It replaces the page with a Vela green and gold
+// message screen so the user is never left on a blank page. It is rendered
+// from the root layout, so it is served on both the homepage and
+// /scholarships. The site chrome colour (Scippra red #E40014) is unchanged.
+const VELA_AUTH_SCRIPT = `(function(){try{var h=window.location.hash||"";if(!h||h.length<2)return;var p=new URLSearchParams(h.slice(1));var t=p.get("type")||"";var e=p.get("error")||"";var has=p.has("access_token")||p.has("refresh_token");if(!e&&!t&&!has)return;if(window.__velaAuthHandled)return;window.__velaAuthHandled=true;var title,msg,btn;if(e==="access_denied"){title="This link has already been used or has expired";msg="Open the Vela app and ask for a new link.";btn="Open Vela and sign in";}else if(t==="recovery"){title="Your reset link is confirmed";msg="Open the Vela app and set your new password.";btn="Open Vela and set a new password";}else{title="Your email is confirmed";msg="Open the Vela app and sign in to continue.";btn="Open Vela and sign in";}document.title=title;document.body.innerHTML='<div style="min-height:100vh;background:#ffffff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Arial,sans-serif;box-sizing:border-box;"><div style="max-width:520px;width:100%;text-align:center;border-top:6px solid #C9A227;padding:40px 28px;"><div style="font-size:56px;color:#0B4D2E;">&#10003;</div><h1 style="color:#0B4D2E;font-size:32px;line-height:1.25;margin:16px 0;">'+title+'</h1><p style="color:#333333;font-size:18px;line-height:1.5;margin:0 0 28px;">'+msg+'</p><a href="intent://#Intent;package=com.scippra.vela;end" style="display:block;background:#0B4D2E;color:#ffffff;border:3px solid #C9A227;border-radius:12px;padding:18px 24px;font-size:20px;font-weight:bold;text-decoration:none;">'+btn+'</a><p style="color:#555555;font-size:15px;line-height:1.5;margin:20px 0 0;">If the app does not open, open Vela yourself and sign in.</p></div></div>';document.body.style.margin="0";document.body.style.background="#ffffff";}catch(err){}})();`;
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -152,7 +161,7 @@ export default function RootLayout({ children }) {
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
       >
         {/* <PageLoaderWrapper> */}
-
+        <script dangerouslySetInnerHTML={{ __html: VELA_AUTH_SCRIPT }} />
 
         <Header />
         <ProtectContent />
