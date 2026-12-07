@@ -42,7 +42,7 @@ export const metadata = {
 };
 
 const APK_URL =
-  "https://scholar-panel.vercel.app/downloads/vela.apk";
+  "https://www.scippra.com/downloads/vela.apk";
 
 const BENEFITS = [
   {
