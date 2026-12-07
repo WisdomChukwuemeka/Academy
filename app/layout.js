@@ -24,7 +24,9 @@ import ProtectContent from "./components/ProtectContent";
 // until the person leaves. It also listens for hash changes, so a new
 // auth hash on the same page updates the screen instead of leaving
 // the old one in place.
+// Dedicated /vela-auth route owns its own screen: the overlay stays off that route, while it remains the fallback for email links already sent.
 const VELA_AUTH_SCRIPT = `(function(){
+  try{ if(window.location.pathname === "/vela-auth" || window.location.pathname === "/vela-auth/") return; }catch(err){ return; }
   var GREEN = "#0B4D2E";
   var GOLD = "#C9A227";
   var ID = "vela-auth-screen";
