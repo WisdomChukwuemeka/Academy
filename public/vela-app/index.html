@@ -394,9 +394,9 @@ video::-webkit-media-controls-overflow-button{display:none}
   .openbadge{background:#22A35A;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;white-space:nowrap}
   .c3{margin:14px 0 0;font-size:14px;color:#22252A}
   .fundrow{margin:14px 0 0}
-  .fundbadge{display:inline-block;background:#14532D;color:#fff;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:700}
+  .fundbadge{display:inline-block;background:#14532D;color:#fff;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:700;white-space:nowrap}
   .fundbadge .star{color:#C9A227;margin-right:6px}
-  .fundbadge.part{background:#6B7280}
+  .fundbadge.part{background:#14532D}
   .upcard{cursor:pointer}
   .bigcount{font-size:17px;font-weight:800;color:#14532D;margin:6px 2px 4px}
   .docrow{display:flex;gap:10px;background:#fff;border:1px solid #EAE7DE;border-radius:10px;padding:11px 12px;margin:0 0 8px;cursor:pointer;font-size:14px;align-items:flex-start}
@@ -3834,8 +3834,8 @@ function countryName(c){
 }
 function fundBadgeHTML(f){
   if(f === "full") return '<span class="fundbadge"><span class="star">\u2726</span>Fully Funded</span>';
-  if(f === "part") return '<span class="fundbadge part">Partially Funded</span>';
-  return '<span class="fundbadge">Funding not confirmed</span>';
+  if(f === "part" || f === "partial") return '<span class="fundbadge part">Partially Funded</span>';
+  return '<span class="fundbadge">Funding pending</span>';
 }
 function bookmarkHTML(id){
   var on = !!state.favs[id];
