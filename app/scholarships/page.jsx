@@ -44,6 +44,9 @@ export const metadata = {
 const APK_URL =
   "https://www.scippra.com/downloads/vela.apk";
 
+const WEB_APP_URL =
+  "https://www.scippra.com/vela-app/index.html";
+
 const BENEFITS = [
   {
     icon: GraduationCap,
@@ -66,7 +69,7 @@ const STEPS = [
   {
     num: "1",
     title: "Download Vela",
-    text: "Free on Android. One tap and the app is on your phone.",
+    text: "Free on Android. One tap and the app is on your phone. On iPhone, open Vela in your browser and add it to your Home Screen.",
   },
   {
     num: "2",
@@ -109,15 +112,26 @@ export default function ScholarshipsPage() {
             Vela finds fully funded and partly funded masters scholarships for
             you, tracks your documents and never lets you miss a deadline.
           </p>
-          <a
-            href={APK_URL}
-            className="inline-block rounded-full bg-[#E40014] px-8 py-4 text-base font-bold text-white shadow-xl transition hover:bg-red-700"
-          >
-            Download the Vela App
-            <span className="block text-xs font-semibold text-white/85 mt-1">
-              Free to download · Android
-            </span>
-          </a>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a
+              href={APK_URL}
+              className="inline-block rounded-full bg-[#E40014] px-8 py-4 text-base font-bold text-white shadow-xl transition hover:bg-red-700"
+            >
+              Download the Vela App
+              <span className="block text-xs font-semibold text-white/85 mt-1">
+                Free to download · Android
+              </span>
+            </a>
+            <a
+              href={WEB_APP_URL}
+              className="inline-block rounded-full bg-white px-8 py-4 text-base font-bold text-slate-900 shadow-xl transition hover:bg-slate-100"
+            >
+              Use Vela on iPhone
+              <span className="block text-xs font-semibold text-slate-500 mt-1">
+                Web app · No download needed
+              </span>
+            </a>
+          </div>
         </div>
       </section>
 
@@ -198,12 +212,20 @@ export default function ScholarshipsPage() {
         <p className="text-white/90 mb-8">
           Join the students already finding scholarships with Vela.
         </p>
-        <a
-          href={APK_URL}
-          className="inline-block rounded-full bg-white px-8 py-4 text-base font-bold text-[#E40014] shadow-xl transition hover:bg-red-50"
-        >
-          Download the Vela App
-        </a>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a
+            href={APK_URL}
+            className="inline-block rounded-full bg-white px-8 py-4 text-base font-bold text-[#E40014] shadow-xl transition hover:bg-red-50"
+          >
+            Download the Vela App
+          </a>
+          <a
+            href={WEB_APP_URL}
+            className="inline-block rounded-full border-2 border-white px-8 py-4 text-base font-bold text-white shadow-xl transition hover:bg-white/10"
+          >
+            Use Vela on iPhone
+          </a>
+        </div>
       </section>
 
       {/* ── FOOTER LINE ── */}

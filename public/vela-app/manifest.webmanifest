@@ -1,0 +1,15 @@
+{
+  "name": "Vela",
+  "short_name": "Vela",
+  "description": "Vela finds fully funded and partly funded masters scholarships for you, tracks your documents and never lets you miss a deadline.",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F6F2",
+  "theme_color": "#14532D",
+  "start_url": "index.html",
+  "scope": ".",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.webp", "sizes": "1600x1600", "type": "image/webp", "purpose": "any" }
+  ]
+}
