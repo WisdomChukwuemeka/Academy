@@ -38,7 +38,7 @@ const VELA_AUTH_SCRIPT = `(function(){
       var has = p.has("access_token") || p.has("refresh_token");
       if(!e && !t && !has) return null;
       if(e === "access_denied") return {title: "This link has already been used or has expired", msg: "Open the Vela app and ask for a new link.", btn: "Open Vela and sign in"};
-      if(t === "recovery") return {title: "Your reset link is confirmed", msg: "Now go back to the Vela app and set your new password.", btn: "Open Vela and set a new password"};
+      if(t === "recovery") return {title: "Your reset link is confirmed", msg: "Now go back to the Vela app and set your new password.", btn: "Open Vela and set a new password", token: p.get("access_token") || ""};
       return {title: "Your email is confirmed", msg: "Now go back to the Vela app and sign in to continue.", btn: "Open Vela and sign in"};
     }catch(err){ return null; }
   }
@@ -48,11 +48,13 @@ const VELA_AUTH_SCRIPT = `(function(){
     d.setAttribute("role", "status");
     d.setAttribute("data-vela-title", s.title);
     d.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:" + GREEN + ";display:flex;align-items:center;justify-content:center;padding:24px;font-family:Arial,sans-serif;box-sizing:border-box;overflow:auto;";
+    var href = "intent://#Intent;package=com.scippra.vela;end";
+    if(s.token){ href = "intent://reset?access_token=" + encodeURIComponent(s.token) + "#Intent;scheme=vela;package=com.scippra.vela;end"; }
     d.innerHTML = '<div style="max-width:520px;width:100%;text-align:center;border-top:6px solid ' + GOLD + ';padding:40px 28px;box-sizing:border-box;">'
       + '<div style="font-size:56px;line-height:1;color:' + GOLD + ';">&#10003;</div>'
       + '<h1 style="color:#ffffff;font-size:32px;line-height:1.25;margin:16px 0;">' + s.title + '</h1>'
       + '<p style="color:#D9EADF;font-size:18px;line-height:1.5;margin:0 0 28px;">' + s.msg + '</p>'
-      + '<a href="intent://#Intent;package=com.scippra.vela;end" style="display:block;background:' + GOLD + ';color:' + GREEN + ';border-radius:12px;padding:18px 24px;font-size:20px;font-weight:bold;text-decoration:none;">' + s.btn + '</a>'
+      + '<a href="' + href + '" style="display:block;background:' + GOLD + ';color:' + GREEN + ';border-radius:12px;padding:18px 24px;font-size:20px;font-weight:bold;text-decoration:none;">' + s.btn + '</a>'
       + '<p style="color:#CFE3D6;font-size:15px;line-height:1.5;margin:20px 0 0;">If the app does not open, open Vela yourself and sign in.</p>'
       + '</div>';
     return d;
