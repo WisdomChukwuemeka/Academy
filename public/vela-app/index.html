@@ -204,6 +204,11 @@ video::-webkit-media-controls-overflow-button{display:none}
   .pwstrength .pwbar{height:6px;border-radius:3px;background:#E5E7EB;overflow:hidden}
   .pwstrength .pwbar span{display:block;height:100%;width:0;border-radius:3px;background:#C0392B;transition:width .15s ease}
   .pwstrength .pwtext{margin-top:4px;font-size:13px;color:#6B7280}
+  .pwstrength .pwcheck{list-style:none;margin:8px 0 0;padding:0}
+  .pwstrength .pwcheck li{font-size:13px;color:#6B7280;margin-top:4px}
+  .pwstrength .pwcheck li .tick{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;background:#E5E7EB;color:#fff;font-size:11px;margin-right:6px}
+  .pwstrength .pwcheck li.done{color:#14532D}
+  .pwstrength .pwcheck li.done .tick{background:#14532D}
   .chatbox{border:1px solid #E5E7EB;border-radius:12px;padding:10px;max-height:260px;overflow-y:auto;background:#F9FAFB;margin:10px 0}
   .chatmsg{max-width:88%;padding:8px 10px;border-radius:10px;margin:6px 0;font-size:14px;line-height:1.45;word-wrap:break-word}
   .chatmsg.bot{background:#fff;border:1px solid #E5E7EB;margin-right:auto}
@@ -381,6 +386,10 @@ video::-webkit-media-controls-overflow-button{display:none}
   .bm.off svg{fill:none;stroke:#6B7280}
   .bm.on svg{fill:#14532D;stroke:#14532D}
   .statusline{margin:14px 0 0}
+  /* Saved pills row (1.16, Wisdom 2026-12-07): Open now and Fully
+     Funded share one row, Open now left, Fully Funded right, with
+     a gap between. Same 14px rhythm as the rows around it. */
+  .pillrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 0}
   .closedpill{display:inline-block;background:#E5E7EB;color:#4B5563;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;white-space:nowrap}
   .openbadge{background:#22A35A;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;white-space:nowrap}
   .c3{margin:14px 0 0;font-size:14px;color:#22252A}
@@ -448,8 +457,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.15";
-var APP_VERSION_CODE = 16;
+var APP_VERSION = "1.16";
+var APP_VERSION_CODE = 17;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -3610,6 +3619,15 @@ var state = {
      the person's own code; wallet is the server wallet reply. */
   regRefCode: "",
   regRefName: "",
+  /* Password rules (Vela 1.16, Wisdom 2026-12-07): the register
+     draft and the sign-in email are memory only, never saved to
+     the phone. On an error the form is rebuilt, so the typed
+     values live here until the next render: regDraft keeps the
+     register name, email, phone and country (never the password),
+     and siEmail keeps the sign-in email when the password was
+     wrong. Both are cleared when they are no longer needed. */
+  regDraft: null,
+  siEmail: "",
   myCode: null,
   myCodeState: "idle",
   wallet: null,
@@ -3703,15 +3721,21 @@ function readyCount(s){
   for(var i=0;i<s.docs.length;i++){ if(state.docs[s.docs[i]]) n++; }
   return n;
 }
+/* Deadline dot (reworked 2026-12-07, Wisdom): the colour comes
+   from DAYS LEFT only, never from the isNew flag. Green is 100
+   days or more left, Orange is 30 to 99 days left, Red is under
+   30 days left. A scholarship with no deadline date has no days
+   left to count, so it keeps the old neutral Orange. */
 function colourFor(s){
   var dl = daysLeft(s.deadlineDate);
-  if(dl !== null && dl <= 7) return "r";
-  if(s.isNew) return "g";
-  return "o";
+  if(dl === null) return "o";
+  if(dl < 30) return "r";
+  if(dl < 100) return "o";
+  return "g";
 }
 function colourWord(s){
   var c = colourFor(s);
-  return c === "r" ? "Closing soon" : (c === "g" ? "Just added" : "Running a while");
+  return c === "r" ? "Closing soon" : (c === "g" ? "Plenty of time" : "Running a while");
 }
 function openList(){
   var list = [];
@@ -3811,7 +3835,7 @@ function countryName(c){
 function fundBadgeHTML(f){
   if(f === "full") return '<span class="fundbadge"><span class="star">\u2726</span>Fully Funded</span>';
   if(f === "part") return '<span class="fundbadge part">Partially Funded</span>';
-  return '<span class="fundbadge part">Funding to be confirmed</span>';
+  return '<span class="fundbadge">Funding not confirmed</span>';
 }
 function bookmarkHTML(id){
   var on = !!state.favs[id];
@@ -3832,8 +3856,14 @@ function summaryCardHTML(s, third){
   var days = dl === null ? "Date to be confirmed" : (dl === 1 ? "1 day left" : dl + " days left");
   var deadlineLine = s.deadlineDate
     ? '<span class="dlleft"><svg class="cal" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Deadline ' + fmtDate(s.deadlineDate) + '</span><span class="count ' + c + '"><span class="dot ' + c + '"></span>' + days + "</span>"
-    : "Deadline: " + esc(s.deadlineLabel);
-  var h = '<div class="card' + (c === "g" ? " new" : "") + '" data-sch="' + esc(s.id) + '" onclick="STUI.openDetail(\'' + escJS(s.id) + '\')">';
+    /* No deadline date yet (2026-12-07, Wisdom): the card still shows
+       the dot, in the same place as the detail screen — orange, the
+       neutral colour for "no days left to count" (colourFor(null)). */
+    : '<span class="dot ' + c + '"></span>Deadline: ' + esc(s.deadlineLabel);
+  /* The gold left border ("new" card) stays tied to just added,
+     not to the green dot: a long deadline old scholarship must not
+     look newly added (Vela 1.16, Wisdom 2026-12-07). */
+  var h = '<div class="card' + (s.isNew ? " new" : "") + '" data-sch="' + esc(s.id) + '" onclick="STUI.openDetail(\'' + escJS(s.id) + '\')">';
   h += '<div class="c1"><span class="cname"><span class="nm">' + esc(s.name) + '</span><span class="un">' + esc(s.uniShort || s.uni) + '</span></span><span class="openbadge">Open now</span></div>';
   h += '<p class="ccountryline">' + esc(countryName(s.country)) + "</p>";
   if(third) h += '<p class="c3 course">' + third + "</p>";
@@ -3887,7 +3917,7 @@ function renderOpen(){
   if(!list.length){ h += '<div class="empty">No open scholarships right now. Check the Upcoming tab for the next ones.</div>'; }
   for(var j=0;j<list.length;j++) h += summaryCardHTML(list[j]);
   if(homeTotal > list.length) h += homeLimitHTML(homeTotal - list.length);
-  h += '<div class="legend"><b>What the dots mean:</b><br><span><span class="dot g"></span> Green dot = just added recently</span><br><span><span class="dot o"></span> Orange dot = running for a while</span><br><span><span class="dot r"></span> Red dot = closing in a few days</span></div>';
+  h += '<div class="legend"><b>What the dots mean:</b><br><span><span class="dot g"></span> Green dot = 100 days or more left</span><br><span><span class="dot o"></span> Orange dot = 30 to 99 days left</span><br><span><span class="dot r"></span> Red dot = less than 30 days left</span></div>';
   h += '<p style="text-align:center;margin:14px 0 0"><button class="seeall" onclick="STUI.goTab(\'search\')">See all scholarships \u203a</button></p>';
   return h;
 }
@@ -4059,7 +4089,10 @@ function upDateLine(u){
 function upcomingCardHTML(u){
   var h = '<div class="upcard" data-up="' + esc(u.id) + '" onclick="STUI.openUpcomingDetail(\'' + escJS(u.id) + '\')">';
   h += '<div class="c1"><span class="cname"><span class="nm' + (isPremium() ? "" : " blurredname") + '">' + esc(upName(u)) + '</span></span><span class="ccountry">' + esc(countryName(u.country)) + '</span></div>';
-  h += '<p class="statusline"><span class="closedpill">Closed for now</span></p>';
+  /* Every card shows the dot (2026-12-07, Wisdom): a closed
+     scholarship has no deadline to count, so the dot is the neutral
+     orange, the same colour as a no-date open scholarship. */
+  h += '<p class="statusline"><span class="dot o"></span><span class="closedpill">Closed for now</span></p>';
   if(isPremium()) h += '<p class="c3">' + esc(upDateLine(u)) + '</p>';
   else h += lockNoteHTML();
   h += '<p class="fundrow">' + fundBadgeHTML(u.funding || "tbc") + '</p>';
@@ -4305,7 +4338,12 @@ function renderWatch(){
     var go = r.kind === "open" ? "STUI.openDetail('" + escJS(r.target) + "')" : "STUI.openUpcomingDetail('" + escJS(r.target) + "')";
     h += '<div class="watchrow" data-watch="' + esc(r.target) + '" onclick="' + go + '">';
     h += '<div class="c1"><span class="cname"><span class="nm' + (isPremium() ? "" : " blurredname") + '">' + esc(r.uni) + '</span><span class="un">Mastercard Foundation Scholars Program</span></span>' + pill + '</div>';
-    h += '<p class="c3">' + esc(r.date) + '</p>';
+    /* Every row shows the dot (2026-12-07, Wisdom): an open row takes
+       the linked scholarship's days-left band, a closed row the
+       neutral orange, the same colour as a no-date scholarship. */
+    var wc = "o";
+    if(r.open){ var ws = schById(r.target); if(ws) wc = colourFor(ws); }
+    h += '<p class="c3"><span class="dot ' + wc + '"></span>' + esc(r.date) + '</p>';
     h += '<p class="c3 course">Courses: ' + esc(r.courses || "Not yet confirmed") + '</p>';
     h += '<p class="c3 quiet">' + esc(r.detail) + '</p>';
     h += '<p class="fundrow">' + fundBadgeHTML("full") + '</p>';
@@ -4342,11 +4380,19 @@ function renderUpcoming(){
 function savedOpenCardHTML(s){
   var dl = daysLeft(s.deadlineDate);
   var days = dl === null ? "Date to be confirmed" : (dl === 1 ? "1 day left" : dl + " days left");
+  /* Every card shows the dot (2026-12-07, Wisdom): the days-left line
+     carries the dot in the days-left band colour, orange when there
+     is no deadline date to count. */
+  var c = colourFor(s);
   var h = '<div class="upcard" data-sch="' + esc(s.id) + '" onclick="STUI.openDetail(\'' + escJS(s.id) + '\')">';
   h += '<div class="c1"><span class="cname"><span class="nm">' + esc(s.name) + '</span><span class="un">' + esc(s.uniShort || s.uni) + '</span></span><span class="ccountry">' + esc(countryName(s.country)) + '</span>' + bookmarkHTML(s.id) + '</div>';
-  h += '<p class="statusline"><span class="openpill"><span class="star">\u2726</span>Open now</span></p>';
-  h += '<p class="c3">' + esc(days) + '</p>';
-  h += '<p class="fundrow">' + fundBadgeHTML(s.funding) + '</p>';
+  /* 1.16 (Wisdom 2026-12-07 ~21:50 WAT): Open now and Fully Funded
+     share one row — Open now at the left edge in the Home lighter
+     green (openbadge #22A35A), Fully Funded at the right edge in the
+     darker green (fundbadge #14532D), with a gap between. The
+     days-left line stays below the pills row. */
+  h += '<p class="pillrow"><span class="openbadge">Open now</span>' + fundBadgeHTML(s.funding) + '</p>';
+  h += '<p class="c3"><span class="dot ' + c + '"></span>' + esc(days) + '</p>';
   h += "</div>";
   return h;
 }
@@ -5482,21 +5528,27 @@ function checkEmailExists(email){
     return !!(j && j.ok && j.exists);
   });
 }
-/* Password rule (locked 2026-12-06, Wisdom): a password must be at
-   least 8 characters long and include a capital letter, a small
-   letter, a number and a symbol. One shared check for both screens
-   that set a password: registration and the new password screen.
-   Sign in only checks the stored password, so old passwords keep
-   working and nobody is forced to change one. */
-var PASSWORD_RULE_MSG = "Password must be at least 8 characters, with a capital letter, a small letter, a number and a symbol.";
-function strongPassword(pw){
+/* Password rule (locked 2026-12-06, Wisdom; acceptance changed
+   2026-12-07, Wisdom): the strength indicator scores 5 parts (8 or
+   more characters, a capital letter, a small letter, a number, a
+   symbol). Weak is 1 or 2 parts, Fair is 3 or 4, Strong is all 5.
+   Fair and Strong are accepted; Weak is not accepted. One shared
+   check for both screens that set a password: registration and the
+   new password screen. Sign in only checks the stored password, so
+   old passwords keep working and nobody is forced to change one. */
+var PASSWORD_RULE_MSG = "Your password must be Fair or Strong. Use at least 8 characters and mix capital letters, small letters, numbers and symbols. Weak passwords are not accepted.";
+function pwScore(pw){
   pw = String(pw || "");
-  if(pw.length < 8) return false;
-  if(!/[A-Z]/.test(pw)) return false;
-  if(!/[a-z]/.test(pw)) return false;
-  if(!/[0-9]/.test(pw)) return false;
-  if(!/[^A-Za-z0-9]/.test(pw)) return false;
-  return true;
+  var score = 0;
+  if(pw.length >= 8) score++;
+  if(/[A-Z]/.test(pw)) score++;
+  if(/[a-z]/.test(pw)) score++;
+  if(/[0-9]/.test(pw)) score++;
+  if(/[^A-Za-z0-9]/.test(pw)) score++;
+  return score;
+}
+function acceptablePassword(pw){
+  return pwScore(pw) >= 3;
 }
 /* The Register, Sign in and Save new password buttons show a working
    state while the app waits for the server, so the person sees it is
@@ -5881,13 +5933,16 @@ function renderRegister(){
   h += webViewBannerHTML();
   h += authErrHTML();
   /* Prefill only while the registration is still in progress; a
-     finished account never prefills the Register form. */
-  var pre = (!state.registered && state.profile) ? state.profile : {};
+     finished account never prefills the Register form. The draft
+     from the last Register tap wins: on an error the typed name,
+     email, phone and country come back, and only the password
+     field is left empty (Vela 1.16, Wisdom 2026-12-07). */
+  var pre = state.regDraft || ((!state.registered && state.profile) ? state.profile : {});
   h += '<div class="field"><label for="regName">Full name</label><input id="regName" type="text" maxlength="100" placeholder="Your full name" value="' + esc(pre.name || "") + '"></div>';
   h += '<div class="field"><label for="regEmail">Email</label><input id="regEmail" type="email" maxlength="254" placeholder="you@gmail.com" value="' + esc(pre.email || "") + '"></div>';
   h += '<div class="field"><label for="regPhone">Phone number</label><input id="regPhone" type="tel" maxlength="30" placeholder="Your phone number" value="' + esc(pre.phone || "") + '"></div>';
   h += '<div class="field"><label for="regCountry">Country</label><select id="regCountry">' + countryOptionsHTML(pre.country || "") + "</select></div>";
-  h += '<div class="field"><label for="regPass">Password</label><div class="pwrow"><input id="regPass" type="password" maxlength="128" placeholder="At least 8 characters" oninput="STUI.pwStrength(\'regPass\',\'regPwFill\',\'regPwText\',\'regPwWrap\')"><button type="button" class="eyebtn" onclick="STUI.togglePw(\'regPass\')" aria-label="Show password">' + EYE_SVG + "</button></div><p class=\"hint\">Use at least 8 characters, with a capital letter, a small letter, a number and a symbol.</p><div class=\"pwstrength\" id=\"regPwWrap\"><div class=\"pwbar\"><span id=\"regPwFill\"></span></div><p class=\"pwtext\" id=\"regPwText\"></p></div></div>";
+  h += '<div class="field"><label for="regPass">Password</label><div class="pwrow"><input id="regPass" type="password" maxlength="128" placeholder="At least 8 characters" oninput="STUI.pwStrength(\'regPass\',\'regPwFill\',\'regPwText\',\'regPwWrap\')"><button type="button" class="eyebtn" onclick="STUI.togglePw(\'regPass\')" aria-label="Show password">' + EYE_SVG + "</button></div><div class=\"pwstrength\" id=\"regPwWrap\"><div class=\"pwbar\"><span id=\"regPwFill\"></span></div><p class=\"pwtext\" id=\"regPwText\"></p><ul class=\"pwcheck\"><li><span class=\"tick\">✓</span>8+ characters</li><li><span class=\"tick\">✓</span>Capital letter</li><li><span class=\"tick\">✓</span>Small letter</li><li><span class=\"tick\">✓</span>Number</li><li><span class=\"tick\">✓</span>Symbol</li></ul></div></div>";
   /* Referral code (Vela 1.6): optional. A typed code is checked
      against the server when Register is tapped; blank means no
      referral and registration goes ahead exactly as before. */
@@ -6053,7 +6108,10 @@ function renderSignIn(){
   var h = '<div class="auth">';
   h += authHead("Welcome back", "Sign in to continue");
   h += authErrHTML();
-  h += '<div class="field"><label for="siEmail">Email</label><input id="siEmail" type="email" maxlength="254" placeholder="you@gmail.com"></div>';
+  h += '<div class="field"><label for="siEmail">Email</label><input id="siEmail" type="email" maxlength="254" placeholder="you@gmail.com" value="' + esc(state.siEmail || "") + '"></div>';
+  /* The password is never prefilled: on a wrong password only the
+     password field is cleared and the email above stays (Vela
+     1.16, Wisdom 2026-12-07). */
   h += '<div class="field"><label for="siPass">Password</label><div class="pwrow"><input id="siPass" type="password" maxlength="128" placeholder="Your password"><button type="button" class="eyebtn" onclick="STUI.togglePw(\'siPass\')" aria-label="Show password">' + EYE_SVG + "</button></div></div>";
   h += authBusy ? '<button class="authbtn" disabled><span class="spin"></span>' + esc(authBusy) + '</button>' : '<button class="authbtn" onclick="STUI.doSignIn()">Sign in</button>';
   h += '<p class="authlink"><button onclick="STUI.goAuth(\'forgot\')">Forgot your password?</button></p>';
@@ -6104,7 +6162,7 @@ function renderNewPass(){
   var h = '<div class="auth">';
   h += authHead("Create new password", "Your old password will be changed to this new one.");
   h += authErrHTML();
-  h += '<div class="field"><label for="npPass">New password</label><div class="pwrow"><input id="npPass" type="password" maxlength="128" placeholder="New password" oninput="STUI.pwStrength(\'npPass\',\'npPwFill\',\'npPwText\',\'npPwWrap\')"><button type="button" class="eyebtn" onclick="STUI.togglePw(\'npPass\')" aria-label="Show password">' + EYE_SVG + "</button></div><p class=\"hint\">Use at least 8 characters, with a capital letter, a small letter, a number and a symbol.</p><div class=\"pwstrength\" id=\"npPwWrap\"><div class=\"pwbar\"><span id=\"npPwFill\"></span></div><p class=\"pwtext\" id=\"npPwText\"></p></div></div>";
+  h += '<div class="field"><label for="npPass">New password</label><div class="pwrow"><input id="npPass" type="password" maxlength="128" placeholder="New password" oninput="STUI.pwStrength(\'npPass\',\'npPwFill\',\'npPwText\',\'npPwWrap\')"><button type="button" class="eyebtn" onclick="STUI.togglePw(\'npPass\')" aria-label="Show password">' + EYE_SVG + "</button></div><div class=\"pwstrength\" id=\"npPwWrap\"><div class=\"pwbar\"><span id=\"npPwFill\"></span></div><p class=\"pwtext\" id=\"npPwText\"></p><ul class=\"pwcheck\"><li><span class=\"tick\">✓</span>8+ characters</li><li><span class=\"tick\">✓</span>Capital letter</li><li><span class=\"tick\">✓</span>Small letter</li><li><span class=\"tick\">✓</span>Number</li><li><span class=\"tick\">✓</span>Symbol</li></ul></div></div>";
   h += '<div class="field"><label for="npPass2">Confirm new password</label><div class="pwrow"><input id="npPass2" type="password" maxlength="128" placeholder="Type it again"><button type="button" class="eyebtn" onclick="STUI.togglePw(\'npPass2\')" aria-label="Show password">' + EYE_SVG + "</button></div></div>";
   h += authBusy ? '<button class="authbtn" disabled><span class="spin"></span>' + esc(authBusy) + '</button>' : '<button class="authbtn" onclick="STUI.doNewPass()">Save new password</button>';
   h += '<p class="authlink"><button onclick="STUI.goAuth(\'signin\')">Back to Sign in</button></p>';
@@ -6260,12 +6318,10 @@ function renderProfile(){
     else if(isPremium()) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Vela Premium</span></p>';
   }
   h += "</div>";
-  if(signedIn && !isPremium()){
-    h += '<div class="card new" onclick="STUI.openPremium()"><h2><span class="star">\u2726</span>Go Premium</h2><p class="uni">Opening dates, email alerts, deadline reminders, unlimited saves, the full Home list, Progress and all your documents. One payment of ' + premiumPriceLabel() + '.</p></div>';
-  }
-  if(signedIn){
-    h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
-  } else {
+  /* 1.16 (Wisdom 2026-12-07 ~21:44 WAT): the Go Premium benefits
+     card under the avatar is removed. The "Go Premium" row in the
+     rows list below is the single entry point now. */
+  if(!signedIn){
     h += '<div class="authrow"><button class="btn apply" onclick="STUI.goAuth(\'register\')">Register</button><button class="btn ghost" onclick="STUI.goAuth(\'signin\')">Sign in</button></div>';
   }
   var gear = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>';
@@ -6286,7 +6342,13 @@ function renderProfile(){
   h += prow2("Help and support", help, "STUI.openHelp()");
   h += prow2("About Vela", info, "STUI.openAbout()");
   h += "</div>";
-  h += '<p class="verline">Vela version 1.15</p>';
+  /* 1.16 (Wisdom 2026-12-07 ~21:44 WAT): Sign out moved down from
+     above the rows list to the bottom of the screen, below the rows
+     list and after About Vela. Same signOut() call, same behaviour. */
+  if(signedIn){
+    h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
+  }
+  h += '<p class="verline">Vela version 1.16</p>';
   return h;
 }
 /* SETTINGS screen, locked 2026-12-05 ~11:57 WAT (reference
@@ -6606,7 +6668,7 @@ function renderAbout(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 About Vela</button>';
   h += '<div class="backdiv"></div>';
   h += '<img class="authmark" src="' + VELA_WORDMARK + '" alt="Vela">';
-  h += '<p class="helptext">Vela version 1.15</p>';
+  h += '<p class="helptext">Vela version 1.16</p>';
   h += '<p class="helptext">Vela means sail in Latin. Your journey to study abroad.</p>';
   h += '<p class="helptext">Vela lists fully funded and partially funded masters scholarships that Nigerians can apply for.</p>';
   h += '<p class="helptext">Every scholarship fact is checked against its official page.</p>';
@@ -7302,11 +7364,18 @@ window.STUI = {
   doRegister: function(){
     if(!isOnline()){ state.authError = "Turn your data on to register."; render(); return Promise.resolve(false); }
     var name = fval("regName").slice(0, 100), email = fval("regEmail").toLowerCase(), phone = fval("regPhone").slice(0, 30), country = fval("regCountry"), pw = fval("regPass");
+    /* Password rules (Vela 1.16, Wisdom 2026-12-07): the page never
+       refreshes and the form is never wiped on an error. The typed
+       name, email, phone, country and referral code are kept in
+       state, so the next render brings them back; only the password
+       field is left empty, for the person to type a new one. */
+    state.regDraft = {name: name, email: email, phone: phone, country: country};
+    state.regRefCode = fval("regCode").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
     if(!name){ state.authError = "Type your full name first."; render(); return Promise.resolve(false); }
     if(!email || email.length > 254 || email.indexOf("@") < 0 || email.indexOf(".") < 0){ state.authError = "Type a valid email address."; render(); return Promise.resolve(false); }
     if(!phone || normPhone(phone).length < 7){ state.authError = "Type a valid phone number."; render(); return Promise.resolve(false); }
     if(!country){ state.authError = "Pick your country first."; render(); return Promise.resolve(false); }
-    if(!strongPassword(pw)){ state.authError = PASSWORD_RULE_MSG; render(); return Promise.resolve(false); }
+    if(!acceptablePassword(pw)){ state.authError = PASSWORD_RULE_MSG; render(); return Promise.resolve(false); }
     /* One email, one account, and one phone number, one account
        (locked 2026-12-06, Wisdom): the SERVER decides both, in
        the checkEmailExists and phoneTaken calls below. The phone
@@ -7321,9 +7390,11 @@ window.STUI = {
     /* Referral code (Vela 1.6): optional. A typed code is checked
        against the server before anything else is sent: an invalid
        code stops here with the server reason, and the person can
-       fix it or clear it to continue without a code. */
-    var refCode = fval("regCode").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
-    state.regRefCode = refCode; state.regRefName = "";
+       fix it or clear it to continue without a code. The code was
+       already read and kept at the top of this function, so an
+       error above never wipes it. */
+    var refCode = state.regRefCode;
+    state.regRefName = "";
     /* Activation code (Vela 1.11): the Auth user is created first
        (no email is sent for it: Supabase Auth "Confirm email" is
        OFF). The profile row is created next through the profile
@@ -7354,7 +7425,7 @@ window.STUI = {
                note stays and sign in retries it, so the referral
                still lands. */
             if(refCode){ queuePendingReferral(refCode); linkPendingReferral(email, pw); }
-            state.registered = true; state.verified = false;
+            state.registered = true; state.verified = false; state.regDraft = null;
             state.authScreen = "code"; state.authError = "";
             setAuthBusy("");
             /* Mark the send time at once so the countdown is already
@@ -7448,11 +7519,17 @@ window.STUI = {
   doSignIn: function(){
     if(!isOnline()){ state.authError = "Turn your data on to sign in."; render(); return Promise.resolve(false); }
     var email = fval("siEmail").toLowerCase(), pw = fval("siPass");
-    if(email.length > 254){ state.authError = "User does not exist."; render(); return Promise.resolve(false); }
+    /* Password rules (Vela 1.16, Wisdom 2026-12-07): the page never
+       refreshes and the email is kept unless the account does not
+       exist. A wrong password clears only the password field; an
+       unknown email clears both fields. The branches below clear
+       state.siEmail only where the account does not exist. */
+    state.siEmail = email;
+    if(email.length > 254){ state.siEmail = ""; state.authError = "User does not exist."; render(); return Promise.resolve(false); }
     var check = function(p){
       setAuthBusy("");
       if(!p || !p.email || p.email.toLowerCase() !== email){
-        state.authError = "User does not exist."; render(); return false;
+        state.siEmail = ""; state.authError = "User does not exist."; render(); return false;
       }
       /* Vela 1.4, online only: the password is checked on the
          server only. The phone never checks a stored hash any
@@ -7482,7 +7559,7 @@ window.STUI = {
       state.verified = true; state.emailConfirmed = true;
       state.profile = p;
       state.registered = true;
-      state.signedIn = true; state.authScreen = null; state.authError = "";
+      state.signedIn = true; state.authScreen = null; state.authError = ""; state.siEmail = "";
       /* Referral (Vela 1.6): prime the Auth token for referral calls
          and link any code typed at Register that could not be linked
          then. */
@@ -7547,6 +7624,10 @@ window.STUI = {
                  it and fall back to Register instead of holding
                  the dead account. */
               if(!confirmed && savedProfileEmailMatches(email)) clearStaleAccount(email);
+              /* Wrong password (the email exists): keep the email
+                 and clear only the password field. Unknown email:
+                 clear both fields (Vela 1.16, Wisdom 2026-12-07). */
+              if(!confirmed) state.siEmail = "";
               state.authError = confirmed ? "Email or password is not correct. Try again." : "User does not exist.";
               render(); return false;
             });
@@ -7561,8 +7642,11 @@ window.STUI = {
                 /* Deleted account (Wisdom, 2026-12-07): the server
                    has no profile row for this email, so a saved
                    account on this phone for it is dead. Wipe it
-                   and fall back to Register. */
+                   and fall back to Register. No account means both
+                   fields are cleared (Vela 1.16, Wisdom
+                   2026-12-07). */
                 if(savedProfileEmailMatches(email)) clearStaleAccount(email);
+                state.siEmail = "";
                 state.authError = "User does not exist.";
               }
               render(); return false;
@@ -7663,7 +7747,7 @@ window.STUI = {
   doNewPass: function(){
     if(!isOnline()){ state.authError = "Turn your data on to save your new password."; render(); return Promise.resolve(false); }
     var pw = fval("npPass"), pw2 = fval("npPass2");
-    if(!strongPassword(pw)){ state.authError = PASSWORD_RULE_MSG; render(); return Promise.resolve(false); }
+    if(!acceptablePassword(pw)){ state.authError = PASSWORD_RULE_MSG; render(); return Promise.resolve(false); }
     if(pw !== pw2){ state.authError = "Passwords do not match. Try again."; render(); return Promise.resolve(false); }
     setAuthBusy("Saving...");
     /* The new password replaces the old one in the account record.
@@ -7695,7 +7779,12 @@ window.STUI = {
      person types, a small coloured bar and a short label show how
      much of the password rule is met, updating with every keystroke.
      Weak is 1 or 2 of the 5 rule parts, Fair is 3 or 4, Strong is
-     all 5. The bar stays hidden until the person starts typing. */
+     all 5. The bar stays hidden until the person starts typing.
+     Fair and Strong are accepted, Weak is refused (locked
+     2026-12-07, Wisdom). Below the bar a short checklist ticks
+     each part as it is typed: 8+ characters, capital letter,
+     small letter, number, symbol (locked 2026-12-07, Wisdom).
+     No long password write up is shown under the field. */
   pwStrength: function(inputId, fillId, textId, wrapId){
     var input = $(inputId);
     var fill = $(fillId);
@@ -7703,12 +7792,9 @@ window.STUI = {
     var wrap = $(wrapId);
     if(!input || !fill || !text || !wrap) return;
     var pw = input.value || "";
+    var parts = [pw.length >= 8, /[A-Z]/.test(pw), /[a-z]/.test(pw), /[0-9]/.test(pw), /[^A-Za-z0-9]/.test(pw)];
     var score = 0;
-    if(pw.length >= 8) score++;
-    if(/[A-Z]/.test(pw)) score++;
-    if(/[a-z]/.test(pw)) score++;
-    if(/[0-9]/.test(pw)) score++;
-    if(/[^A-Za-z0-9]/.test(pw)) score++;
+    for(var i = 0; i < parts.length; i++){ if(parts[i]) score++; }
     if(!pw){ wrap.style.display = "none"; return; }
     wrap.style.display = "block";
     var label = score >= 5 ? "Strong" : (score >= 3 ? "Fair" : "Weak");
@@ -7717,6 +7803,14 @@ window.STUI = {
     fill.style.background = color;
     text.textContent = label + " password";
     text.style.color = color;
+    var items = wrap.querySelectorAll(".pwcheck li");
+    for(var j = 0; j < items.length; j++){ items[j].className = parts[j] ? "done" : ""; }
+    /* The checklist is only a guide while typing (2026-12-07,
+       Wisdom): the moment all five parts are met the whole list
+       hides at once, leaving only the bar and the Strong label.
+       Dropping below Strong brings it back. */
+    var list = wrap.querySelector(".pwcheck");
+    if(list) list.style.display = score >= 5 ? "none" : "block";
   },
   /* Help chatbot (Wisdom, 2026-12-06): askHelp sends the typed
      question, askHelpChip sends a suggestion chip. Both are
@@ -7864,15 +7958,20 @@ function checkCards(){
         noBookmark: !card.querySelector(".bm"),
         order: order, hasStatus: !!pl, hasDate: !!dl, hasBadge: !!fbg});
     } else if(card.classList.contains("upcard")){
-      /* Saved open card, still in the old Upcoming format (locked):
-         country top right beside the bookmark, Open now pill on its
-         own line, badge last. */
-      var ccr = rect(".ccountry"), bmr = rect(".bm"), frr = rect(".fundrow");
+      /* Saved open card (1.16, Wisdom 2026-12-07): country top right
+         beside the bookmark, then ONE pills row — Open now at the
+         left edge in the Home lighter green, Fully Funded at the
+         right edge in the darker green, with a gap between — then
+         the days-left line below the pills row. */
+      var ccr = rect(".ccountry"), bmr = rect(".bm"), obr = rect(".pillrow .openbadge"), fbg = rect(".pillrow .fundbadge"), prr = rect(".pillrow"), dlr = rect(".c3");
       out.push({kind: "saved",
         countryRight: !!ccr && !!bmr && Math.abs(bmr.right - inRight) <= 1 && ccr.right <= bmr.left - 4 && ccr.top < cr.top + 48,
         bookmarkInside: !!bmr && Math.abs(bmr.top - inTop) <= 1 && bmr.right <= inRight + 1,
-        badgeLast: !!frr && Math.abs(frr.bottom - inBottom) <= 1,
-        order: order, hasStatus: !!(card.querySelector(".closedpill") || card.querySelector(".openpill")), hasDate: !!card.querySelector(".c3"), hasBadge: !!card.querySelector(".fundbadge")});
+        pillsOneRow: !!obr && !!fbg && obr.bottom > fbg.top && fbg.bottom > obr.top,
+        pillsLeftRight: !!obr && !!fbg && Math.abs(obr.left - inLeft) <= 1 && Math.abs(fbg.right - inRight) <= 1,
+        pillsGap: !!obr && !!fbg && (fbg.left - obr.right) >= 8,
+        daysBelowPills: !!prr && !!dlr && dlr.top >= prr.bottom - 1,
+        order: order, hasStatus: !!obr, hasDate: !!dlr, hasBadge: !!fbg});
     } else {
       var obr = rect(".openbadge"), ctry = rect(".ccountryline"), dl = rect(".c3.deadline"), fb = rect(".fundrow"), fbg = rect(".fundbadge"), bm2 = rect(".fundrow .bm"), nm = rect(".cname .nm"), c1r = rect(".c1");
       /* Deadline row (Wisdom, 2026-12-06): the dot plus days left
