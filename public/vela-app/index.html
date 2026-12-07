@@ -6307,13 +6307,9 @@ function renderProfile(){
   var p = state.profile || {};
   var signedIn = state.signedIn && !!p.name;
   var name = signedIn ? p.name : "Guest";
-  var phone = signedIn ? (p.phone || "") : "";
   h += '<div class="avatarwrap"><div class="avatar">' + esc(initialsOf(name)) + '</div>';
   h += '<p class="avatarname">' + esc(name) + "</p>";
-  if(phone) h += '<p class="avatarphone">' + esc(phone) + "</p>";
   if(signedIn){
-    if(p.email) h += '<p class="avatarline">' + esc(p.email) + "</p>";
-    if(p.country) h += '<p class="avatarline">' + esc(p.country) + "</p>";
     if(isAdmin()) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Admin</span></p><p class="helptext">Admin access: all features unlocked.</p>';
     else if(isPremium()) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Vela Premium</span></p>';
   }
