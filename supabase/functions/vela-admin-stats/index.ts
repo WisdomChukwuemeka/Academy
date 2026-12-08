@@ -71,6 +71,21 @@
 //     A payment already in progress when the price changes fails
 //     verification against the new price and must be started again.
 //
+// Referral percentage actions (same function, same admin key
+// gate, dashboard "Referral percentage" section, Wisdom
+// 2026-12-08):
+//   * get_referral_percent — returns the current referral bonus
+//     percentage: { ok: true, referral_percent, percent_source }.
+//     percent_source is "settings" when the percentage was saved
+//     by the admin, "default" when never saved (7.5).
+//   * set_referral_percent — saves a new percentage. Body:
+//     { action: "set_referral_percent", referral_percent: <number> }.
+//     The percentage must be a number from 0 to 50, decimals
+//     allowed (7.5 is fine). Returns the saved percentage.
+//     A change applies only to bonuses earned after the change;
+//     bonuses already credited never change. vela-verify-payment
+//     reads the same row at bonus time.
+//
 // Withdrawal limits (Vela 1.6, Wisdom 2026-12-07, dashboard
 // "Withdrawal limits" section, next to the Premium price
 // control, same admin key gate):
@@ -246,6 +261,18 @@ const WITHDRAW_MIN_DEFAULT_KOBO = 5000000;
 const WITHDRAW_LIMIT_MIN_KOBO = 100;
 const WITHDRAW_LIMIT_MAX_KOBO = 1000000000;
 
+// Referral percentage (Wisdom 2026-12-08): the admin sets it
+// from the dashboard ("Referral percentage" section). It lives
+// in vela_settings as referral_percent, a number where 7.5
+// means 7.5%. It defaults to 7.5 when no row exists.
+// vela-verify-payment reads the same row at bonus time, so a
+// change applies only to bonuses earned after the change;
+// bonuses already credited never change.
+const REFERRAL_PERCENT_KEY = "referral_percent";
+const REFERRAL_PERCENT_DEFAULT = 7.5;
+const REFERRAL_PERCENT_MIN = 0;
+const REFERRAL_PERCENT_MAX = 50;
+
 // The owner's admin account. It can never be deleted: the
 // delete_user action below refuses it server-side, and the
 // inactive_users list below excludes it server-side too.
@@ -358,6 +385,7 @@ interface RequestParams {
   email: string;
   premium_price_kobo: unknown;
   premium_price_naira: unknown;
+  referral_percent: unknown;
   withdraw_min_kobo: unknown;
   withdraw_min_naira: unknown;
   withdraw_max_kobo: unknown;
@@ -376,7 +404,7 @@ function asPageNumber(value: unknown, fallback: number): number {
 // caller; an empty body means defaults. Returns null when the
 // body is JSON but not an object (array, string, number, null).
 function readRequest(req: Request, bodyText: string): RequestParams | null {
-  const params: RequestParams = { key: "", action: "", search: "", page: 1, page_size: 20, ip: "", reason: "", email: "", premium_price_kobo: undefined, premium_price_naira: undefined, withdraw_min_kobo: undefined, withdraw_min_naira: undefined, withdraw_max_kobo: undefined, withdraw_max_naira: undefined };
+  const params: RequestParams = { key: "", action: "", search: "", page: 1, page_size: 20, ip: "", reason: "", email: "", premium_price_kobo: undefined, premium_price_naira: undefined, referral_percent: undefined, withdraw_min_kobo: undefined, withdraw_min_naira: undefined, withdraw_max_kobo: undefined, withdraw_max_naira: undefined };
   if (req.method === "GET") {
     const q = new URL(req.url).searchParams;
     params.key = asText(q.get("key"));
@@ -389,6 +417,7 @@ function readRequest(req: Request, bodyText: string): RequestParams | null {
     params.email = asText(q.get("email"));
     params.premium_price_kobo = q.get("premium_price_kobo") ?? undefined;
     params.premium_price_naira = q.get("premium_price_naira") ?? undefined;
+    params.referral_percent = q.get("referral_percent") ?? undefined;
     params.withdraw_min_kobo = q.get("withdraw_min_kobo") ?? undefined;
     params.withdraw_min_naira = q.get("withdraw_min_naira") ?? undefined;
     params.withdraw_max_kobo = q.get("withdraw_max_kobo") ?? undefined;
@@ -417,6 +446,7 @@ function readRequest(req: Request, bodyText: string): RequestParams | null {
     email?: unknown;
     premium_price_kobo?: unknown;
     premium_price_naira?: unknown;
+    referral_percent?: unknown;
     withdraw_min_kobo?: unknown;
     withdraw_min_naira?: unknown;
     withdraw_max_kobo?: unknown;
@@ -432,6 +462,7 @@ function readRequest(req: Request, bodyText: string): RequestParams | null {
   params.email = asText(body.email);
   params.premium_price_kobo = body.premium_price_kobo;
   params.premium_price_naira = body.premium_price_naira;
+  params.referral_percent = body.referral_percent;
   params.withdraw_min_kobo = body.withdraw_min_kobo;
   params.withdraw_min_naira = body.withdraw_min_naira;
   params.withdraw_max_kobo = body.withdraw_max_kobo;
@@ -602,6 +633,46 @@ async function readCounters(
   } catch {
     return zeros;
   }
+}
+
+/* The referral bonus percentage from vela_settings. When the
+   table or the row is missing, or the stored value is not a
+   valid percentage, the answer is the built in 7.5 with source
+   "default", so the dashboard and the stats never fail on a
+   missing row. */
+async function readReferralPercent(
+  supabase: ReturnType<typeof createClient>,
+): Promise<{ percent: number; source: "settings" | "default" }> {
+  try {
+    const { data, error } = await supabase
+      .from("vela_settings")
+      .select("value")
+      .eq("key", REFERRAL_PERCENT_KEY)
+      .maybeSingle();
+    if (error || !data) return { percent: REFERRAL_PERCENT_DEFAULT, source: "default" };
+    const n = Number(String((data as { value?: unknown }).value ?? ""));
+    if (!Number.isFinite(n) || n < REFERRAL_PERCENT_MIN || n > REFERRAL_PERCENT_MAX) {
+      return { percent: REFERRAL_PERCENT_DEFAULT, source: "default" };
+    }
+    return { percent: n, source: "settings" };
+  } catch {
+    return { percent: REFERRAL_PERCENT_DEFAULT, source: "default" };
+  }
+}
+
+/* Validate a referral percentage the admin typed. A number
+   from 0 to 50, decimals allowed (7.5 is fine). Returns the
+   percentage, or an error message when it is not valid. */
+function parseReferralPercentInput(params: RequestParams): { percent: number } | { error: string } {
+  if (params.referral_percent === undefined || params.referral_percent === null || asText(params.referral_percent) === "") {
+    return { error: "Type a new percentage first." };
+  }
+  const n = Number(params.referral_percent);
+  if (!Number.isFinite(n)) return { error: "The percentage must be a number." };
+  if (n < REFERRAL_PERCENT_MIN || n > REFERRAL_PERCENT_MAX) {
+    return { error: "The percentage must be from 0 to 50." };
+  }
+  return { percent: n };
 }
 
 /* Validate a price the admin typed. Accepts kobo (whole number) or
@@ -1334,6 +1405,53 @@ Deno.serve(async (req: Request) => {
     });
   }
 
+  // Referral percentage actions: get_referral_percent and
+  // set_referral_percent. Same pattern as the price actions,
+  // behind the same admin key gate above. The percentage lives
+  // in vela_settings as referral_percent (7.5 means 7.5%).
+  // vela-verify-payment reads it at bonus time, so a change
+  // applies only to bonuses earned after the change.
+  if (asLower(params.action) === "get_referral_percent") {
+    const rp = await readReferralPercent(supabase);
+    await logIpCall(guardClient, {
+      ip: callerIp,
+      function_name: "vela-admin-stats",
+      action: "get_referral_percent",
+      detail: "Referral percentage read.",
+    });
+    return json(200, {
+      ok: true,
+      referral_percent: rp.percent,
+      percent_source: rp.source,
+    });
+  }
+  if (asLower(params.action) === "set_referral_percent") {
+    const parsed = parseReferralPercentInput(params);
+    if ("error" in parsed) {
+      return json(400, { ok: false, error: parsed.error });
+    }
+    const { error: upErr } = await supabase
+      .from("vela_settings")
+      .upsert(
+        { key: REFERRAL_PERCENT_KEY, value: String(parsed.percent), updated_at: new Date().toISOString() },
+        { onConflict: "key" },
+      );
+    if (upErr) {
+      return json(500, { ok: false, error: "Could not save the percentage. Try again." });
+    }
+    await logIpCall(guardClient, {
+      ip: callerIp,
+      function_name: "vela-admin-stats",
+      action: "set_referral_percent",
+      detail: "Referral percentage set to " + parsed.percent + "%.",
+    });
+    return json(200, {
+      ok: true,
+      referral_percent: parsed.percent,
+      percent_source: "settings",
+    });
+  }
+
   // Withdrawal limits actions: get_limits and set_limits. They
   // sit with the price actions, behind the same admin key gate
   // above. The limits live in vela_settings as
@@ -1772,6 +1890,7 @@ Deno.serve(async (req: Request) => {
   const users = userCount ?? profiles.length;
   const premium = premiumCount ?? premiumMembers.length;
   const price = await readPrice(supabase);
+  const referralPercent = await readReferralPercent(supabase);
 
   return json(200, {
     ok: true,
@@ -1798,6 +1917,8 @@ Deno.serve(async (req: Request) => {
     premium_price_kobo: price.kobo,
     premium_price_naira: price.kobo / 100,
     price_source: price.source,
+    referral_percent: referralPercent.percent,
+    referral_percent_source: referralPercent.source,
     premium_members: premiumMembers,
     payments: paymentChecks,
     reconciliation: {
