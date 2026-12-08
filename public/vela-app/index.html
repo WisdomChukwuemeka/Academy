@@ -467,8 +467,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.18";
-var APP_VERSION_CODE = 19;
+var APP_VERSION = "1.19";
+var APP_VERSION_CODE = 20;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -643,8 +643,8 @@ var SEED = {
         "LLM Human Rights (University of Hertfordshire)"
       ],
       "courseNote": "148 approved courses across the participating UK universities, covering Data Science, Business Management, Agriculture and Food, Social Sciences, Sciences, Law and Aquatic and Water courses. Check the CSC eligible course list for the exact university and course before applying. Nottingham LLM Human Rights Law is not on the 2027 list.",
-      "deadlineDate": "2026-12-08",
-      "deadlineLabel": "Tuesday 8 December 2026, 4pm GMT, 5pm in Nigeria",
+      "deadlineDate": "2026-12-10",
+      "deadlineLabel": "Thursday 10 December 2026, 4pm GMT, 5pm in Nigeria",
       "openedDate": "2026-11-10",
       "openedKind": "opened",
       "isNew": false,
@@ -2288,7 +2288,7 @@ var SEED = {
     {
       "id": "up-commonwealth-shared-2829",
       "title": "Commonwealth Shared Scholarships 2028/29",
-      "detail": "Fully funded. Next round after the 2027/28 round closes 8 December 2026.",
+      "detail": "Fully funded. Next round after the 2027/28 round closes 10 December 2026.",
       "expected": "Expected to open around November 2027",
       "checkBack": "Check back November 2027",
       "country": "UK",
@@ -6575,7 +6575,7 @@ function renderProfile(){
   if(signedIn){
     h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
   }
-  h += '<p class="verline">Vela version 1.18</p>';
+  h += '<p class="verline">Vela version 1.19</p>';
   return h;
 }
 /* SETTINGS screen, locked 2026-12-05 ~11:57 WAT (reference
@@ -6895,7 +6895,7 @@ function renderAbout(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 About Vela</button>';
   h += '<div class="backdiv"></div>';
   h += '<img class="authmark" src="' + VELA_WORDMARK + '" alt="Vela">';
-  h += '<p class="helptext">Vela version 1.18</p>';
+  h += '<p class="helptext">Vela version 1.19</p>';
   h += '<p class="helptext">Vela means sail in Latin. Your journey to study abroad.</p>';
   h += '<p class="helptext">Vela lists fully funded and partially funded masters scholarships that Nigerians can apply for.</p>';
   h += '<p class="helptext">Every scholarship fact is checked against its official page.</p>';
