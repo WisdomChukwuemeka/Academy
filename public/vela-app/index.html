@@ -96,6 +96,16 @@ video::-webkit-media-controls-overflow-button{display:none}
   /* Referral (Vela 1.6): the person's own code, big and readable,
      the wallet balance, and the list of friends who paid. */
   .refcode{font-size:28px;font-weight:800;letter-spacing:4px;color:#14532D;text-align:center;margin:10px 0}
+  /* Marketer (Vela 1.18): the marketing code is deliberately
+     smaller than the ordinary referral code above, and the people
+     list rows stay on one line at 360px: the name shrinks with an
+     ellipsis, the date and the status never wrap. */
+  .mktcode{font-size:15px;font-weight:800;letter-spacing:2px;color:#14532D;text-align:center;margin:10px 0;word-break:break-all}
+  .mktrows{margin:10px 0;border-top:1px solid #F1EFE9}
+  .mktrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F1EFE9;font-size:14px;color:#1F2937}
+  .mktname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mktdate{white-space:nowrap;color:#4B5563}
+  .mktstatus{font-weight:700;white-space:nowrap;color:#14532D}
   .refbalance{font-size:26px;font-weight:800;color:#14532D;margin:6px 0 2px}
   .refrows{margin:10px 0;border-top:1px solid #F1EFE9}
   .refrow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #F1EFE9;font-size:14px;color:#1F2937}
@@ -457,8 +467,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.16";
-var APP_VERSION_CODE = 17;
+var APP_VERSION = "1.18";
+var APP_VERSION_CODE = 19;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -3404,7 +3414,7 @@ function fetchPremiumPrice(){
    only 1 scholarship, and can tick only 3 documents. Premium users
    see everything, save as many as they want, and tick all their
    documents. The Progress tab and next opening dates are Premium
-   only. The price above stays 2000 naira. */
+   only. The price itself lives on the server and Wisdom changes it from the admin dashboard. */
 var FREE_HOME_LIMIT = 5;
 var FREE_SAVE_LIMIT = 1;
 var FREE_DOC_LIMIT = 3;
@@ -3632,6 +3642,13 @@ var state = {
   myCodeState: "idle",
   wallet: null,
   walletState: "idle",
+  /* Marketer dashboard (Vela 1.18): the server's marketer
+     dashboard reply for this account, newest first. Memory only,
+     like myCode and wallet: refreshed each time the Wallet page
+     opens, never saved on the phone. */
+  mktDash: null,
+  mktDashState: "idle",
+  mktFilter: null,
   wdOpen: false,
   wdForm: {num: "", name: "", bank: "", amount: ""},
   wdError: "",
@@ -4913,6 +4930,7 @@ function render(){
   var body = "";
   if(state.view === "profile") body = renderProfile();
   else if(state.view === "wallet") body = renderWallet();
+  else if(state.view === "mktpeople") body = renderMktPeople();
   else if(state.view === "premium") body = renderPremium();
   else if(state.view === "settings") body = renderSettings();
   else if(state.view === "pricing") body = renderPricing();
@@ -5356,6 +5374,13 @@ function fetchWallet(){
   callReferralAuthed({action: "wallet"}).then(function(j){
     if(j && j.ok){ state.wallet = j; state.walletState = "ready"; }
     else state.walletState = "error";
+    /* Marketer (Vela 1.18): the wallet reply says whether this
+       account is a marketer. Only then is the dashboard read, so
+       a non marketer never triggers the marketer call. The wallet
+       may have arrived after the Wallet page opened, so this is
+       the reliable trigger; openWallet calls fetchMktDash too for
+       the case where the wallet is already loaded. */
+    if(state.walletState === "ready" && state.wallet && state.wallet.is_marketer) fetchMktDash();
     if(state.view === "wallet"){
       /* Withdrawal (Vela 1.6): when the wallet opens at or above
          the minimum with no pending request, the bank details card
@@ -5368,6 +5393,36 @@ function fetchWallet(){
       render();
     }
   });
+}
+/* Marketer dashboard (Vela 1.18): the people who signed up with
+   this account's marketing code, newest first, with the totals and
+   the commission earned. Read only for marketers, only when the
+   Wallet page opens, and refreshed on every return to Wallet. The
+   reply is memory only, like the wallet, never saved on the phone. */
+function fetchMktDash(){
+  if(!state.signedIn || !state.profile || !state.profile.email) return;
+  if(!(state.wallet && state.wallet.is_marketer)) return;
+  state.mktDashState = "loading"; state.mktDash = null;
+  callReferralAuthed({action: "marketer_dashboard"}).then(function(j){
+    if(j && j.ok){ state.mktDash = j; state.mktDashState = "ready"; }
+    else state.mktDashState = "error";
+    if(state.view === "wallet" || state.view === "mktpeople") render();
+  });
+}
+/* Tap to dismiss a server notice (Vela 1.18, Wisdom
+   2026-12-08): tapping a notice opens its target and then
+   removes the notice, so it disappears from the list and the
+   bell count drops. The row is removed from the phone at once
+   and deleted on the server too, so it stays gone after a
+   restart; the list is then re-read from the server to confirm.
+   The admin's own copy of the same event is a separate row
+   and is never touched. */
+function dismissRefNotice(id){
+  var kept = [];
+  for(var i=0;i<state.refNotices.length;i++){ if(String(state.refNotices[i].id) !== String(id)) kept.push(state.refNotices[i]); }
+  state.refNotices = kept;
+  updateBell();
+  callReferralAuthed({action: "dismiss_notice", notice_id: id}).then(function(){ fetchReferralNotices(); });
 }
 /* Referral notices (Vela 1.6): the server's bonus and admin
    notices for this account. Read at launch when signed in and
@@ -5730,6 +5785,23 @@ function mapUpcomingRow(r){
   if(r.checkBack) return r;
   return {id: r.id, title: r.title, detail: r.detail, expected: r.expected, checkBack: r.check_back, country: r.country || "", funding: r.funding || "tbc", multi: !!r.multi, body: r.body || "", applyUrl: r.apply_url || "", applyLabel: r.apply_label || "Apply on official page", sourceName: r.source_name || "", eligibility: r.eligibility || "", covers: r.covers || "", docs: r.docs || [], courses: r.courses || [], tags: r.eligible_tags || r.tags || [], scope: r.scope || ""};
 }
+/* 1.17 (Wisdom 2026-12-08): a free user gets at most ONE in-app
+   notice about new scholarships. All new ones from one refresh
+   share a single grouped notice; a later refresh merges its names
+   into the same notice while it is still unread, instead of
+   adding a second one. Premium users keep one notice per new
+   scholarship (see applyServerData). */
+function addGroupedNewNotice(names){
+  var g = null;
+  for(var i=0;i<state.notices.length;i++){ if(state.notices[i].grouped && !state.notices[i].read){ g = state.notices[i]; break; } }
+  if(g){
+    for(var j=0;j<names.length;j++){ if(g.names.indexOf(names[j]) < 0) g.names.push(names[j]); }
+    g.note = g.names.join(", ");
+    g.date = todayLabel();
+    return;
+  }
+  state.notices.unshift({id: "new-scholarships", grouped: true, names: names.slice(), name: "New scholarships arrived", note: names.join(", "), date: todayLabel(), read: false});
+}
 function applyServerData(rows, upcoming, docs, watch, meta){
   rows = (rows || []).map(mapServerRow);
   upcoming = (upcoming || []).map(mapUpcomingRow);
@@ -5756,10 +5828,20 @@ function applyServerData(rows, upcoming, docs, watch, meta){
   if(added.length){
     state.newIds = added;
     if(state.noticesOn){
-      for(var a=0;a<added.length;a++){
-        var ns = null;
-        for(var b=0;b<rows.length;b++){ if(rows[b].id === added[a]) ns = rows[b]; }
-        if(ns) state.notices.unshift({id: ns.id, name: ns.name, date: todayLabel(), read: false});
+      if(isPremium()){
+        for(var a=0;a<added.length;a++){
+          var ns = null;
+          for(var b=0;b<rows.length;b++){ if(rows[b].id === added[a]) ns = rows[b]; }
+          if(ns) state.notices.unshift({id: ns.id, name: ns.name, date: todayLabel(), read: false});
+        }
+      } else {
+        var newNames = [];
+        for(var a=0;a<added.length;a++){
+          var ns = null;
+          for(var b=0;b<rows.length;b++){ if(rows[b].id === added[a]) ns = rows[b]; }
+          if(ns) newNames.push(ns.name);
+        }
+        if(newNames.length) addGroupedNewNotice(newNames);
       }
     }
     saveState();
@@ -6287,7 +6369,133 @@ function renderWallet(){
     h += '<div class="rowbtns"><button class="btn apply" onclick="STUI.copyRefCode()">Copy code</button></div>';
   }
   h += "</div>";
+  /* Marketing code and dashboard (Vela 1.18): only for marketers,
+     directly below the ordinary referral code card. The marketing
+     code is smaller than the referral code above it. Non marketers
+     never see this card or the code: the wallet reply carries
+     is_marketer, and when it is not true nothing here renders. If
+     the wallet load failed, state.wallet is null, so this whole
+     block is skipped, the same as the referral card. The code card
+     itself is plain (Wisdom 2026-12-08): just the code and a Copy
+     button, exactly like the referral code card above, no
+     explainer around it. */
+  if(state.wallet && state.wallet.is_marketer){
+    h += '<div class="card" data-marketing="1" style="cursor:default">';
+    h += "<h2>Your marketing code</h2>";
+    if(state.wallet.marketing_code){
+      h += '<p class="mktcode">' + esc(state.wallet.marketing_code) + "</p>";
+      h += '<div class="rowbtns"><button class="btn apply" onclick="STUI.copyMktCode()">Copy code</button></div>';
+    }
+    h += "</div>";
+    h += mktDashHTML();
+  }
   h += pinSetupHTML();
+  return h;
+}
+/* Marketer dashboard card (Vela 1.18, reworked 2026-12-08,
+   Wisdom): on the Wallet page the people list is one tappable
+   card, "People you brought", shown only for approved
+   marketers, exactly like the other clean cards. Tapping it
+   opens the people page, where the totals and the Premium
+   and Free cards live. The card shows how many people joined
+   and how many paid for Premium; when nobody joined yet it
+   says so plainly. Loading and error states match the wallet
+   and code cards above. */
+function mktDashHTML(){
+  var h = '<div class="card" data-mktdash="1"';
+  if(state.mktDashState === "loading" || !state.mktDash){
+    h += ' style="cursor:default">';
+    h += "<h2>People you brought</h2>";
+    if(state.mktDashState === "error"){
+      h += '<p class="helptext">Your list could not be loaded. Turn your data on and try again.</p>';
+      h += '<button class="btn ghost" onclick="STUI.refreshMktDash()">Try again</button>';
+    } else {
+      h += '<p class="helptext">Loading your list...</p>';
+    }
+    return h + "</div>";
+  }
+  var d = state.mktDash;
+  var people = Array.isArray(d.people) ? d.people : [];
+  var joined = (typeof d.total_referred === "number") ? d.total_referred : people.length;
+  var paid = (typeof d.paid_count === "number") ? d.paid_count : 0;
+  h += ' onclick="STUI.openMktPeople()">';
+  h += "<h2>People you brought</h2>";
+  h += '<p class="uni">' + joined + (joined === 1 ? " person joined" : " people joined") + " · " + paid + " paid for Premium</p>";
+  if(people.length === 0){
+    h += '<p class="helptext">No one has signed up with your marketing code yet.</p>';
+  }
+  return h + "</div>";
+}
+/* Marketer people page (Vela 1.18, Wisdom 2026-12-08): opens
+   from the "People you brought" card on the Wallet page,
+   marketers only. The totals sit at the top: people joined,
+   people paid for Premium, commission earned. Below them two
+   cards, Premium and Free. Tapping the Premium card lists
+   the people who paid for Premium, each with the commission
+   earned from that person. Tapping the Free card lists the
+   people who signed up with the code but have not paid,
+   names and join dates only, no amount, since free earns
+   nothing. Tapping a card again closes its list. */
+function renderMktPeople(){
+  var h = "";
+  h += '<button class="backbtn detailback" onclick="STUI.openWallet()">\u2190 Wallet</button>';
+  h += '<div class="backdiv"></div>';
+  h += '<h2 class="sectiontitle">People you brought</h2>';
+  if(state.mktDashState === "loading" || !state.mktDash){
+    if(state.mktDashState === "error"){
+      h += '<div class="card" style="cursor:default"><p class="helptext">Your list could not be loaded. Turn your data on and try again.</p><button class="btn ghost" onclick="STUI.refreshMktDash()">Try again</button></div>';
+    } else {
+      h += '<div class="card" style="cursor:default"><p class="helptext">Loading your list...</p></div>';
+    }
+    return h;
+  }
+  var d = state.mktDash;
+  var people = Array.isArray(d.people) ? d.people : [];
+  var joined = (typeof d.total_referred === "number") ? d.total_referred : people.length;
+  var paid = (typeof d.paid_count === "number") ? d.paid_count : 0;
+  var earned = (typeof d.commission_earned_naira === "number") ? d.commission_earned_naira : ((typeof d.commission_earned_kobo === "number") ? d.commission_earned_kobo / 100 : 0);
+  var premiumPeople = [], freePeople = [];
+  for(var i=0;i<people.length;i++){ if(people[i] && people[i].is_premium) premiumPeople.push(people[i]); else freePeople.push(people[i]); }
+  h += '<div class="card" style="cursor:default">';
+  h += '<p class="uni">People joined: ' + joined + "</p>";
+  h += '<p class="uni">Paid for Premium: ' + paid + "</p>";
+  h += '<p class="uni">Commission earned: ' + fmtNaira(earned) + "</p>";
+  h += "</div>";
+  h += '<div class="card" data-mktfilter="premium" onclick="STUI.setMktFilter(\'premium\')">';
+  h += "<h2>Premium</h2>";
+  h += '<p class="uni">' + premiumPeople.length + (premiumPeople.length === 1 ? " person paid" : " people paid") + " for Premium</p>";
+  if(state.mktFilter === "premium"){
+    if(premiumPeople.length === 0){
+      h += '<p class="helptext">No one has paid for Premium yet.</p>';
+    } else {
+      h += '<div class="mktrows">';
+      for(var j=0;j<premiumPeople.length;j++){
+        var pp = premiumPeople[j] || {};
+        var pJoinedAt = pp.joined_at ? fmtDate(String(pp.joined_at).slice(0, 10)) : "";
+        var pAmt = (typeof pp.commission_kobo === "number") ? fmtNaira(pp.commission_kobo / 100) : ((typeof pp.commission_naira === "number") ? fmtNaira(pp.commission_naira) : fmtNaira(0));
+        h += '<div class="mktrow"><span class="mktname">' + esc(pp.name || "A friend") + '</span><span class="mktdate">' + esc(pJoinedAt) + '</span><span class="mktstatus">' + esc(pAmt) + "</span></div>";
+      }
+      h += "</div>";
+    }
+  }
+  h += "</div>";
+  h += '<div class="card" data-mktfilter="free" onclick="STUI.setMktFilter(\'free\')">';
+  h += "<h2>Free</h2>";
+  h += '<p class="uni">' + freePeople.length + (freePeople.length === 1 ? " person has" : " people have") + " not paid yet</p>";
+  if(state.mktFilter === "free"){
+    if(freePeople.length === 0){
+      h += '<p class="helptext">Everyone who joined has paid for Premium.</p>';
+    } else {
+      h += '<div class="mktrows">';
+      for(var k=0;k<freePeople.length;k++){
+        var fp = freePeople[k] || {};
+        var fJoinedAt = fp.joined_at ? fmtDate(String(fp.joined_at).slice(0, 10)) : "";
+        h += '<div class="mktrow"><span class="mktname">' + esc(fp.name || "A friend") + '</span><span class="mktdate">' + esc(fJoinedAt) + "</span></div>";
+      }
+      h += "</div>";
+    }
+  }
+  h += "</div>";
   return h;
 }
 /* Withdrawal PIN setup (Vela 1.6, Wisdom 2026-12-07): the PIN is
@@ -6367,7 +6575,7 @@ function renderProfile(){
   if(signedIn){
     h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
   }
-  h += '<p class="verline">Vela version 1.16</p>';
+  h += '<p class="verline">Vela version 1.18</p>';
   return h;
 }
 /* SETTINGS screen, locked 2026-12-05 ~11:57 WAT (reference
@@ -6687,7 +6895,7 @@ function renderAbout(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 About Vela</button>';
   h += '<div class="backdiv"></div>';
   h += '<img class="authmark" src="' + VELA_WORDMARK + '" alt="Vela">';
-  h += '<p class="helptext">Vela version 1.16</p>';
+  h += '<p class="helptext">Vela version 1.18</p>';
   h += '<p class="helptext">Vela means sail in Latin. Your journey to study abroad.</p>';
   h += '<p class="helptext">Vela lists fully funded and partially funded masters scholarships that Nigerians can apply for.</p>';
   h += '<p class="helptext">Every scholarship fact is checked against its official page.</p>';
@@ -6708,7 +6916,13 @@ function renderNotices(){
     } else {
       for(var i=0;i<state.notices.length;i++){
         var n = state.notices[i];
-        h += '<div class="card" data-notice="' + esc(n.id) + '" onclick="STUI.openDetail(\'' + escJS(n.sch || n.id) + '\')">';
+        /* 1.17 (Wisdom 2026-12-08): the grouped new-scholarship
+           notice opens the Home open list, not one scholarship.
+           Tap to dismiss (Vela 1.18, Wisdom 2026-12-08): the
+           notice opens its target and then disappears from the
+           list, so it is not shown again. */
+        var go = "STUI.tapScholarshipNotice('" + escJS(n.id) + "', " + (n.grouped ? "true" : "false") + ", '" + escJS(n.sch || n.id) + "')";
+        h += '<div class="card" data-notice="' + esc(n.id) + '" onclick="' + go + '">';
         h += "<h2>" + esc(n.name) + "</h2>";
         h += '<p class="uni">' + esc(n.note || ("Added " + n.date)) + "</p>";
         h += "</div>";
@@ -6719,12 +6933,18 @@ function renderNotices(){
          bonus received; the admin notice reads exactly as
          Wisdom worded it; the premium notice reads exactly
          "Premium activated"; the update notice carries the
-         version name from the live version file. Tapping a
-         bonus or admin notice opens the Wallet page, where the
-         referral money is; tapping Premium opens the Premium
-         screen; tapping the update notice shows the update
-         banner. The admin Referrers view itself lives in the
-         admin dashboard, not in the app. */
+         version name from the live version file. A marketing
+         paid notice (Vela 1.18) names the friend who paid with
+         the marketing code and the commission received, the
+         same shape as a bonus notice. Tapping a bonus, admin
+         opens the Wallet page, where the referral money is;
+         tapping Premium opens the Premium screen; tapping the
+         update notice shows the update banner. Tap to dismiss
+         (Vela 1.18, Wisdom 2026-12-08): every notice opens
+         its target and then disappears from the list, and the
+         bell count drops with it. The admin
+         Referrers view itself lives in the admin dashboard, not
+         in the app. */
       var act = [];
       for(var j=0;j<rn.length;j++) act.push({src: "server", r: rn[j], at: Date.parse(rn[j].created_at || "") || 0});
       for(var k=0;k<ln.length;k++) act.push({src: "local", r: ln[k], at: Date.parse(ln[k].created_at || "") || 0});
@@ -6740,6 +6960,24 @@ function renderNotices(){
           continue;
         }
         var r = a.r;
+        if(r.kind === "marketing_paid"){
+          /* Marketer (Vela 1.18): the server sends no text for
+             this notice, only the friend who paid (referred_name,
+             first name) and the commission credited (amount_kobo),
+             the same shape as a bonus notice — so the line is
+             composed from those fields, exactly like the bonus
+             line below. A text field, if a later server ever
+             sends one, is shown as sent instead. Tapping it opens
+             the Wallet page, like a bonus notice, where the
+             marketer sees the updated people list. */
+          var mtxt = r.text || r.message || r.note;
+          if(!mtxt) mtxt = "Commission received: " + fmtNaira((typeof r.amount_kobo === "number" ? r.amount_kobo : 0) / 100) + " from " + (r.referred_name || "A friend") + ".";
+          h += '<div class="card" data-refnotice="' + esc(r.id) + '" onclick="STUI.openRefNotice(\'' + escJS(r.id) + '\')">';
+          h += "<h2>Commission received</h2>";
+          h += '<p class="uni">' + esc(mtxt) + "</p>";
+          h += "</div>";
+          continue;
+        }
         if(r.kind === "premium"){
           h += '<div class="card" data-refnotice="' + esc(r.id) + '" onclick="STUI.openRefNotice(\'' + escJS(r.id) + '\')">';
           h += "<h2>Premium activated</h2>";
@@ -6823,29 +7061,40 @@ function startPremiumPayment(){
   loadPaystackScript().then(function(ok){
     if(!ok){ premiumPayInFlight = false; toast("Payment could not start. Turn your data on and try again."); return; }
     var paid = false;
-    var handler = window.PaystackPop.setup({
-      key: PAYSTACK_PUBLIC_KEY,
-      email: state.profile.email,
-      amount: premiumPriceKobo,
-      currency: "NGN",
-      ref: ref,
-      metadata: {device_id: state.deviceId},
-      callback: function(res){
-        paid = true;
-        toast("Payment received. Confirming it now.");
-        verifyPremiumPayment(res.reference || ref).then(function(ok2){
+    /* Vela 1.18: setup can throw (for example a blocked popup or
+       a broken Paystack script). Without this catch the one
+       checkout at a time flag would stay stuck and no later
+       payment could ever start, so the flag is released here and
+       the person can try again. */
+    var handler;
+    try {
+      handler = window.PaystackPop.setup({
+        key: PAYSTACK_PUBLIC_KEY,
+        email: state.profile.email,
+        amount: premiumPriceKobo,
+        currency: "NGN",
+        ref: ref,
+        metadata: {device_id: state.deviceId},
+        callback: function(res){
+          paid = true;
+          toast("Payment received. Confirming it now.");
+          verifyPremiumPayment(res.reference || ref).then(function(ok2){
+            premiumPayInFlight = false;
+            if(ok2){ state.premMsg = "Payment successful, Premium activated"; toast("Payment successful, Premium activated"); }
+            else { state.premMsg = "Network issue, the payment did not go through, you were not charged, please try again"; toast("Network issue, the payment did not go through, you were not charged, please try again"); }
+            render();
+          });
+        },
+        onClose: function(){
           premiumPayInFlight = false;
-          if(ok2){ state.premMsg = ""; toast("Welcome to Vela Premium."); }
-          else { state.premMsg = "Payment could not be confirmed. Please try again."; toast("Payment could not be confirmed. Please try again."); }
-          render();
-        });
-      },
-      onClose: function(){
-        premiumPayInFlight = false;
-        if(!paid){ toast("Payment cancelled. Nothing was charged."); }
-      }
-    });
-    handler.openIframe();
+          if(!paid){ toast("Payment cancelled. Nothing was charged."); }
+        }
+      });
+      handler.openIframe();
+    } catch(e){
+      premiumPayInFlight = false;
+      toast("Payment could not start. Turn your data on and try again.");
+    }
   });
 }
 function refreshPremiumStatus(){
@@ -7042,6 +7291,12 @@ function renderPremium(){
   if(isPremium()){
     h += premCardHTML();
     h += '<p class="helptext">You have Vela Premium. Thank you.</p>';
+    /* Vela 1.18: the payment result message shows here too, so a
+       person who just paid sees "Payment successful, Premium
+       activated" on this screen, not only in the toast. The
+       non premium branch below shows it the same way when the
+       payment did not go through. */
+    if(state.premMsg) h += '<p class="helptext">' + esc(state.premMsg) + '</p>';
     if(state.profile && state.profile.premiumPaidAt) h += '<p class="helptext">Paid on ' + esc(fmtDate(String(state.profile.premiumPaidAt).slice(0,10))) + '.</p>';
     h += '<p class="helptext">Pay once, keep it.</p>';
     return h;
@@ -7154,7 +7409,19 @@ window.STUI = {
   tplZoomOut: function(){ tplSetZoom(tplZoom - TPL_ZOOM_STEP); },
   tplZoomReset: function(){ tplSetZoom(TPL_ZOOM_MIN); },
   openProfile: function(){ state.view = "profile"; state.detail = null; state.upDetail = null; state.backTo = null; render(); window.scrollTo(0,0); },
-  openWallet: function(){ state.view = "wallet"; state.detail = null; state.upDetail = null; state.backTo = null; state.wdOpen = false; state.wdAutoShown = false; state.wdError = ""; state.wdSaving = false; state.pinMode = null; state.pinError = ""; state.pinSaving = false; render(); window.scrollTo(0,0); fetchWallet(); fetchMyCode(); fetchReferralNotices(); },
+  openWallet: function(){ state.view = "wallet"; state.detail = null; state.upDetail = null; state.backTo = null; state.mktFilter = null; state.wdOpen = false; state.wdAutoShown = false; state.wdError = ""; state.wdSaving = false; state.pinMode = null; state.pinError = ""; state.pinSaving = false; render(); window.scrollTo(0,0); fetchWallet(); fetchMyCode(); fetchMktDash(); fetchReferralNotices(); },
+  /* Marketer people page (Vela 1.18, Wisdom 2026-12-08):
+     opens from the "People you brought" card, marketers only.
+     The filter picks which list is open on that page:
+     "premium" shows the people who paid, "free" shows the
+     people who have not paid, null shows neither list yet. */
+  openMktPeople: function(){
+    if(!(state.wallet && state.wallet.is_marketer)) return;
+    state.view = "mktpeople"; state.detail = null; state.upDetail = null; state.backTo = null; state.mktFilter = null; render(); window.scrollTo(0,0); fetchMktDash();
+  },
+  setMktFilter: function(f){
+    state.mktFilter = (state.mktFilter === f) ? null : f; render(); window.scrollTo(0,0);
+  },
   openSettings: function(){ state.view = "settings"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
   openPricing: function(){ state.view = "pricing"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
   openTermsUse: function(){ state.view = "termsuse"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
@@ -7204,30 +7471,59 @@ window.STUI = {
       callReferralAuthed({action: "notices_read"}).then(function(){ fetchReferralNotices(); });
     });
   },
+  /* Grouped new-scholarship notice tap (Vela 1.17, Wisdom
+     2026-12-08): a free user taps the one grouped notice and
+     lands on the Home open list, where the new scholarships sit. */
+  openNewScholarships: function(){ state.tab = "open"; state.detail = null; state.upDetail = null; state.view = null; state.backTo = null; render(); window.scrollTo(0,0); },
   /* Referral notice tap (Vela 1.6): the Wallet page is where the
      referral money is checked. The admin Referrers view itself
-     lives in the admin dashboard, not in the app. */
+     lives in the admin dashboard, not in the app. Tap to dismiss
+     (Vela 1.18, Wisdom 2026-12-08): the notice opens its target
+     and then disappears from the list, and the bell count drops.
+     The server row is deleted too, so it stays gone after a
+     restart; the admin's own copy of the same event is a
+     separate row and is never touched. */
   openRefNotice: function(id){
     /* Activity entries (Vela 1.6): where a tap goes depends on
-       the entry. A bonus or admin notice opens the Wallet page,
-       where the referral money is; "Premium activated" opens
-       the Premium screen. */
+       the entry. A bonus, admin or marketing notice opens the
+       Wallet page, where the referral money is; "Premium
+       activated" opens the Premium screen. The kind is read
+       BEFORE the dismiss below removes the notice, or the
+       target would be lost with it. */
     var kind = "";
     for(var i=0;i<state.refNotices.length;i++){ if(String(state.refNotices[i].id) === String(id)){ kind = state.refNotices[i].kind || ""; break; } }
+    dismissRefNotice(id);
     if(kind === "premium"){
       state.view = "premium"; state.detail = null; state.upDetail = null; state.backTo = null; render(); window.scrollTo(0,0);
       return;
     }
-    state.view = "wallet"; state.detail = null; state.upDetail = null; state.backTo = null; state.wdOpen = false; state.wdAutoShown = false; state.wdError = ""; state.wdSaving = false; render(); window.scrollTo(0,0); fetchWallet(); fetchMyCode();
+    state.view = "wallet"; state.detail = null; state.upDetail = null; state.backTo = null; state.wdOpen = false; state.wdAutoShown = false; state.wdError = ""; state.wdSaving = false; render(); window.scrollTo(0,0); fetchWallet(); fetchMyCode(); fetchMktDash();
+  },
+  /* Scholarship notice tap (Vela 1.18, Wisdom 2026-12-08): the
+     notice opens its scholarship (or the Home open list for the
+     grouped notice) and then disappears from the list, so it is
+     not shown again. */
+  tapScholarshipNotice: function(id, grouped, target){
+    var kept = [];
+    for(var i=0;i<state.notices.length;i++){ if(String(state.notices[i].id) !== String(id)) kept.push(state.notices[i]); }
+    state.notices = kept; saveState(); updateBell();
+    if(grouped){ STUI.openNewScholarships(); return; }
+    STUI.openDetail(target || id);
   },
   openUpdateNotice: function(id){
     /* App update notice (Vela 1.6): tapping it shows the update
-       banner, so the person can install from there. The notice
-       itself is marked read. If the banner was tapped away
-       (Later) for this version, the dismissal is lifted and the
-       version file is checked again, so the banner comes back. */
+       banner, so the person can install from there. Tap to
+       dismiss (Vela 1.18, Wisdom 2026-12-08): the notice is
+       removed from the phone's list when tapped, so it
+       disappears and the bell count drops. If the banner was
+       tapped away (Later) for this version, the dismissal is
+       lifted and the version file is checked again, so the
+       banner comes back. */
     var n = null;
     for(var i=0;i<state.localNotices.length;i++){ if(state.localNotices[i].id === id){ n = state.localNotices[i]; break; } }
+    var keptLocal = [];
+    for(var j=0;j<state.localNotices.length;j++){ if(state.localNotices[j].id !== id) keptLocal.push(state.localNotices[j]); }
+    state.localNotices = keptLocal; saveLocalNotices(); updateBell();
     if(n){ n.read = true; saveLocalNotices(); }
     state.view = null; state.detail = null; state.upDetail = null; state.tab = "open"; state.backTo = null;
     if(state.updateAvailable){ render(); window.scrollTo(0,0); updateBell(); return; }
@@ -7258,8 +7554,16 @@ window.STUI = {
     if(!code){ toast("Your code is not ready yet."); return; }
     copyText(code).then(function(ok){ toast(ok ? "Code copied." : "Copy did not work. Your code is " + code); });
   },
+  /* Marketer (Vela 1.18): same clipboard pattern as copyRefCode,
+     with the same "Copied" confirmation. */
+  copyMktCode: function(){
+    var code = (state.wallet && state.wallet.marketing_code) || "";
+    if(!code){ toast("Your marketing code is not ready yet."); return; }
+    copyText(code).then(function(ok){ toast(ok ? "Code copied." : "Copy did not work. Your code is " + code); });
+  },
   refreshMyCode: function(){ fetchMyCode(); },
   refreshWallet: function(){ fetchWallet(); },
+  refreshMktDash: function(){ fetchMktDash(); },
   openWithdraw: function(){
     if(!state.wallet || walletBalanceNaira(state.wallet) < walletMinNaira()){ toast("You need at least " + fmtNairaWhole(walletMinNaira()) + " to withdraw."); return; }
     if(state.wallet.pending_withdrawal){ toast("Your withdrawal request is already waiting."); return; }
@@ -7803,6 +8107,9 @@ window.STUI = {
      2026-12-07, Wisdom). Below the bar a short checklist ticks
      each part as it is typed: 8+ characters, capital letter,
      small letter, number, symbol (locked 2026-12-07, Wisdom).
+     The checklist is only a guide while typing: the moment all
+     five parts are met it disappears at once, leaving only the
+     bar and the Strong label (locked 2026-12-07, Wisdom).
      No long password write up is shown under the field. */
   pwStrength: function(inputId, fillId, textId, wrapId){
     var input = $(inputId);
@@ -7824,10 +8131,6 @@ window.STUI = {
     text.style.color = color;
     var items = wrap.querySelectorAll(".pwcheck li");
     for(var j = 0; j < items.length; j++){ items[j].className = parts[j] ? "done" : ""; }
-    /* The checklist is only a guide while typing (2026-12-07,
-       Wisdom): the moment all five parts are met the whole list
-       hides at once, leaving only the bar and the Strong label.
-       Dropping below Strong brings it back. */
     var list = wrap.querySelector(".pwcheck");
     if(list) list.style.display = score >= 5 ? "none" : "block";
   },
@@ -8164,6 +8467,14 @@ function runOverflowCheck(){
      through. */
   state.view = "wallet"; render();
   report.tabs["wallet"] = window.__velaOverflowCheck();
+  /* Wallet as a marketer (Vela 1.18): the same page with the
+     marketing code card and the people list, so the new cards are
+     overflow and overlap checked at 360px too. */
+  state.wallet = {balance_kobo: 6000000, balance_naira: 60000, referrals: [], pending_withdrawal: null, has_pin: true, pin_locked_until: null, is_marketer: true, marketing_code: "VM123456"};
+  state.mktDash = {marketing_code: "VM123456", people: [{name: "Ada Loveth", joined_at: "2026-12-06T10:00:00Z", is_premium: true, premium_paid_at: "2026-12-07T10:00:00Z"}, {name: "Chidi Okonkwo", joined_at: "2026-12-05T10:00:00Z", is_premium: false, premium_paid_at: ""}], total_referred: 2, paid_count: 1, commission_earned_kobo: 15000, commission_earned_naira: 150, commission_paid_kobo: 0, commission_owed_kobo: 15000};
+  state.mktDashState = "ready";
+  state.view = "wallet"; render();
+  report.tabs["wallet-marketer"] = window.__velaOverflowCheck();
   state.view = "settings"; render();
   report.tabs["settings"] = window.__velaOverflowCheck();
   state.view = "help"; render();
@@ -8336,6 +8647,7 @@ window.ST = {
   callReferralFn: callReferralFn,
   fetchMyCode: fetchMyCode,
   fetchWallet: fetchWallet,
+  fetchMktDash: fetchMktDash,
   fetchReferralNotices: fetchReferralNotices,
   checkForUpdate: checkForUpdate,
   localNotices: function(){ return state.localNotices; },
