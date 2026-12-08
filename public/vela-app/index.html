@@ -5158,6 +5158,29 @@ function callProfileFn(body){
     body: JSON.stringify(body || {})
   }).then(function(r){ return r.json(); }).catch(function(){ return null; });
 }
+/* ---------- iPhone visits counter (Vela web only, Wisdom 2026-12-07) ----------
+   Counts one visit per device per day for the Vela Admin dashboard.
+   The date key in localStorage means refreshing the page does not
+   inflate it. Fire-and-forget with a short timeout: if the count
+   fails, the app carries on exactly as normal. Web only: this
+   block lives in the web copies and this script, never in the
+   Android asset. */
+var IPHONE_VISIT_KEY = "vela_iphone_visit_v1";
+function countIphoneVisit(){
+  try{
+    var today = new Date().toLocaleDateString("en-CA", {timeZone: "Africa/Lagos"});
+    if(LS.get(IPHONE_VISIT_KEY) === today) return;
+    LS.set(IPHONE_VISIT_KEY, today);
+  }catch(e){ return; }
+  try{
+    var opts = {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({counter: "iphone_visits"}),
+      keepalive: true};
+    try{ if(window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(3000); }catch(e){}
+    fetch(SB_URL + "/functions/v1/vela-counters", opts).catch(function(){});
+  }catch(e){}
+}
 /* ---------- Referral (Vela 1.6, Wisdom 2026-12-07) ----------
    The referral bonus is 7.5 percent of the Premium price the
    referred friend paid. The server computes every amount; the app
@@ -8224,6 +8247,7 @@ function runTemplateCheck(){
   var cached = loadJSON("vela_cache_v1", null);
   state.data = cached && cached.scholarships ? cached : SEED;
   render();
+  countIphoneVisit(); /* web only: one visit per device per day */
   /* ONLINE ONLY (Vela 1.4): the first server check runs at once.
      Until it answers the app renders as normal; the moment it
      fails, the turn data on screen takes over. */
