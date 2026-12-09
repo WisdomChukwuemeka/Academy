@@ -123,6 +123,11 @@ video::-webkit-media-controls-overflow-button{display:none}
   .fundline{margin:0 0 8px;font-size:14px}
   .funding{font-weight:800;color:#14532D}
   .funding.part{color:#6B7280}
+  .feebreak{background:#F7F6F1;border:1px solid #EAE7DE;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px}
+  .feebreak .feerow{display:flex;justify-content:space-between;gap:12px;margin:0 0 6px;color:#1F2937}
+  .feebreak .feerow span:last-child{white-space:nowrap}
+  .feebreak .feetotal{font-weight:800;color:#14532D;border-top:1px solid #EAE7DE;padding-top:8px;margin-top:8px}
+  .feebreak .feenote{font-size:13px;color:#6B7280;margin:8px 0 0;line-height:1.5}
   .muted{color:#6B7280}
   .cover{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;margin:0 0 8px}
   .cover span{background:#F1F0EB;border-radius:999px;padding:3px 8px;color:#4B5563;white-space:nowrap}
@@ -242,6 +247,7 @@ video::-webkit-media-controls-overflow-button{display:none}
   .photolink{background:none;border:0;color:#14532D;font-size:13px;font-weight:700;cursor:pointer;padding:4px 8px;text-decoration:underline}
   .avatar svg{width:44px;height:44px;stroke:#fff;fill:none;stroke-width:1.8}
   .avatarname{font-size:17px;font-weight:800;color:#1F2937;margin:0 0 4px}
+  .avatar-email{font-size:13px;font-weight:500;color:#6B7280;margin:0 0 6px;word-break:break-all}
   .avatarphone{font-size:14px;color:#6B7280;margin:0 0 4px}
   .avatarwrap p:last-child{margin-bottom:16px}
   .avatarline{font-size:14px;color:#6B7280;margin:0 0 4px}
@@ -468,8 +474,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.20";
-var APP_VERSION_CODE = 21;
+var APP_VERSION = "1.21";
+var APP_VERSION_CODE = 22;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -3440,6 +3446,38 @@ function fetchVipPrice(){
     return vipPriceKobo;
   }).catch(function(){ return vipPriceKobo; });
 }
+/* Paystack fee breakdown (Wisdom, 2026-12-09): before the Pay
+   button the customer sees the price, the Paystack fee for bank
+   transfer and the total. Paystack Nigeria pricing is 1.5 percent
+   plus 100 naira on a bank transfer, the 100 naira waived under
+   2500 naira, capped at 2000 naira (paystack.com/pricing). The
+   fee is charged on top, so the total is grossed up: total is the
+   price plus the flat fee, divided by 0.985, rounded up to the
+   kobo. Cross checked live on Wisdom's own VIP payment
+   (reference vela-d6a72db0730e06b-mxg3df8k, bank transfer):
+   requested 10000 kobo, paid 10153 kobo, fees 153 kobo, and the
+   gross up gives exactly 153. The fee is shown without about,
+   and the note says Paystack shows the exact total at checkout.
+   Paying by card carries no added fee.
+   Display only: verify payment v5 already accepts any amount at
+   least the price, so a customer paying price plus fee unlocks. */
+function paystackTransferFeeKobo(priceKobo){
+  var flat = priceKobo >= 250000 ? 10000 : 0;
+  var fee = Math.ceil((priceKobo + flat) / 0.985) - priceKobo;
+  if(fee > 200000) fee = 200000;
+  return fee;
+}
+function feeBreakdownHTML(priceKobo, priceLabel){
+  var fee = paystackTransferFeeKobo(priceKobo);
+  var h = '<div class="feebreak" data-fee-breakdown="1">';
+  h += '<div class="feerow"><span>Price</span><span>' + fmtNaira(priceKobo / 100) + '</span></div>';
+  h += '<div class="feerow"><span>Paystack fee for bank transfer</span><span>' + fmtNaira(fee / 100) + '</span></div>';
+  h += '<div class="feerow feetotal"><span>Total you pay by transfer</span><span>' + fmtNaira((priceKobo + fee) / 100) + '</span></div>';
+  h += '<p class="feenote">Paying by card? No extra fee. You pay ' + priceLabel + '.</p>';
+  h += '<p class="feenote">Paystack shows the exact total at checkout before you confirm payment.</p>';
+  h += '</div>';
+  return h;
+}
 /* Vela Premium locks (Wisdom, 2026-12-06): free users see only the
    first 5 open scholarships on Home and in search results, can save
    only 1 scholarship, and can tick only 3 documents. Premium users
@@ -3465,7 +3503,7 @@ function paystackOn(){ return !!PAYSTACK_PUBLIC_KEY && PAYSTACK_PUBLIC_KEY.index
 var ADMIN_EMAIL = "wisdomchukwuemeka97@gmail.com";
 function isAdmin(){ return !!(state.signedIn && state.profile && state.profile.email && String(state.profile.email).toLowerCase() === ADMIN_EMAIL); }
 function isPremium(){ return !!(state.profile && state.profile.isPremium) || isAdmin(); }
-function isVip(){ return !!(state.profile && state.profile.isVip); }
+function isVip(){ return !!(state.profile && state.profile.isVip) || isAdmin(); }
 function sbOn(){ return SB_URL.indexOf("https://") === 0 && SB_KEY && SB_KEY.indexOf("__VELA") !== 0 && SB_KEY.length > 20; }
 
 /* SUPERSEDED by the Email CODES comment below (Vela 1.11,
@@ -6763,6 +6801,7 @@ function renderProfile(){
   var name = signedIn ? p.name : "Guest";
   h += '<div class="avatarwrap"><div class="avatar">' + esc(initialsOf(name)) + '</div>';
   h += '<p class="avatarname">' + esc(name) + "</p>";
+  if(signedIn) h += '<p class="avatar-email">' + esc(p.email || "") + "</p>";
   if(signedIn){
     if(isAdmin()) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Admin</span></p><p class="helptext">Admin access: all features unlocked.</p>';
     else if(isVip()) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Vela VIP</span></p>';
@@ -6800,7 +6839,7 @@ function renderProfile(){
   if(signedIn){
     h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
   }
-  h += '<p class="verline">Vela version 1.20</p>';
+  h += '<p class="verline">Vela version 1.21</p>';
   return h;
 }
 /* SETTINGS screen, locked 2026-12-05 ~11:57 WAT (reference
@@ -7120,7 +7159,7 @@ function renderAbout(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 About Vela</button>';
   h += '<div class="backdiv"></div>';
   h += '<img class="authmark" src="' + VELA_WORDMARK + '" alt="Vela">';
-  h += '<p class="helptext">Vela version 1.20</p>';
+  h += '<p class="helptext">Vela version 1.21</p>';
   h += '<p class="helptext">Vela means sail in Latin. Your journey to study abroad.</p>';
   h += '<p class="helptext">Vela lists fully funded and partially funded masters scholarships that Nigerians can apply for.</p>';
   h += '<p class="helptext">Every scholarship fact is checked against its official page.</p>';
@@ -7621,12 +7660,7 @@ function vipCardHTML(){
 }
 function vipUpsellHTML(){
   if(isVip()) return "";
-  var h = '<div class="premcard"><h2><span class="star">\u2726</span>Vela VIP</h2>';
-  h += '<p class="helptext">Go further with Vela VIP: early alerts, a checker that scores every scholarship for you, an application pipeline, calendar reminders and a CV and statement builder.</p>';
-  h += '<p class="fundline">One payment of <span class="funding">' + vipPriceLabel() + '</span></p>';
-  h += '<button class="btn apply block" onclick="STUI.openVip()">See Vela VIP</button>';
-  h += "</div>";
-  return h;
+  return '<button class="btn apply block" onclick="STUI.openVip()">See Vela VIP</button>';
 }
 function renderVip(){
   var h = "";
@@ -7635,7 +7669,7 @@ function renderVip(){
   h += vipCardHTML();
   h += '<p class="helptext">VIP opens everything Premium opens, plus the six extras above. Pay once, keep it.</p>';
   if(isVip()){
-    h += '<p class="helptext">You have Vela VIP. Thank you.</p>';
+    h += '<p class="helptext">' + (isAdmin() ? "Admin access: all VIP features unlocked." : "You have Vela VIP. Thank you.") + '</p>';
     if(state.profile && state.profile.vipPaidAt) h += '<p class="helptext">Paid on ' + esc(fmtDate(String(state.profile.vipPaidAt).slice(0, 10))) + '.</p>';
     h += '<p class="helptext">Pay once, keep it.</p>';
     var star2 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.7l5.9-.9z"/></svg>';
@@ -7648,6 +7682,7 @@ function renderVip(){
     return h;
   }
   h += '<p class="fundline">One payment of <span class="funding">' + vipPriceLabel() + '</span></p>';
+  h += feeBreakdownHTML(vipPriceKobo, vipPriceLabel());
   if(state.vipMsg) h += '<p class="helptext">' + esc(state.vipMsg) + '</p>';
   if(!sbOn() || !paystackOn()){
     h += '<p class="helptext">Payments are not set up yet. Please check back soon.</p>';
@@ -7792,6 +7827,7 @@ function renderPremium(){
   }
   h += premCardHTML();
   h += '<p class="fundline">One payment of <span class="funding">' + premiumPriceLabel() + '</span></p>';
+  h += feeBreakdownHTML(premiumPriceKobo, premiumPriceLabel());
   if(state.premMsg) h += '<p class="helptext">' + esc(state.premMsg) + '</p>';
   if(!sbOn() || !paystackOn()){
     h += '<p class="helptext">Payments are not set up yet. Please check back soon.</p>';
