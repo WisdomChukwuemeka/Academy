@@ -69,8 +69,8 @@ const BENEFITS = [
 const STEPS = [
   {
     num: "1",
-    title: "Get Vela",
-    text: "Free on Android. One tap and the app is on your phone. Or open Vela on the web from any phone or computer, no download needed.",
+    title: "Download Vela",
+    text: "Free on Android. One tap and the app is on your phone. On iPhone, open Vela in your browser and add it to your Home Screen.",
   },
   {
     num: "2",
@@ -127,9 +127,9 @@ export default function ScholarshipsPage() {
               href={WEB_APP_URL}
               className="inline-block rounded-full bg-white px-8 py-4 text-base font-bold text-slate-900 shadow-xl transition hover:bg-slate-100"
             >
-              Use Vela on the Web
+              Use Vela on iPhone
               <span className="block text-xs font-semibold text-slate-500 mt-1">
-                Any phone or computer · No download needed
+                Web app · No download needed
               </span>
             </a>
           </div>
@@ -224,7 +224,7 @@ export default function ScholarshipsPage() {
             href={WEB_APP_URL}
             className="inline-block rounded-full border-2 border-white px-8 py-4 text-base font-bold text-white shadow-xl transition hover:bg-white/10"
           >
-            Use Vela on the Web
+            Use Vela on iPhone
           </a>
         </div>
       </section>
