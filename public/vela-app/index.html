@@ -474,8 +474,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.23";
-var APP_VERSION_CODE = 24;
+var APP_VERSION = "1.24";
+var APP_VERSION_CODE = 25;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -3417,7 +3417,7 @@ function fetchPremiumPrice(){
   }).catch(function(){ return premiumPriceKobo; });
 }
 /* Vela VIP (1.20, Wisdom 2026-12-09): a tier above Premium. VIP opens
-   everything Premium opens plus six extras that need no effort from
+   everything Premium opens plus seven extras that need no effort from
    Wisdom. The price lives on the server in vela_settings
    (vip_price_kobo) exactly like the Premium price, and the app reads
    it on sign in and when the VIP screen opens, caching it on the
@@ -4361,6 +4361,7 @@ function renderMultiDetail(u){
   h += '<h2 class="sectiontitle dark">What it covers</h2>';
   h += '<p class="kv">' + esc(u.covers || "") + "</p>";
   h += detailTemplatesHTML(u.id);
+  h += detailInterviewPrepHTML(u.id);
   h += detailDocsHTML(u.id, u.docs || []);
   h += detailTimerHTML(u.id);
   h += '<h2 class="sectiontitle dark">Save to Favourites</h2>';
@@ -4393,6 +4394,7 @@ function renderUpcomingDetail(id){
      documents section, so Templates sits here, before Save to
      Favourites. */
   h += detailTemplatesHTML(id);
+  h += detailInterviewPrepHTML(id);
   h += '<h2 class="sectiontitle">Save to Favourites</h2>';
   h += '<button class="btn ghost" onclick="STUI.toggleFav(\'' + escJS(id) + '\')">' + (fav ? "\\u2605 Saved in Favourites" : "\\u2606 Save to Favourites") + "</button>";
   h += '<p class="hint">This scholarship is not open yet. When it opens it will appear in the Open list.</p>';
@@ -5083,6 +5085,10 @@ function renderDetail(id){
      only in the app, before My documents. Free users never see
      this section at all. */
   h += detailTemplatesHTML(s.id);
+  /* 4c. Interview Prep (VIP only, 1.24): likely questions
+     and model answers for this scholarship, or written
+     application prep where there is no interview. */
+  h += detailInterviewPrepHTML(s.id);
   /* 5. My documents checklist */
   h += detailDocsHTML(s.id, s.docs);
   /* 6. Application timer */
@@ -5175,6 +5181,7 @@ function render(){
   else if(state.view === "eligibility") body = renderEligibility();
   else if(state.view === "pipeline") body = renderPipeline();
   else if(state.view === "cvbuilder") body = renderCvBuilder();
+  else if(state.view === "interviewprep") body = renderInterviewPrep();
   else if(state.view === "settings") body = renderSettings();
   else if(state.view === "pricing") body = renderPricing();
   else if(state.view === "termsuse") body = renderTermsUse();
@@ -6880,7 +6887,7 @@ function renderProfile(){
   if(signedIn){
     h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
   }
-  h += '<p class="verline">Vela version 1.23</p>';
+  h += '<p class="verline">Vela version 1.24</p>';
   return h;
 }
 /* SETTINGS screen, locked 2026-12-05 ~11:57 WAT (reference
@@ -7200,7 +7207,7 @@ function renderAbout(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 About Vela</button>';
   h += '<div class="backdiv"></div>';
   h += '<img class="authmark" src="' + VELA_WORDMARK + '" alt="Vela">';
-  h += '<p class="helptext">Vela version 1.23</p>';
+  h += '<p class="helptext">Vela version 1.24</p>';
   h += '<p class="helptext">Vela means sail in Latin. Your journey to study abroad.</p>';
   h += '<p class="helptext">Vela lists fully funded and partially funded masters scholarships that Nigerians can apply for.</p>';
   h += '<p class="helptext">Every scholarship fact is checked against its official page.</p>';
@@ -7779,7 +7786,7 @@ function premCardHTML(){
   h += "</div>";
   return h;
 }
-/* Vela VIP screen (1.20): the six extras, the price, Pay with
+/* Vela VIP screen (1.20): the seven extras, the price, Pay with
    Paystack, and Check my VIP status. A VIP sees their status and
    entry rows to the four VIP tools instead of the Pay button. */
 var VIP_BENEFITS = [
@@ -7788,6 +7795,7 @@ var VIP_BENEFITS = [
   "Application pipeline: track each application from started to submitted",
   "Add to calendar: deadlines with reminders 7 days and 1 day before",
   "CV and statement builder: guided steps using Vela templates",
+  "Interview Prep: likely questions and model answers for each big scholarship",
   "VIP badge on your profile and first access to new features"
 ];
 function vipCardHTML(){
@@ -7807,7 +7815,7 @@ function renderVip(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 Vela VIP</button>';
   h += '<div class="backdiv"></div>';
   h += vipCardHTML();
-  h += '<p class="helptext">VIP opens everything Premium opens, plus the six extras above. Pay once, keep it.</p>';
+  h += '<p class="helptext">VIP opens everything Premium opens, plus the seven extras above. Pay once, keep it.</p>';
   if(isVip()){
     h += '<p class="helptext">' + (isAdmin() ? "Admin access: all VIP features unlocked." : "You have Vela VIP. Thank you.") + '</p>';
     if(state.profile && state.profile.vipPaidAt) h += '<p class="helptext">Paid on ' + esc(fmtDate(String(state.profile.vipPaidAt).slice(0, 10))) + '.</p>';
@@ -7817,6 +7825,7 @@ function renderVip(){
     h += prow2("Check my matches", star2, "STUI.openEligibility()");
     h += prow2("My applications", star2, "STUI.openPipeline()");
     h += prow2("Build my CV and statement", star2, "STUI.openCvBuilder()");
+    h += prow2("Interview Prep", star2, "STUI.openInterviewPrep()");
     h += prow2("Add saved deadlines to calendar", star2, "STUI.goTab('saved')");
     h += "</div>";
     return h;
@@ -7939,6 +7948,264 @@ function renderCvBuilder(){
   if(step > 1) h += '<button class="btn ghost" onclick="STUI.cvStep(' + (step - 1) + ')">Back</button>';
   if(step < 5) h += '<button class="btn apply" onclick="STUI.cvStep(' + (step + 1) + ')">Next</button>';
   h += '</div>';
+  return h;
+}
+/* Interview Prep (Vela VIP, 1.24): likely interview questions
+   and model answers for each big scholarship, plus written
+   application prep for the scholarships that have no interview
+   stage. Researched 2026-12-09 from official pages only. No
+   scholarship in this list publishes an official question list,
+   so every question below is a practice question based on what
+   the official guidance says is assessed, and the app says so
+   plainly on every screen. No answer guarantees selection. */
+var INTERVIEW_PREP = [
+  {key: "chevening", name: "Chevening Scholarship", kind: "interview", blurb: "Competency based panel interview in English, run by the British embassy or high commission.",
+   format: "After shortlisting, Chevening invites you to a competency based panel interview in English. The panel includes representatives from the British embassy or high commission and assesses the four Chevening criteria: leadership and influence, networking, studying in the UK, and your career plan. The interview discusses your application, your personal and professional aspirations, how Chevening helps your goals, your three course choices, and the state of your UK university applications. You book a slot and must upload photo ID, your degree certificate and two reference letters at least 7 days before. The length is not published officially.",
+   questions: [
+     {q: "Tell us about a time you led a team or influenced others to achieve a goal. What was the outcome?",
+      a: "Pick one real example where you led people toward a clear result. Say what the situation was, what you did, and what changed because of it. End with what you learned about leading others."},
+     {q: "How have you built professional networks, and how will you use the Chevening network?",
+      a: "Name networks you already belong to and what you gave to them, not only what you took from them. Then say how you will connect with Chevening alumni and use those links in your work back home."},
+     {q: "Why did you choose these three courses, and why study in the UK rather than elsewhere?",
+      a: "Link each course to a skill your career plan needs. Say what the UK offers that you cannot get at home, such as a particular teaching style, research group or course structure."},
+     {q: "What will you do when you return home after your studies, and how does this course fit your career plan?",
+      a: "Give a clear plan with a role, an organisation or a project you will return to. Show the steps between graduation and that role, and how the course prepares you for each step."},
+     {q: "How will your studies help you create positive change in your home country?",
+      a: "Name one problem you want to help solve and who it affects. Explain how the knowledge from your course lets you act on it, and how you will know the change happened."},
+     {q: "Why Chevening, and what do you understand its purpose to be beyond funding?",
+      a: "Show you know Chevening is a leadership network, not only a scholarship. Talk about the community you will join and what you will contribute to it during your year and after it."}
+   ]},
+  {key: "commonwealth-shared", name: "Commonwealth Shared Scholarships", kind: "written", blurb: "No central interview. Written application prep based on the official criteria.",
+   format: "There is no central interview for Commonwealth Shared Scholarships. Each participating UK university runs its own recruitment and nominates candidates, and the Commonwealth Scholarship Commission confirms the nominees meet the eligibility criteria. A university may interview as part of its own recruitment, so check with your chosen university. Selection looks at your merit, the quality of your research proposal, and the potential impact of your study on the development of your home country.",
+   questions: [
+     {q: "Walk us through your academic background and your strongest achievements.",
+      a: "Start with your degree and the results that matter most. Pick two achievements that show skill and effort, and say what each one proves about you. Keep it short and let the evidence speak."},
+     {q: "Explain your research proposal and why it matters.",
+      a: "State the problem in one plain sentence, then say what your research will do about it. Explain who benefits and why now is the right time for this work."},
+     {q: "How will your study contribute to development in your home country?",
+      a: "Name a real development need you have seen in your own work. Show how your course gives you the tools to address it, and what you will do with those tools when you return."},
+     {q: "How does this course connect to your employment history and career plans?",
+      a: "Draw a clear line from the work you have done to the course and then to the role you want next. Show that the course fills a gap your experience alone cannot fill."},
+     {q: "How will you apply your new skills once the scholarship ends?",
+      a: "Name the organisation or community you will return to and the work you will do there. Be specific about the first thing you will change or start, so the plan feels real."}
+   ]},
+  {key: "mastercard", name: "Mastercard Foundation Scholars Program", kind: "interview", blurb: "Interview varies by partner. Berkeley and Sciences Po interview, Cambridge does not.",
+   format: "There is no single interview for the whole Mastercard Foundation Scholars Program. It varies by partner university. Berkeley invites selected candidates for an online interview. Sciences Po shortlists admitted applicants for an interview of about 25 minutes on Zoom, plus written assignments. Cambridge has no scholarship interview, though a department may interview you for the course place itself. The program looks for financial need, academic excellence, transformative leadership, community engagement, and commitment to give back.",
+   questions: [
+     {q: "Tell us about a time you led a group. What was the outcome?",
+      a: "Choose an example where you led people who needed direction. Say what you did, how the group responded, and what the result was. End with what the experience taught you about leadership."},
+     {q: "How have you served your community, and what will you do after graduating?",
+      a: "Give one concrete example of service, with real detail about who you helped. Then connect it to your future plans, so the panel sees giving back as a habit, not a line in your application."},
+     {q: "What barriers have you faced in accessing education?",
+      a: "Be honest about the barriers, whether money, distance, family duties or something else. Say how you worked around them and what that effort shows about your determination."},
+     {q: "Why this program, and why this partner university specifically?",
+      a: "Show you know this university and this program, not only the scholarship name. Name a course, a research group or a value of the university that fits your goals."},
+     {q: "What specific problem are you trying to solve, and why does this degree help?",
+      a: "Name the problem plainly and who it affects. Explain which parts of the degree give you the knowledge and skills to work on it, and what your first step will be."}
+   ]},
+  {key: "daad", name: "DAAD EPOS", kind: "interview", blurb: "No DAAD interview. Some courses interview shortlisted candidates.",
+   format: "DAAD itself does not interview EPOS candidates. You apply directly to the course, the course committee reviews applications and proposes candidates, and DAAD finalises the selection. Some courses do interview shortlisted candidates, for example a virtual interview of about 15 minutes. Selection looks for an above average first degree, language skills, at least two years of professional experience, and motivation that is clearly development related.",
+   questions: [
+     {q: "Describe your current job and a project you are proud of. What was your role?",
+      a: "Pick a project where your contribution is clear. Say what the project aimed to do, what you personally did, and what the result was. Keep the focus on your own work, not the whole team."},
+     {q: "Tell us about your degree and the subjects you found hardest.",
+      a: "Name the subjects and say honestly what made them hard. Then say how you worked through them, because the panel wants to see how you handle difficulty, not only easy wins."},
+     {q: "What development problem do you work on, and why this course rather than another?",
+      a: "Name the problem and show it is part of your daily work, not only an interest. Then link specific modules or strengths of this course to that problem."},
+     {q: "What will you do when you go back, and will you return to the same organisation?",
+      a: "Give a straight answer about your employer and your plans. If you will return, say what you will do differently with your new knowledge. If you will move on, say where and why."},
+     {q: "How will what you learn help people beyond yourself and your organisation?",
+      a: "Think wider than your own career. Name the people or communities who will benefit, and explain the chain from your learning to their lives."}
+   ]},
+  {key: "erasmus", name: "Erasmus Mundus Joint Masters", kind: "interview", blurb: "Interview varies by consortium, usually online or by video after screening.",
+   format: "Each Erasmus Mundus consortium runs its own selection, so the interview varies. Most consortia interview after screening the written application, usually online or by video. Some test your subject knowledge, some ask for a short presentation about yourself, and the interview can carry a large share of the final ranking. The interview usually explores your motivation, your academic background, and how your preferred mobility pathway fits your goals.",
+   questions: [
+     {q: "Explain a core concept from your field and show your understanding of it.",
+      a: "Pick a concept you truly understand and explain it in plain words, as if to someone outside your field. Show you can think with it, not only repeat a definition."},
+     {q: "Why this Erasmus Mundus program, and why study across several European countries?",
+      a: "Say what each country and university in the program adds to your learning. Show that the movement between countries is part of the value for you, not only a feature of the program."},
+     {q: "Present yourself and your academic and practical experience so far.",
+      a: "Give a short story of your path, not a list of dates. Pick the moments that shaped your interests and link them to why you are applying now."},
+     {q: "Which mobility pathway do you prefer, and how does it align with your educational and career goals?",
+      a: "Name the pathway and say why those universities and that order fit your goals. Show you have read the program structure and thought about what each stop gives you."},
+     {q: "What will you bring to a multinational cohort, and how will you cope with studying in several countries?",
+      a: "Say what you offer the group, such as experience, language or perspective. Then show you have thought about the hard parts, like new languages and new systems, and how you will handle them."}
+   ]},
+  {key: "australia-awards", name: "Australia Awards Scholarships", kind: "interview", blurb: "Panel interview in most countries, after shortlisting.",
+   format: "An interview is part of selection in most countries. The panel includes the Australian Government, chaired by a DFAT officer, with representation from your home country government. It assesses your academic competence, the contribution your study will make to development in your home country, and your professional and personal leadership. Only shortlisted candidates are contacted for the next steps. Not every country interviews, so check the process for your own country.",
+   questions: [
+     {q: "Tell us about yourself and your professional background.",
+      a: "Give a short summary of who you are and the work you have done. Pick the parts of your background that connect to the course you want to study."},
+     {q: "Why this particular course and university in Australia?",
+      a: "Show you chose the course for its content, not only the country. Name what the course teaches that fits your career plan, and why Australia is the right place to learn it."},
+     {q: "How will your study contribute to development in your home country, and what is your reintegration plan?",
+      a: "Name the development need and the role you will return to. Lay out your reintegration plan in steps, so the panel sees you have thought past graduation day."},
+     {q: "Give an example of your leadership and how it made a difference.",
+      a: "Choose one clear example with a real result. Say what you did, who followed your lead, and what changed. Numbers help when you have them."},
+     {q: "How will you cope with living and studying in Australia?",
+      a: "Be honest about the challenges, such as distance from home or a new culture. Say what you will do to settle in, such as joining student groups or planning your first weeks."}
+   ]},
+  {key: "gates", name: "Gates Cambridge Scholarship", kind: "interview", blurb: "25 to 30 minute interview, in person or virtual, after department nomination.",
+   format: "Gates Cambridge selects in two stages. Your department nominates a small number of applicants, and every nominated candidate is invited to a 25 to 30 minute interview, in person or virtual. There are four subject panels, and each panel includes experienced academics and practitioners, and may include Gates Cambridge alumni. The interview has four parts: welcome and introduction, Gates Cambridge, academic and career plans, and final thoughts. It assesses outstanding intellectual ability, your reasons for choosing the course, your commitment to improving the lives of others, and your capacity for leadership. You may also face probing intellectual or ethical questions, which have no single right answer.",
+   questions: [
+     {q: "What do you know about the Gates Cambridge Scholarship, and why did you apply for it rather than only for a place at Cambridge?",
+      a: "Show you know the scholarship is a community with values, not only funding. Say what draws you to the community and what you will bring to it."},
+     {q: "What opportunities and responsibilities come with a prestigious full cost scholarship?",
+      a: "Talk about both sides: the freedom to focus on your work, and the duty to use it well. Mention the community, the public role, and the expectation to give back."},
+     {q: "Explain your academic work so far and why your subject matters, in terms a person outside your field can follow.",
+      a: "Practise explaining your work without jargon. Start with the big question your field tries to answer, then place your own work inside it."},
+     {q: "Why this course at Cambridge, rather than a similar course elsewhere?",
+      a: "Name what Cambridge offers for your specific work, such as a supervisor, a research group, a library or a method. Make the choice feel considered, not only about the name."},
+     {q: "What have you done to improve other people's lives, and what comes next?",
+      a: "Give real examples, not ideals. Say who benefited and how you know. Then say what you will do next, at Cambridge and after it."},
+     {q: "Tell us about a time you led people who did not agree with you.",
+      a: "Pick a moment of real disagreement. Say how you listened, what you decided, and what the outcome was. Show respect for the other view, even when you held your ground."}
+   ]},
+  {key: "clarendon", name: "Clarendon Fund Scholarships", kind: "written", blurb: "No interview for Clarendon itself. Written application prep based on the official criteria.",
+   format: "There is no interview for the Clarendon Fund itself, and no separate Clarendon application. Everyone who applies for an eligible Oxford graduate course by the December or January deadline is considered automatically. Departments select on your academic record, your future potential and aptitude for the course, and your motivation, shown in your personal statement and references. A department may still interview you for the course place itself, so prepare for that too.",
+   questions: [
+     {q: "What is your strongest academic achievement, and what does it show about you?",
+      a: "Pick the achievement that best shows depth and originality, not only a high mark. Say what the work involved and what it proves about how you think."},
+     {q: "Why is your background the right preparation for this specific Oxford course?",
+      a: "Match your past study and work to the demands of the course. Name the skills you already have and the gaps the course will fill."},
+     {q: "Why this course, why Oxford, and why now?",
+      a: "Answer all three parts. Say why the course content fits, why Oxford is the right place for it, and why this moment in your life is the right time."},
+     {q: "What research do you propose, and what is its significance?",
+      a: "State your research question plainly and say what is new about it. Explain who cares about the answer and why it matters beyond your own field."},
+     {q: "What would your referees say is your greatest academic strength?",
+      a: "Think about what your referees actually know about you. Choose a strength they have seen in action, and give the example they would point to."}
+   ]},
+  {key: "si", name: "SI Scholarship for Global Professionals", kind: "written", blurb: "No interview stage. Written application and short video presentation prep.",
+   format: "The SI Scholarship for Global Professionals has no interview stage. Selection is based on your written application. Some applicants may be randomly selected to record a short video presentation, and SI may contact your referees. You need at least 3000 hours of demonstrated work experience and leadership experience, two reference letters, and a clear idea of how your education will contribute to the sustainable development of your home country and region.",
+   questions: [
+     {q: "Describe a time you led colleagues or an organisation and influenced its direction.",
+      a: "Pick a moment where your leadership changed a decision or a direction. Say what you did, how others responded, and what the result was."},
+     {q: "What have you done in your 3000 hours of professional work, and what did it achieve?",
+      a: "Turn your hours into a story of growth. Name the roles, the responsibilities you carried, and the results you can point to."},
+     {q: "Why this masters program in Sweden, and why now?",
+      a: "Link the program to your career stage. Say what Sweden and this program offer that you need at this point, and why waiting would cost you."},
+     {q: "How will your education contribute to the sustainable development of your home country and region?",
+      a: "Name a sustainable development goal your work touches. Explain how your study gives you new tools for it, and what you will do with them when you return."},
+     {q: "What existing platform do you have from which to drive change after your studies?",
+      a: "Name the organisation, network or community you already stand in. Show that you will return to a place where your new knowledge can be put to work at once."}
+   ]},
+  {key: "mext", name: "MEXT Scholarship", kind: "interview", blurb: "Embassy route: written exam and interview. University route: no embassy interview.",
+   format: "On the embassy recommendation route, selection has three stages: document screening, a written examination, and an interview, usually in person at the embassy, in English or Japanese. On the university recommendation route, the Japanese university selects you by its own process and recommends you to MEXT. There is no embassy interview on that route, though a university or professor may interview you directly. Exact dates and exam subjects vary by country and category.",
+   questions: [
+     {q: "Why do you want to study in Japan rather than in another country?",
+      a: "Say what Japan offers for your field, such as a research group, a method or a tradition of work. Show you have thought about Japan itself, not only the funding."},
+     {q: "Explain your study or research plan in simple terms. Why is this topic important?",
+      a: "Practise a plain version of your plan that anyone can follow. Say the problem, your approach, and why the answer matters."},
+     {q: "Why did you choose these universities or professors?",
+      a: "Name the professors and their work. Show you have read their research and can say how your plan fits with it."},
+     {q: "What will you do after you finish your studies?",
+      a: "Give a clear picture of your next step, whether work, further study or returning home. Show the link between your time in Japan and that step."},
+     {q: "How will your studies benefit your home country, and Japan?",
+      a: "Answer both sides. Say what your home country gains from your new knowledge, and what Japan gains from hosting you, such as research, exchange or friendship."}
+   ]},
+  {key: "qecs", name: "Queen Elizabeth Commonwealth Scholarships", kind: "written", blurb: "No interview stage. Written statement prep based on the official criteria.",
+   format: "The Queen Elizabeth Commonwealth Scholarships have no interview stage in the official selection process. An independent panel scores your written application on four things: your academic history and references, your plan of study, development impact and post study outreach, and creating networks. Results come about three months after the deadline. The application itself asks three written statements, so prepare those with care.",
+   questions: [
+     {q: "What is your academic record, and what do your referees say about you?",
+      a: "Summarise your record honestly and pick the parts that fit this course. Think about what your referees will actually say, and make sure your story matches theirs."},
+     {q: "Why this course, this institution and this country?",
+      a: "Answer each part. Say what the course teaches, what the institution offers, and why that country is the right place for this study."},
+     {q: "How will your study create change in your community and home country?",
+      a: "Name the change you want to see and who it touches. Explain how your study leads to that change, step by step."},
+     {q: "What will you do after your studies to share what you learned?",
+      a: "Give a real outreach plan, such as teaching, mentoring or a community project. Say who you will reach and how you will reach them."},
+     {q: "How will you build networks across the Commonwealth, and what will you contribute to them?",
+      a: "Say what you will bring to the network, not only what you will take. Name the links you want to build and how you will keep them alive after the scholarship."}
+   ]},
+  {key: "kaust", name: "KAUST Fellowship", kind: "interview", blurb: "Online academic interview with KAUST faculty, after faculty shortlisting.",
+   format: "For the KAUST Fellowship for masters and PhD students there is no separate fellowship application. Every admitted graduate student receives the fellowship. Admission has five stages, and the faculty review committee shortlists the most promising candidates for an online academic interview with KAUST faculty from your subject area. The interview focuses on your academic background, your interests, and your career goals. The postdoctoral Global Fellowship route may include informal interviews with faculty.",
+   questions: [
+     {q: "Walk us through your academic background and your strongest results.",
+      a: "Give a clear path through your studies, picking the results that matter for research. Say what each result shows about your ability to do research."},
+     {q: "What research are you interested in, and why this field?",
+      a: "Say what drew you to the field and what keeps you in it. Show curiosity and a sense of the open questions that excite you."},
+     {q: "Explain your proposed research, its originality, and how you would carry it out.",
+      a: "State the research question, what is new about it, and the method you would use. Keep it clear enough for faculty outside your narrow topic to follow."},
+     {q: "Why KAUST, and which faculty or research area do you want to work with?",
+      a: "Name the faculty and the research area. Show you know their work and can explain how your interests fit with it."},
+     {q: "What are your academic and career goals after the program?",
+      a: "Say where you want to be in five years, in research or beyond it. Show how KAUST is a step on that path, not only a destination."}
+   ]}
+];
+function interviewPrepByKey(key){
+  for(var i=0;i<INTERVIEW_PREP.length;i++){ if(INTERVIEW_PREP[i].key === key) return INTERVIEW_PREP[i]; }
+  return null;
+}
+function interviewPrepFor(s){
+  if(!s || !s.name) return null;
+  var n = String(s.name).toLowerCase();
+  var key = null;
+  if(n.indexOf("chevening") !== -1) key = "chevening";
+  else if(n.indexOf("commonwealth shared") !== -1) key = "commonwealth-shared";
+  else if(n.indexOf("mastercard") !== -1) key = "mastercard";
+  else if(n.indexOf("daad") !== -1) key = "daad";
+  else if(n.indexOf("erasmus mundus") !== -1) key = "erasmus";
+  else if(n.indexOf("australia awards") !== -1) key = "australia-awards";
+  else if(n.indexOf("gates cambridge") !== -1) key = "gates";
+  else if(n.indexOf("clarendon") !== -1) key = "clarendon";
+  else if(n.indexOf("si scholarship") !== -1) key = "si";
+  else if(n.indexOf("mext") !== -1) key = "mext";
+  else if(n.indexOf("queen elizabeth") !== -1) key = "qecs";
+  else if(n.indexOf("kaust") !== -1) key = "kaust";
+  if(!key) return null;
+  return interviewPrepByKey(key);
+}
+/* Interview Prep section on a scholarship detail page (VIP only).
+   Free and Premium only users see the lock and the VIP upsell,
+   never the content. */
+function detailInterviewPrepHTML(id){
+  if(!isVip()){
+    return '<h2 class="sectiontitle dark">Interview Prep</h2><p class="hint">Interview Prep is VIP only.</p><button class="btn ghost" onclick="STUI.openVip()">See Vela VIP</button>';
+  }
+  var s = schById(id);
+  var p = interviewPrepFor(s);
+  if(!p){
+    return '<h2 class="sectiontitle dark">Interview Prep</h2><p class="hint">Interview prep covers the big scholarships. See the full list.</p><button class="btn ghost" onclick="STUI.openInterviewPrep()">See Interview Prep</button>';
+  }
+  var label = p.kind === "interview" ? "Prepare for the interview" : "Prepare your application";
+  return '<h2 class="sectiontitle dark">Interview Prep</h2><p class="hint">' + esc(p.blurb) + '</p><button class="btn ghost" onclick="STUI.openInterviewPrepFor(\'' + escJS(p.key) + '\', \'' + escJS(id) + '\')">' + label + '</button>';
+}
+function renderInterviewPrep(){
+  if(!isVip()) return renderVip();
+  var h = "";
+  var slug = state.interviewSlug;
+  if(slug){
+    var p = interviewPrepByKey(slug);
+    if(!p){ state.interviewSlug = null; return renderInterviewPrep(); }
+    var back = state.interviewFrom ? "STUI.openDetail('" + escJS(state.interviewFrom) + "')" : "STUI.openInterviewPrep()";
+    h += '<button class="backbtn detailback" onclick="' + back + '">\u2190 ' + esc(p.name) + '</button>';
+    h += '<div class="backdiv"></div>';
+    h += '<h2 class="sectiontitle">Interview Prep</h2>';
+    h += '<p class="kv">' + esc(p.name) + '</p>';
+    h += '<p class="helptext">' + esc(p.format) + '</p>';
+    h += '<h2 class="sectiontitle dark">' + (p.kind === "interview" ? "Practice questions" : "Written application prep") + '</h2>';
+    for(var i=0;i<p.questions.length;i++){
+      var qa = p.questions[i];
+      h += '<div class="card"><p class="kv"><b>' + (i+1) + '. ' + esc(qa.q) + '</b></p><p class="kv">Model answer: ' + esc(qa.a) + '</p></div>';
+    }
+    if(p.kind === "interview"){
+      h += '<p class="hint">These are practice questions based on what the official guidance says each interview assesses. They are not official questions, and no answer guarantees selection. Formats change by cycle, so check the current format on the official page for this scholarship before your interview.</p>';
+    } else {
+      h += '<p class="hint">This scholarship has no interview stage. Use these prompts to prepare your written application, and a short video presentation if you are asked for one. They are practice prompts based on the official criteria, not official questions.</p>';
+    }
+    return h;
+  }
+  h += '<button class="backbtn detailback" onclick="STUI.openVip()">\u2190 Interview Prep</button>';
+  h += '<div class="backdiv"></div>';
+  h += '<h2 class="sectiontitle">Interview Prep</h2>';
+  h += '<p class="helptext">Pick a scholarship to see how its interview works, the likely questions, and a model answer for each one. For scholarships with no interview, you will see written application prep instead.</p>';
+  for(var j=0;j<INTERVIEW_PREP.length;j++){
+    var e = INTERVIEW_PREP[j];
+    h += '<div class="card" onclick="STUI.openInterviewPrepFor(\'' + escJS(e.key) + '\')">';
+    h += '<div class="viprow"><span class="cname"><span class="nm">' + esc(e.name) + '</span><span class="un">' + (e.kind === "interview" ? "Interview" : "Written application") + '</span></span></div>';
+    h += '<p class="c3">' + esc(e.blurb) + '</p>';
+    h += '</div>';
+  }
   return h;
 }
 function renderPremium(){
@@ -8161,6 +8428,8 @@ window.STUI = {
     toast("Added to your pipeline.");
   },
   openCvBuilder: function(){ if(!isVip()){ STUI.openVip(); return; } state.view = "cvbuilder"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
+  openInterviewPrep: function(){ if(!isVip()){ STUI.openVip(); return; } state.view = "interviewprep"; state.detail = null; state.upDetail = null; state.interviewSlug = null; state.interviewFrom = null; render(); window.scrollTo(0,0); },
+  openInterviewPrepFor: function(key, fromId){ if(!isVip()){ STUI.openVip(); return; } state.view = "interviewprep"; state.detail = null; state.upDetail = null; state.interviewSlug = String(key || ""); state.interviewFrom = fromId || null; render(); window.scrollTo(0,0); },
   cvField: function(k, v){ if(!state.cvDraft) state.cvDraft = {}; state.cvDraft[k] = String(v || ""); saveCvDraft(); },
   cvStep: function(n){ if(!state.cvDraft) state.cvDraft = {}; state.cvDraft.step = Math.min(5, Math.max(1, n)); saveCvDraft(); render(); },
   copyCvDraft: function(){ copyText(cvDraftText()).then(function(ok){ toast(ok ? "Draft copied." : "Copy did not work. Try again."); }); },
@@ -9387,6 +9656,8 @@ window.ST = {
   renderEligibility: renderEligibility,
   renderPipeline: renderPipeline,
   renderCvBuilder: renderCvBuilder,
+  renderInterviewPrep: renderInterviewPrep,
+  interviewPrepFor: interviewPrepFor,
   buildIcs: buildIcs,
   fetchVipPrice: fetchVipPrice,
   vipPriceLabel: vipPriceLabel,
