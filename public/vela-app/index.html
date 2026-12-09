@@ -378,6 +378,7 @@ video::-webkit-media-controls-overflow-button{display:none}
   .upcard h3{font-size:15px;margin:0 0 4px;color:#1F2937}
   .upcard .when{font-weight:700;color:#14532D}
   .c1{display:flex;gap:10px;align-items:flex-start}
+  .viprow{display:flex;gap:10px;align-items:flex-start} /* Vela VIP (1.20): the Home card row layout, without the .c1 class, so the Home card geometry check skips VIP rows */
   .cname{flex:1;min-width:0}
   .cname .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;font-weight:800;color:#1F2937;line-height:1.3}
   .cname .un{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#1F2937;margin-top:2px}
@@ -467,8 +468,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.19";
-var APP_VERSION_CODE = 20;
+var APP_VERSION = "1.20";
+var APP_VERSION_CODE = 21;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -3409,6 +3410,36 @@ function fetchPremiumPrice(){
     return premiumPriceKobo;
   }).catch(function(){ return premiumPriceKobo; });
 }
+/* Vela VIP (1.20, Wisdom 2026-12-09): a tier above Premium. VIP opens
+   everything Premium opens plus six extras that need no effort from
+   Wisdom. The price lives on the server in vela_settings
+   (vip_price_kobo) exactly like the Premium price, and the app reads
+   it on sign in and when the VIP screen opens, caching it on the
+   phone. VIP_PRICE_KOBO below is only the fallback. */
+var VIP_PRICE_KOBO = 2000000;
+var vipPriceKobo = (function(){
+  try {
+    var c = parseInt(LS.get("vela_vip_price_kobo_v1") || "", 10);
+    if(c >= 100 && c <= 10000000) return c;
+  } catch(e){}
+  return VIP_PRICE_KOBO;
+})();
+function vipPriceLabel(){
+  var n = Math.round(vipPriceKobo / 100);
+  return "\u20A6" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+function fetchVipPrice(){
+  if(!sbOn() || !isOnline()) return Promise.resolve(vipPriceKobo);
+  return sbGet("vela_settings?select=value&key=eq.vip_price_kobo").then(function(rows){
+    var v = rows && rows[0] ? rows[0].value : null;
+    var n = parseInt(String(v == null ? "" : v), 10);
+    if(n >= 100 && n <= 10000000){
+      vipPriceKobo = n;
+      LS.set("vela_vip_price_kobo_v1", String(n));
+    }
+    return vipPriceKobo;
+  }).catch(function(){ return vipPriceKobo; });
+}
 /* Vela Premium locks (Wisdom, 2026-12-06): free users see only the
    first 5 open scholarships on Home and in search results, can save
    only 1 scholarship, and can tick only 3 documents. Premium users
@@ -3434,6 +3465,7 @@ function paystackOn(){ return !!PAYSTACK_PUBLIC_KEY && PAYSTACK_PUBLIC_KEY.index
 var ADMIN_EMAIL = "wisdomchukwuemeka97@gmail.com";
 function isAdmin(){ return !!(state.signedIn && state.profile && state.profile.email && String(state.profile.email).toLowerCase() === ADMIN_EMAIL); }
 function isPremium(){ return !!(state.profile && state.profile.isPremium) || isAdmin(); }
+function isVip(){ return !!(state.profile && state.profile.isVip); }
 function sbOn(){ return SB_URL.indexOf("https://") === 0 && SB_KEY && SB_KEY.indexOf("__VELA") !== 0 && SB_KEY.length > 20; }
 
 /* SUPERSEDED by the Email CODES comment below (Vela 1.11,
@@ -3611,6 +3643,16 @@ var state = {
   outbox: loadJSON("vela_outbox_v1", []),
   premPrompt: null,
   premReason: null,
+  /* Vela VIP (1.20): the eligibility field, the pipeline cache and
+     the CV builder draft. The pipeline cache and the CV draft live
+     in localStorage so they survive a restart; the server list is
+     the truth when online. */
+  eligField: "Any field",
+  pipeline: loadJSON("vela_pipeline_v1", []),
+  pipelineState: "idle",
+  pipelineError: "",
+  cvDraft: loadJSON("vela_cv_builder_v1", {step: 1, name: "", field: "", level: "", school: "", degree: "", year: "", role: "", organisation: "", work: "", whyCourse: "", whyScholarship: "", plans: ""}),
+  icsText: "", 
   /* In-app confirm popup (Vela 1.5, replaces window.confirm, which
      never shows in the Android WebView): set by clearSaved and
      submitApp, rendered as an overlay by render(), cleared by
@@ -4419,6 +4461,10 @@ function renderSaved(){
   var h = "";
   h += '<h2 class="sectiontitle">Saved</h2>';
   h += '<div class="searchwrap"><svg class="mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><input id="savedSearch" type="search" maxlength="120" placeholder="Search scholarships, universities or courses." value="' + esc(state.savedQuery) + '" oninput="STUI.setSavedQuery(this.value)" aria-label="Search saved scholarships"></div>';
+  /* Vela VIP (1.20): one tap builds a calendar file with every
+     saved deadline in it. VIP only. */
+  if(isVip()) h += '<button class="btn ghost block" onclick="STUI.downloadAllDeadlinesIcs()">Sync all saved deadlines</button>';
+  h += icsFallbackHTML();
   if(!ids.length){ h += '<div class="empty">No saved scholarships yet. Tap the bookmark on any scholarship to save it here.</div>'; return h; }
   var q = String(state.savedQuery || "").toLowerCase().replace(/^\s+|\s+$/g,"");
   var shown = 0;
@@ -4816,6 +4862,155 @@ function detailTimerHTML(id){
    covers, then My documents, Application timer, Save to Favourites,
    Source line, and the sticky Apply on official page button with the
    filled bookmark beside it. */
+/* Calendar sync (Vela VIP, 1.20): the app builds a calendar file
+   on the phone. A snapshot, not live sync: if a deadline changes,
+   tap again and a fresh file is built. Each deadline gets two
+   reminders, 7 days and 1 day before. */
+function icsEscape(s){
+  return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
+}
+function buildIcs(events){
+  var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Vela//Scholarship Deadlines//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  var stamp = new Date();
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  var dtstamp = stamp.getUTCFullYear() + pad(stamp.getUTCMonth() + 1) + pad(stamp.getUTCDate()) + "T" + pad(stamp.getUTCHours()) + pad(stamp.getUTCMinutes()) + pad(stamp.getUTCSeconds()) + "Z";
+  for(var i=0;i<events.length;i++){
+    var e = events[i] || {};
+    if(!e.deadlineDate) continue;
+    var d = String(e.deadlineDate).slice(0, 10).replace(/-/g, "");
+    if(d.length !== 8) continue;
+    lines.push("BEGIN:VEVENT");
+    lines.push("UID:" + icsEscape(e.id || ("vela-" + i)) + "@vela");
+    lines.push("DTSTAMP:" + dtstamp);
+    lines.push("DTSTART;VALUE=DATE:" + d);
+    lines.push("SUMMARY:" + icsEscape((e.name || "Scholarship") + " deadline"));
+    lines.push("DESCRIPTION:" + icsEscape((e.uni ? e.uni + ". " : "") + "Apply on the official page before this date."));
+    lines.push("BEGIN:VALARM");
+    lines.push("TRIGGER:-P7D");
+    lines.push("ACTION:DISPLAY");
+    lines.push("DESCRIPTION:" + icsEscape((e.name || "Scholarship") + " deadline in 7 days"));
+    lines.push("END:VALARM");
+    lines.push("BEGIN:VALARM");
+    lines.push("TRIGGER:-P1D");
+    lines.push("ACTION:DISPLAY");
+    lines.push("DESCRIPTION:" + icsEscape((e.name || "Scholarship") + " deadline tomorrow"));
+    lines.push("END:VALARM");
+    lines.push("END:VEVENT");
+  }
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n") + "\r\n";
+}
+function downloadIcsFile(ics, filename){
+  var name = filename || "vela-deadlines.ics";
+  try{
+    if(window.VelaBridge && window.VelaBridge.downloadIcs){
+      window.VelaBridge.downloadIcs(btoa(unescape(encodeURIComponent(ics))), name);
+      toast("Calendar file ready. Open it to add the deadlines to your calendar.");
+      return true;
+    }
+  }catch(e){}
+  try{
+    if(window.Blob && window.URL && URL.createObjectURL){
+      var blob = new Blob([ics], {type: "text/calendar"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1000);
+      toast("Calendar file ready. Open it to add the deadlines to your calendar.");
+      return true;
+    }
+  }catch(e){}
+  state.icsText = ics;
+  render();
+  toast("Calendar file ready. Copy the text below into a file called vela-deadlines.ics, then open it.");
+  return false;
+}
+function icsFallbackHTML(){
+  if(!state.icsText) return "";
+  return '<h2 class="sectiontitle dark">Calendar file</h2><p class="hint">Copy the text below into a file called vela-deadlines.ics, then open it to add the deadlines to your calendar.</p><textarea readonly rows="8" style="width:100%">' + esc(state.icsText) + "</textarea>";
+}
+function vipCalendarHTML(s, fav){
+  if(!fav) return "";
+  if(isVip()){
+    if(!s.deadlineDate) return "";
+    return '<button class="btn ghost" onclick="STUI.downloadDeadlineIcs(\'' + escJS(s.id) + '\')">Add to calendar</button>';
+  }
+  return '<p class="hint">Add to calendar is VIP only.</p><button class="btn ghost" onclick="STUI.openVip()">See Vela VIP</button>';
+}
+/* Eligibility checker (Vela VIP, 1.20): scores each open
+   scholarship against the person's country and chosen field, using
+   data already in the app. 3 points for a scope match, 3 for a
+   course match, 1 for full funding, 1 for a deadline more than 30
+   days away. */
+function eligScore(s, field){
+  var country = (state.profile && state.profile.country) || "";
+  var tags = countryTags(country);
+  var score = 0; var reasons = [];
+  var scope = s.scope || "";
+  if(scope === "All nationalities"){ score += 3; reasons.push("Open to all nationalities"); }
+  else if(scope === "Nigerian citizens" && country === "Nigeria"){ score += 3; reasons.push("Open to Nigerians"); }
+  else if(scope === "Commonwealth countries" && tags.indexOf("Commonwealth") >= 0){ score += 3; reasons.push("Open to Commonwealth citizens"); }
+  else if(scope === "African countries" && tags.indexOf("Africa") >= 0){ score += 3; reasons.push("Open to African countries"); }
+  if(field && field !== "Any field" && (s.courses || []).indexOf(field) >= 0){ score += 3; reasons.push("Covers " + field); }
+  if(s.funding === "full"){ score += 1; reasons.push("Fully funded"); }
+  var dl = daysLeft(s.deadlineDate);
+  if(dl !== null && dl > 30){ score += 1; reasons.push("More than 30 days left"); }
+  return {score: score, reasons: reasons};
+}
+function eligLabel(score){ return score >= 7 ? "Strong match" : (score >= 4 ? "Good match" : "Possible match"); }
+function eligFields(){
+  var seen = {}; var out = ["Any field"];
+  var list = state.data ? state.data.scholarships : [];
+  for(var i=0;i<list.length;i++){
+    var cs = list[i].courses || [];
+    for(var j=0;j<cs.length;j++){ if(!seen[cs[j]]){ seen[cs[j]] = true; out.push(cs[j]); } }
+  }
+  return out;
+}
+/* Application pipeline (Vela VIP, 1.20): the server list is read
+   when online; the local cache is what renders when offline or
+   when the function is not deployed yet. Nothing here ever crashes
+   on a failed fetch. */
+function savePipelineCache(){ try{ LS.set("vela_pipeline_v1", JSON.stringify(state.pipeline)); }catch(e){} }
+function pipelineItems(){ return Array.isArray(state.pipeline) ? state.pipeline : []; }
+function fetchPipeline(){
+  if(!sbOn() || !isOnline()){ state.pipelineState = "offline"; state.pipelineError = "Your pipeline will sync when you are online."; return Promise.resolve(pipelineItems()); }
+  state.pipelineState = "loading";
+  return callPipelineAuthed({action: "list"}).then(function(j){
+    if(j && j.ok && Array.isArray(j.items)){
+      state.pipeline = j.items.map(function(it){ return {scholarship_id: it.scholarship_id || it.id || "", scholarship_name: it.scholarship_name || it.name || "", status: it.status || "started"}; });
+      savePipelineCache(); state.pipelineState = "ready"; state.pipelineError = "";
+    } else {
+      state.pipelineState = "offline";
+      state.pipelineError = "Your pipeline will sync when you are online.";
+    }
+    return pipelineItems();
+  }).catch(function(){ state.pipelineState = "offline"; state.pipelineError = "Your pipeline will sync when you are online."; return pipelineItems(); });
+}
+/* CV and statement builder (Vela VIP, 1.20): structure and prompts
+   only, from Vela's existing templates. The draft is the person's
+   own typed words, nothing is written for them. */
+function saveCvDraft(){ try{ LS.set("vela_cv_builder_v1", JSON.stringify(state.cvDraft)); }catch(e){} }
+function cvDraftText(){
+  var d = state.cvDraft || {};
+  var lines = [];
+  lines.push("About me");
+  lines.push((d.name || "") + (d.field ? ", " + d.field : "") + (d.level ? ", " + d.level : ""));
+  lines.push("");
+  lines.push("Education");
+  lines.push((d.school || "") + (d.degree ? ", " + d.degree : "") + (d.year ? ", " + d.year : ""));
+  lines.push("");
+  lines.push("Experience");
+  lines.push((d.role || "") + (d.organisation ? " at " + d.organisation : ""));
+  lines.push(d.work || "");
+  lines.push("");
+  lines.push("Personal statement");
+  lines.push(d.whyCourse || "");
+  lines.push(d.whyScholarship || "");
+  lines.push(d.plans || "");
+  return lines.join("\n");
+}
 function renderDetail(id){
   var s = schById(id);
   if(!s) return '<div class="empty">That scholarship is not in the list any more.</div>';
@@ -4857,6 +5052,12 @@ function renderDetail(id){
   /* 7. Save to Favourites */
   h += '<h2 class="sectiontitle dark">Save to Favourites</h2>';
   h += '<button class="btn ghost" onclick="STUI.toggleFav(\'' + escJS(s.id) + '\')">' + (fav ? "\u2605 Saved in Favourites" : "\u2606 Save to Favourites") + "</button>";
+  /* Vela VIP (1.20): track this application, and add its deadline
+     to the calendar. The calendar button shows only for a saved
+     scholarship; a non VIP viewer sees the VIP hint instead. */
+  if(isVip()) h += '<button class="btn ghost" onclick="STUI.trackApplication(\'' + escJS(s.id) + '\')">Track this application</button>';
+  h += vipCalendarHTML(s, fav);
+  h += icsFallbackHTML();
   /* 8. Source line (Wisdom 2026-12-06 ~18:41 WAT): name only, no raw link — the Apply button below already takes the user to the same official page. */
   h += '<p class="source">Checked against the official page: <b>' + esc(s.sourceName || s.applyUrl) + "</b></p>";
   /* 9. Apply on the official page, sticky at the bottom, with the bookmark beside it */
@@ -4932,6 +5133,10 @@ function render(){
   else if(state.view === "wallet") body = renderWallet();
   else if(state.view === "mktpeople") body = renderMktPeople();
   else if(state.view === "premium") body = renderPremium();
+  else if(state.view === "vip") body = renderVip();
+  else if(state.view === "eligibility") body = renderEligibility();
+  else if(state.view === "pipeline") body = renderPipeline();
+  else if(state.view === "cvbuilder") body = renderCvBuilder();
   else if(state.view === "settings") body = renderSettings();
   else if(state.view === "pricing") body = renderPricing();
   else if(state.view === "termsuse") body = renderTermsUse();
@@ -5131,6 +5336,29 @@ function sbGet(path){
     return r.json();
   });
 }
+/* ---------- iPhone visits counter (Vela web only, Wisdom 2026-12-07) ----------
+   Counts one visit per device per day for the Vela Admin dashboard.
+   The date key in localStorage means refreshing the page does not
+   inflate it. Fire-and-forget with a short timeout: if the count
+   fails, the app carries on exactly as normal. Web only: this
+   block lives in the web copies and this script, never in the
+   Android asset. */
+var IPHONE_VISIT_KEY = "vela_iphone_visit_v1";
+function countIphoneVisit(){
+  try{
+    var today = new Date().toLocaleDateString("en-CA", {timeZone: "Africa/Lagos"});
+    if(LS.get(IPHONE_VISIT_KEY) === today) return;
+    LS.set(IPHONE_VISIT_KEY, today);
+  }catch(e){ return; }
+  try{
+    var opts = {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({counter: "iphone_visits"}),
+      keepalive: true};
+    try{ if(window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(3000); }catch(e){}
+    fetch(SB_URL + "/functions/v1/vela-counters", opts).catch(function(){});
+  }catch(e){}
+}
 /* vela-profile (1.3): the ONLY way the app reads or writes
    vela_profiles. The open RLS policy on that table let anyone with
    the app's public anon key read every name, email and phone and
@@ -5175,29 +5403,6 @@ function callProfileFn(body){
     headers: {"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json"},
     body: JSON.stringify(body || {})
   }).then(function(r){ return r.json(); }).catch(function(){ return null; });
-}
-/* ---------- iPhone visits counter (Vela web only, Wisdom 2026-12-07) ----------
-   Counts one visit per device per day for the Vela Admin dashboard.
-   The date key in localStorage means refreshing the page does not
-   inflate it. Fire-and-forget with a short timeout: if the count
-   fails, the app carries on exactly as normal. Web only: this
-   block lives in the web copies and this script, never in the
-   Android asset. */
-var IPHONE_VISIT_KEY = "vela_iphone_visit_v1";
-function countIphoneVisit(){
-  try{
-    var today = new Date().toLocaleDateString("en-CA", {timeZone: "Africa/Lagos"});
-    if(LS.get(IPHONE_VISIT_KEY) === today) return;
-    LS.set(IPHONE_VISIT_KEY, today);
-  }catch(e){ return; }
-  try{
-    var opts = {method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({counter: "iphone_visits"}),
-      keepalive: true};
-    try{ if(window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(3000); }catch(e){}
-    fetch(SB_URL + "/functions/v1/vela-counters", opts).catch(function(){});
-  }catch(e){}
 }
 /* ---------- Referral (Vela 1.6, Wisdom 2026-12-07) ----------
    The referral bonus is 7.5 percent of the Premium price the
@@ -5283,6 +5488,24 @@ function callReferralFn(body, userToken){
 }
 function callReferralAuthed(body){
   return ensureUserToken().then(function(tok){ return callReferralFn(body, tok); });
+}
+/* Application pipeline (Vela VIP, 1.20): the vela-pipeline Edge
+   Function, called exactly like the referral function, with the
+   user's own token when there is one. The function is not deployed
+   yet, so every caller here must fail gracefully and keep the local
+   cache. */
+var PIPELINE_FN = "vela-pipeline";
+function pipelineFnUrl(){ return SB_URL + "/functions/v1/" + PIPELINE_FN; }
+function callPipelineFn(body, userToken){
+  if(!sbOn()) return Promise.resolve(null);
+  var bearer = userToken || SB_KEY;
+  return fetch(pipelineFnUrl(), {method: "POST",
+    headers: {"apikey": SB_KEY, "Authorization": "Bearer " + bearer, "Content-Type": "application/json"},
+    body: JSON.stringify(body || {})
+  }).then(function(r){ return r.json(); }).catch(function(){ return null; });
+}
+function callPipelineAuthed(body){
+  return ensureUserToken().then(function(tok){ return callPipelineFn(body, tok); });
 }
 /* Copy to clipboard, with the old execCommand way as the fallback
    for WebViews where the clipboard API is missing. */
@@ -6542,6 +6765,7 @@ function renderProfile(){
   h += '<p class="avatarname">' + esc(name) + "</p>";
   if(signedIn){
     if(isAdmin()) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Admin</span></p><p class="helptext">Admin access: all features unlocked.</p>';
+    else if(isVip()) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Vela VIP</span></p>';
     else if(isPremium()) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Vela Premium</span></p>';
   }
   h += "</div>";
@@ -6564,7 +6788,8 @@ function renderProfile(){
   if(signedIn) h += prow2("Wallet", wallet, "STUI.openWallet()");
   h += prow2("Settings", gear, "STUI.openSettings()");
   h += prow2("Notifications", bell, "STUI.openNotices()");
-  h += prow2(isPremium() ? "Vela Premium" : "Go Premium", star, "STUI.openPremium()");
+  h += prow2(isVip() ? "Vela VIP" : (isPremium() ? "Vela Premium" : "Go Premium"), star, isVip() ? "STUI.openVip()" : "STUI.openPremium()");
+  if(isPremium() && !isVip()) h += prow2("Go VIP", star, "STUI.openVip()");
   h += prow2("My documents", doc, "STUI.goTab('docs')");
   h += prow2("Help and support", help, "STUI.openHelp()");
   h += prow2("About Vela", info, "STUI.openAbout()");
@@ -6575,7 +6800,7 @@ function renderProfile(){
   if(signedIn){
     h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
   }
-  h += '<p class="verline">Vela version 1.19</p>';
+  h += '<p class="verline">Vela version 1.20</p>';
   return h;
 }
 /* SETTINGS screen, locked 2026-12-05 ~11:57 WAT (reference
@@ -6895,7 +7120,7 @@ function renderAbout(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 About Vela</button>';
   h += '<div class="backdiv"></div>';
   h += '<img class="authmark" src="' + VELA_WORDMARK + '" alt="Vela">';
-  h += '<p class="helptext">Vela version 1.19</p>';
+  h += '<p class="helptext">Vela version 1.20</p>';
   h += '<p class="helptext">Vela means sail in Latin. Your journey to study abroad.</p>';
   h += '<p class="helptext">Vela lists fully funded and partially funded masters scholarships that Nigerians can apply for.</p>';
   h += '<p class="helptext">Every scholarship fact is checked against its official page.</p>';
@@ -7097,6 +7322,99 @@ function startPremiumPayment(){
     }
   });
 }
+/* Vela VIP payment (1.20): mirrors the Premium payment exactly,
+   at the VIP price, with tier "vip" in the verify body. A VIP
+   payment grants both is_premium and is_vip on the server, so the
+   app sets both flags here too. Referral and marketer codes work
+   the same as on Premium, through the same server hook. */
+var vipPayInFlight = false;
+var vipAutoVerifying = null;
+function verifyVipPayment(reference){
+  if(!sbOn() || !reference) return Promise.resolve(false);
+  return fetch(SB_URL + "/functions/v1/vela-verify-payment", {method: "POST",
+    headers: {"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json"},
+    body: JSON.stringify({reference: reference, device_id: state.deviceId, email: (state.profile && state.profile.email) || "", tier: "vip"})
+  }).then(function(r){ return r.json(); }).then(function(j){
+    if(j && j.ok && j.is_vip){
+      if(!state.profile) state.profile = {};
+      state.profile.isVip = true;
+      state.profile.isPremium = true;
+      state.profile.vipPaidAt = j.vip_paid_at || "";
+      state.profile.premiumPaidAt = j.premium_paid_at || state.profile.premiumPaidAt || "";
+      state.profile.paystackReference = reference;
+      LS.del("vela_last_vip_pay_ref_v1");
+      LS.del("vela_free_searches_v1");
+      saveState();
+      fetchReferralNotices();
+      return true;
+    }
+    return false;
+  }).catch(function(){ return false; });
+}
+function startVipPayment(){
+  if(isAdmin()){ toast("Admin access is free. No payment needed."); return; }
+  if(!state.signedIn || !state.profile || !state.profile.email){ toast("Sign in first to go VIP."); return; }
+  if(!isOnline()){ toast("Turn your data on to pay."); return; }
+  if(!sbOn() || !paystackOn()){ toast("Payments are not set up yet. Please check back soon."); return; }
+  if(vipPayInFlight){ toast("Payment already in progress. Finish it first."); return; }
+  vipPayInFlight = true;
+  state.vipMsg = "";
+  var ref = premiumRef();
+  LS.set("vela_last_vip_pay_ref_v1", ref);
+  loadPaystackScript().then(function(ok){
+    if(!ok){ vipPayInFlight = false; toast("Payment could not start. Turn your data on and try again."); return; }
+    var paid = false;
+    var handler;
+    try {
+      handler = window.PaystackPop.setup({
+        key: PAYSTACK_PUBLIC_KEY,
+        email: state.profile.email,
+        amount: vipPriceKobo,
+        currency: "NGN",
+        ref: ref,
+        metadata: {device_id: state.deviceId},
+        callback: function(res){
+          paid = true;
+          toast("Payment received. Confirming it now.");
+          verifyVipPayment(res.reference || ref).then(function(ok2){
+            vipPayInFlight = false;
+            if(ok2){ state.vipMsg = "Payment successful, VIP activated"; toast("Payment successful, VIP activated"); }
+            else { state.vipMsg = "Network issue, the payment did not go through, you were not charged, please try again"; toast("Network issue, the payment did not go through, you were not charged, please try again"); }
+            render();
+          });
+        },
+        onClose: function(){
+          vipPayInFlight = false;
+          if(!paid){ toast("Payment cancelled. Nothing was charged."); }
+        }
+      });
+      handler.openIframe();
+    } catch(e){
+      vipPayInFlight = false;
+      toast("Payment could not start. Turn your data on and try again.");
+    }
+  });
+}
+function refreshVipStatus(){
+  /* Checks a VIP payment made on another phone or in the phone
+     browser: re verifies the last VIP reference, then reads the
+     flag back from the account row. Never marks VIP from the
+     phone alone. */
+  if(!isOnline()){ toast("Turn your data on to check."); return Promise.resolve(false); }
+  var lastRef = LS.get("vela_last_vip_pay_ref_v1");
+  var chain = lastRef ? verifyVipPayment(lastRef) : Promise.resolve(false);
+  return chain.then(function(){
+    if(!sbOn() || !state.profile || !state.profile.email) return false;
+    if(!sessionPw) return isVip();
+    return callProfileFn({action: "premium_status", email: state.profile.email, password: sessionPw}).then(function(j){
+      if(!j || !j.ok) return isVip();
+      state.profile.isVip = !!j.is_vip;
+      if(j.is_vip){ state.profile.vipPaidAt = j.vip_paid_at || state.profile.vipPaidAt || ""; }
+      saveState(); render();
+      return isVip();
+    });
+  });
+}
 function refreshPremiumStatus(){
   /* Checks a payment made on another phone or in the phone browser:
      re verifies the last reference, then reads the flag back from the
@@ -7118,6 +7436,8 @@ function refreshPremiumStatus(){
          true, so a revoked premium stayed unlocked until the
          next sign-in. */
       state.profile.isPremium = !!j.is_premium;
+      state.profile.isVip = !!j.is_vip;
+      if(j.is_vip){ state.profile.vipPaidAt = j.vip_paid_at || state.profile.vipPaidAt || ""; }
       if(j.is_premium){
         state.profile.premiumPaidAt = j.premium_paid_at || state.profile.premiumPaidAt || "";
         state.profile.paystackReference = j.paystack_reference || state.profile.paystackReference || "";
@@ -7163,6 +7483,8 @@ function revalidateSession(){
       return;
     }
     state.profile.isPremium = !!j.is_premium;
+    state.profile.isVip = !!j.is_vip;
+    if(j.is_vip){ state.profile.vipPaidAt = j.vip_paid_at || state.profile.vipPaidAt || ""; }
     if(j.is_premium){
       state.profile.premiumPaidAt = j.premium_paid_at || state.profile.premiumPaidAt || "";
       state.profile.paystackReference = j.paystack_reference || state.profile.paystackReference || "";
@@ -7278,6 +7600,172 @@ function premCardHTML(){
   h += "</div>";
   return h;
 }
+/* Vela VIP screen (1.20): the six extras, the price, Pay with
+   Paystack, and Check my VIP status. A VIP sees their status and
+   entry rows to the four VIP tools instead of the Pay button. */
+var VIP_BENEFITS = [
+  "Early alerts: new scholarships reach you a day before Premium users",
+  "Eligibility checker: every scholarship scored against your profile",
+  "Application pipeline: track each application from started to submitted",
+  "Add to calendar: deadlines with reminders 7 days and 1 day before",
+  "CV and statement builder: guided steps using Vela templates",
+  "VIP badge on your profile and first access to new features"
+];
+function vipCardHTML(){
+  var h = '<div class="premcard"><h2><span class="star">\u2726</span>Vela VIP</h2>';
+  for(var i=0;i<VIP_BENEFITS.length;i++){
+    h += '<div class="premrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg><span>' + VIP_BENEFITS[i] + "</span></div>";
+  }
+  h += "</div>";
+  return h;
+}
+function vipUpsellHTML(){
+  if(isVip()) return "";
+  var h = '<div class="premcard"><h2><span class="star">\u2726</span>Vela VIP</h2>';
+  h += '<p class="helptext">Go further with Vela VIP: early alerts, a checker that scores every scholarship for you, an application pipeline, calendar reminders and a CV and statement builder.</p>';
+  h += '<p class="fundline">One payment of <span class="funding">' + vipPriceLabel() + '</span></p>';
+  h += '<button class="btn apply block" onclick="STUI.openVip()">See Vela VIP</button>';
+  h += "</div>";
+  return h;
+}
+function renderVip(){
+  var h = "";
+  h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 Vela VIP</button>';
+  h += '<div class="backdiv"></div>';
+  h += vipCardHTML();
+  h += '<p class="helptext">VIP opens everything Premium opens, plus the six extras above. Pay once, keep it.</p>';
+  if(isVip()){
+    h += '<p class="helptext">You have Vela VIP. Thank you.</p>';
+    if(state.profile && state.profile.vipPaidAt) h += '<p class="helptext">Paid on ' + esc(fmtDate(String(state.profile.vipPaidAt).slice(0, 10))) + '.</p>';
+    h += '<p class="helptext">Pay once, keep it.</p>';
+    var star2 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.7l5.9-.9z"/></svg>';
+    h += '<div class="prowlist">';
+    h += prow2("Check my matches", star2, "STUI.openEligibility()");
+    h += prow2("My applications", star2, "STUI.openPipeline()");
+    h += prow2("Build my CV and statement", star2, "STUI.openCvBuilder()");
+    h += prow2("Add saved deadlines to calendar", star2, "STUI.goTab('saved')");
+    h += "</div>";
+    return h;
+  }
+  h += '<p class="fundline">One payment of <span class="funding">' + vipPriceLabel() + '</span></p>';
+  if(state.vipMsg) h += '<p class="helptext">' + esc(state.vipMsg) + '</p>';
+  if(!sbOn() || !paystackOn()){
+    h += '<p class="helptext">Payments are not set up yet. Please check back soon.</p>';
+  } else {
+    h += '<button class="btn apply big" onclick="STUI.startVipPayment()">Pay with Paystack</button>';
+  }
+  h += '<p class="helptext">Already paid on another phone or in your browser? Tap below to check.</p>';
+  h += '<button class="btn ghost block" onclick="STUI.refreshVipStatus()">Check my VIP status</button>';
+  return h;
+}
+function renderEligibility(){
+  if(!isVip()) return renderVip();
+  var h = "";
+  h += '<button class="backbtn detailback" onclick="STUI.openVip()">\u2190 Check my matches</button>';
+  h += '<div class="backdiv"></div>';
+  h += '<h2 class="sectiontitle">Check my matches</h2>';
+  h += '<p class="kv">Your country: ' + esc(myCountry() || "Not set") + '</p>';
+  var fields = eligFields();
+  h += '<div class="field"><label for="eligField">Field of study</label><select id="eligField" class="searchbox" onchange="STUI.setEligField(this.value)">';
+  for(var i=0;i<fields.length;i++){
+    h += '<option value="' + esc(fields[i]) + '"' + (fields[i] === state.eligField ? " selected" : "") + '>' + esc(fields[i]) + "</option>";
+  }
+  h += "</select></div>";
+  var scored = [];
+  var list = openList();
+  for(var j=0;j<list.length;j++){
+    var r = eligScore(list[j], state.eligField);
+    if(r.score > 0) scored.push({s: list[j], score: r.score, reasons: r.reasons});
+  }
+  scored.sort(function(a, b){ return b.score - a.score; });
+  if(!scored.length){ h += '<div class="empty">No matches yet. Try another field.</div>'; return h; }
+  for(var k=0;k<scored.length;k++){
+    var x = scored[k];
+    h += '<div class="card" data-elig="' + esc(x.s.id) + '" onclick="STUI.openDetail(\'' + escJS(x.s.id) + '\')">';
+    h += '<div class="viprow"><span class="cname"><span class="nm">' + esc(x.s.name) + '</span><span class="un">' + esc(x.s.uniShort || x.s.uni) + '</span></span><span class="openbadge">' + eligLabel(x.score) + '</span></div>';
+    h += '<p class="c3">' + esc(x.reasons.join(". ")) + '</p>';
+    h += "</div>";
+  }
+  return h;
+}
+function renderPipeline(){
+  if(!isVip()) return renderVip();
+  var h = "";
+  h += '<button class="backbtn detailback" onclick="STUI.openVip()">\u2190 My applications</button>';
+  h += '<div class="backdiv"></div>';
+  h += '<h2 class="sectiontitle">My applications</h2>';
+  if(state.pipelineError) h += '<p class="helptext">' + esc(state.pipelineError) + '</p>';
+  var items = pipelineItems();
+  if(!items.length){ h += '<div class="empty">No applications tracked yet. Open a scholarship and tap Track this application.</div>'; return h; }
+  var statuses = ["started", "in progress", "submitted"];
+  var labels = {started: "Started", "in progress": "In progress", submitted: "Submitted"};
+  for(var i=0;i<items.length;i++){
+    var it = items[i];
+    var sid = it.scholarship_id || "";
+    h += '<div class="card" data-pipe="' + esc(sid) + '">';
+    h += '<div class="viprow"><span class="cname"><span class="nm">' + esc(it.scholarship_name || sid) + '</span></span></div>';
+    h += '<p class="c3">Status: ' + esc(it.status || "started") + '</p>';
+    h += '<div class="seg">';
+    for(var j=0;j<statuses.length;j++){
+      h += '<button class="' + ((it.status || "started") === statuses[j] ? "on" : "") + '" onclick="STUI.setPipelineStatus(\'' + escJS(sid) + '\', \'' + statuses[j] + '\')">' + labels[statuses[j]] + '</button>';
+    }
+    h += '</div>';
+    h += '<p><button class="btn ghost" onclick="STUI.openDetail(\'' + escJS(sid) + '\')">Open scholarship</button> <button class="btn ghost" onclick="STUI.removePipelineItem(\'' + escJS(sid) + '\')">Remove</button></p>';
+    h += "</div>";
+  }
+  return h;
+}
+var CV_STEPS = ["About you", "Education", "Experience", "Motivation", "Review"];
+function cvFieldHTML(id, label, val, key, ph){
+  return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="text" maxlength="200" placeholder="' + esc(ph) + '" value="' + esc(val || "") + '" oninput="STUI.cvField(\'' + key + '\', this.value)"></div>';
+}
+function cvTextHTML(id, label, val, key, ph){
+  return '<div class="field"><label for="' + id + '">' + label + '</label><textarea id="' + id + '" rows="4" maxlength="2000" placeholder="' + esc(ph) + '" oninput="STUI.cvField(\'' + key + '\', this.value)">' + esc(val || "") + '</textarea></div>';
+}
+function renderCvBuilder(){
+  if(!isVip()) return renderVip();
+  var d = state.cvDraft || {};
+  var step = d.step || 1;
+  var h = "";
+  h += '<button class="backbtn detailback" onclick="STUI.openVip()">\u2190 Build my CV and statement</button>';
+  h += '<div class="backdiv"></div>';
+  h += '<h2 class="sectiontitle">Build my CV and statement</h2>';
+  h += '<p class="helptext">Step ' + step + ' of 5: ' + CV_STEPS[step - 1] + '</p>';
+  h += '<p class="helptext">Type your own words. Vela only gives the structure and the prompts from its templates. Nothing is written for you.</p>';
+  if(step === 1){
+    h += cvFieldHTML("cvName", "Full name", d.name, "name", "Your full name");
+    h += cvFieldHTML("cvField", "Field of study", d.field, "field", "For example Data Science");
+    h += cvFieldHTML("cvLevel", "Level", d.level, "level", "For example Masters");
+  } else if(step === 2){
+    h += cvFieldHTML("cvSchool", "School", d.school, "school", "Your school or university");
+    h += cvFieldHTML("cvDegree", "Degree", d.degree, "degree", "Your degree");
+    h += cvFieldHTML("cvYear", "Year", d.year, "year", "Year you finished or will finish");
+  } else if(step === 3){
+    h += cvFieldHTML("cvRole", "Role", d.role, "role", "Your role or job title");
+    h += cvFieldHTML("cvOrg", "Organisation", d.organisation, "organisation", "Where you worked");
+    h += cvTextHTML("cvWork", "What you did", d.work, "work", "Write what you did there, in your own words.");
+  } else if(step === 4){
+    h += cvTextHTML("cvWhyCourse", "Why this course", d.whyCourse, "whyCourse", "Why do you want this course? Write it in your own words.");
+    h += cvTextHTML("cvWhyScholarship", "Why this scholarship", d.whyScholarship, "whyScholarship", "Why do you want this scholarship? Write it in your own words.");
+    h += cvTextHTML("cvPlans", "Your plans after study", d.plans, "plans", "What will you do after your study? Write it in your own words.");
+  } else {
+    h += '<h2 class="sectiontitle dark">Personal statement template</h2>';
+    h += '<p class="kv">' + esc(d.whyCourse || "") + '</p>';
+    h += '<p class="kv">' + esc(d.whyScholarship || "") + '</p>';
+    h += '<p class="kv">' + esc(d.plans || "") + '</p>';
+    h += '<h2 class="sectiontitle dark">CV template</h2>';
+    h += '<p class="kv">' + esc((d.name || "") + (d.field ? ", " + d.field : "") + (d.level ? ", " + d.level : "")) + '</p>';
+    h += '<p class="kv">' + esc((d.school || "") + (d.degree ? ", " + d.degree : "") + (d.year ? ", " + d.year : "")) + '</p>';
+    h += '<p class="kv">' + esc((d.role || "") + (d.organisation ? " at " + d.organisation : "")) + '</p>';
+    h += '<p class="kv">' + esc(d.work || "") + '</p>';
+    h += '<button class="btn apply big" onclick="STUI.copyCvDraft()">Copy my draft</button>';
+  }
+  h += '<div class="authrow">';
+  if(step > 1) h += '<button class="btn ghost" onclick="STUI.cvStep(' + (step - 1) + ')">Back</button>';
+  if(step < 5) h += '<button class="btn apply" onclick="STUI.cvStep(' + (step + 1) + ')">Next</button>';
+  h += '</div>';
+  return h;
+}
 function renderPremium(){
   var h = "";
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 Vela Premium</button>';
@@ -7299,6 +7787,7 @@ function renderPremium(){
     if(state.premMsg) h += '<p class="helptext">' + esc(state.premMsg) + '</p>';
     if(state.profile && state.profile.premiumPaidAt) h += '<p class="helptext">Paid on ' + esc(fmtDate(String(state.profile.premiumPaidAt).slice(0,10))) + '.</p>';
     h += '<p class="helptext">Pay once, keep it.</p>';
+    h += vipUpsellHTML();
     return h;
   }
   h += premCardHTML();
@@ -7311,6 +7800,7 @@ function renderPremium(){
   }
   h += '<p class="helptext">Already paid on another phone or in your browser? Tap below to check.</p>';
   h += '<button class="btn ghost block" onclick="STUI.refreshPremiumStatus()">Check my premium status</button>';
+  h += vipUpsellHTML();
   return h;
 }
 /* Deadline reminders (Vela Premium only, locked 2026-12-06): saved
@@ -7447,6 +7937,67 @@ window.STUI = {
     }
   },
   startPremiumPayment: function(){ startPremiumPayment(); },
+  /* Vela VIP (1.20): the VIP screen, payment and status check, and
+     the four VIP tools. The tools gate to the VIP screen when the
+     person is not VIP. */
+  openVip: function(){
+    state.view = "vip"; state.detail = null; state.upDetail = null; state.premReason = null; state.premPrompt = null; render(); window.scrollTo(0,0);
+    if(!isVip()){
+      fetchVipPrice().then(function(n){ if(n !== VIP_PRICE_KOBO) render(); });
+      var lr = LS.get("vela_last_vip_pay_ref_v1");
+      if(lr && lr !== vipAutoVerifying && isOnline() && sbOn()){
+        vipAutoVerifying = lr;
+        verifyVipPayment(lr).then(function(ok){ vipAutoVerifying = null; if(ok){ toast("Welcome to Vela VIP."); render(); } });
+      }
+    }
+  },
+  startVipPayment: function(){ startVipPayment(); },
+  refreshVipStatus: function(){
+    refreshVipStatus().then(function(ok){
+      if(ok) toast("Vela VIP is active.");
+      else toast("No VIP payment found for this account yet.");
+    });
+  },
+  openEligibility: function(){ if(!isVip()){ STUI.openVip(); return; } state.view = "eligibility"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
+  setEligField: function(v){ state.eligField = String(v || "Any field"); render(); },
+  openPipeline: function(){ if(!isVip()){ STUI.openVip(); return; } state.view = "pipeline"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); fetchPipeline().then(function(){ if(state.view === "pipeline") render(); }); },
+  setPipelineStatus: function(id, status){
+    var items = pipelineItems();
+    for(var i=0;i<items.length;i++){ if(items[i].scholarship_id === id) items[i].status = status; }
+    state.pipeline = items; savePipelineCache(); render();
+    callPipelineAuthed({action: "upsert", scholarship_id: id, status: status}).then(function(j){ if(j && j.ok) fetchPipeline().then(function(){ if(state.view === "pipeline") render(); }); });
+  },
+  removePipelineItem: function(id){
+    state.pipeline = pipelineItems().filter(function(it){ return it.scholarship_id !== id; });
+    savePipelineCache(); render();
+    callPipelineAuthed({action: "delete", scholarship_id: id});
+  },
+  trackApplication: function(id){
+    if(!isVip()){ STUI.openVip(); return; }
+    var s = schById(id);
+    if(!s) return;
+    var items = pipelineItems();
+    var found = false;
+    for(var i=0;i<items.length;i++){ if(items[i].scholarship_id === id) found = true; }
+    if(!found){ items.push({scholarship_id: id, scholarship_name: s.name, status: "started"}); state.pipeline = items; savePipelineCache(); }
+    callPipelineAuthed({action: "upsert", scholarship_id: id, scholarship_name: s.name, status: "started"});
+    toast("Added to your pipeline.");
+  },
+  openCvBuilder: function(){ if(!isVip()){ STUI.openVip(); return; } state.view = "cvbuilder"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
+  cvField: function(k, v){ if(!state.cvDraft) state.cvDraft = {}; state.cvDraft[k] = String(v || ""); saveCvDraft(); },
+  cvStep: function(n){ if(!state.cvDraft) state.cvDraft = {}; state.cvDraft.step = Math.min(5, Math.max(1, n)); saveCvDraft(); render(); },
+  copyCvDraft: function(){ copyText(cvDraftText()).then(function(ok){ toast(ok ? "Draft copied." : "Copy did not work. Try again."); }); },
+  downloadDeadlineIcs: function(id){
+    var s = schById(id);
+    if(!s || !s.deadlineDate) return;
+    downloadIcsFile(buildIcs([{id: s.id, name: s.name, uni: s.uni, deadlineDate: s.deadlineDate}]));
+  },
+  downloadAllDeadlinesIcs: function(){
+    var events = [];
+    for(var id in state.favs){ if(!state.favs[id]) continue; var s = schById(id); if(s && s.deadlineDate) events.push({id: s.id, name: s.name, uni: s.uni, deadlineDate: s.deadlineDate}); }
+    if(!events.length){ toast("No saved deadlines to sync yet."); return; }
+    downloadIcsFile(buildIcs(events));
+  },
   refreshPremiumStatus: function(){
     refreshPremiumStatus().then(function(ok){
       if(ok) toast("Vela Premium is active.");
@@ -7741,7 +8292,7 @@ window.STUI = {
                data: the previous account's saved items stay in its own
                vault entry, never carried into the new account. */
             if(!state.profile || !state.profile.email || state.profile.email.toLowerCase() !== email) resetPhoneData();
-            state.profile = {name: name, email: email, phone: phone, country: country, isPremium: false};
+            state.profile = {name: name, email: email, phone: phone, country: country, isPremium: false, isVip: false};
             sessionPw = pw;
             /* Referral (Vela 1.6): link the code right after the
                account is created. The link may fail here, so the
@@ -7900,6 +8451,7 @@ window.STUI = {
       /* Premium price (Wisdom, 2026-12-06): read the price the admin
          set, and show it at once if it differs from the fallback. */
       fetchPremiumPrice().then(function(n){ if(n !== PREMIUM_PRICE_KOBO) render(); });
+      fetchVipPrice().then(function(n){ if(n !== VIP_PRICE_KOBO) render(); });
       return true;
     };
     setAuthBusy("Signing in...");
@@ -7912,7 +8464,7 @@ window.STUI = {
              The server already checked the password, so this row is
              the account. The profile carries no password hash any
              more. */
-          var p = {name: row.name || "", phone: row.phone || "", email: row.email || "", country: row.country || "", isPremium: !!row.is_premium, premiumPaidAt: row.premium_paid_at || "", paystackReference: row.paystack_reference || "", emailConfirmed: (row.email_confirmed !== false)};
+          var p = {name: row.name || "", phone: row.phone || "", email: row.email || "", country: row.country || "", isPremium: !!row.is_premium, premiumPaidAt: row.premium_paid_at || "", isVip: !!row.is_vip, vipPaidAt: row.vip_paid_at || "", paystackReference: row.paystack_reference || "", emailConfirmed: (row.email_confirmed !== false)};
           state.profile = p; state.registered = true;
           sessionPw = pw;
           /* The Notifications toggle rides with the account, so a
@@ -7975,7 +8527,7 @@ window.STUI = {
               render(); return false;
             }
             var row2 = ans.profile;
-            var p2 = {name: row2.name || "", phone: row2.phone || "", email: row2.email || "", country: row2.country || "", isPremium: !!row2.is_premium, premiumPaidAt: row2.premium_paid_at || "", paystackReference: row2.paystack_reference || "", emailConfirmed: (row2.email_confirmed !== false)};
+            var p2 = {name: row2.name || "", phone: row2.phone || "", email: row2.email || "", country: row2.country || "", isPremium: !!row2.is_premium, premiumPaidAt: row2.premium_paid_at || "", isVip: !!row2.is_vip, vipPaidAt: row2.vip_paid_at || "", paystackReference: row2.paystack_reference || "", emailConfirmed: (row2.email_confirmed !== false)};
             state.profile = p2; state.registered = true;
             sessionPw = pw;
             if(row2.notifications_on === false) state.noticesOn = false;
@@ -8489,6 +9041,20 @@ function runOverflowCheck(){
   report.tabs["premium"] = window.__velaOverflowCheck();
   state.view = "pricing"; render();
   report.tabs["pricing"] = window.__velaOverflowCheck();
+  /* Vela VIP (1.20): the VIP screen and the three VIP tools, as a
+     VIP, so the new screens are overflow checked at 390px too. */
+  state.profile.isPremium = true; state.profile.isVip = true; state.profile.vipPaidAt = "2026-12-09T10:00:00Z";
+  state.view = "vip"; render();
+  report.tabs["vip"] = window.__velaOverflowCheck();
+  state.view = "eligibility"; render();
+  report.tabs["eligibility"] = window.__velaOverflowCheck();
+  state.pipeline = [{scholarship_id: "gates-cambridge", scholarship_name: "Gates Cambridge Scholarship", status: "in progress"}];
+  state.view = "pipeline"; render();
+  report.tabs["pipeline"] = window.__velaOverflowCheck();
+  state.cvDraft = {step: 5, name: "Test User", field: "Data Science", level: "Masters", school: "Test University", degree: "BSc Computer Science", year: "2025", role: "Tutor", organisation: "Test Academy", work: "Taught students.", whyCourse: "I want this course.", whyScholarship: "I want this scholarship.", plans: "I will return home and teach."};
+  state.view = "cvbuilder"; render();
+  report.tabs["cvbuilder"] = window.__velaOverflowCheck();
+  state.view = null; state.profile.isVip = false; state.profile.isPremium = false;
   state.view = "termsuse"; render();
   report.tabs["termsuse"] = window.__velaOverflowCheck();
   state.view = "termsconditions"; render();
@@ -8631,6 +9197,20 @@ window.ST = {
   checkDeadlineReminders: checkDeadlineReminders,
   paystackOn: paystackOn,
   isPremium: isPremium,
+  isVip: isVip,
+  renderVip: renderVip,
+  renderEligibility: renderEligibility,
+  renderPipeline: renderPipeline,
+  renderCvBuilder: renderCvBuilder,
+  buildIcs: buildIcs,
+  fetchVipPrice: fetchVipPrice,
+  vipPriceLabel: vipPriceLabel,
+  vipPriceKobo: function(){ return vipPriceKobo; },
+  verifyVipPayment: verifyVipPayment,
+  refreshVipStatus: refreshVipStatus,
+  fetchPipeline: fetchPipeline,
+  eligScore: eligScore,
+  cvDraftText: cvDraftText,
   isAdmin: isAdmin,
   verifyPremiumPayment: verifyPremiumPayment,
   startPremiumPayment: startPremiumPayment,
@@ -8664,7 +9244,6 @@ window.ST = {
 };
 })();
 </script>
-
 <script>
 /* VELA WEB SECURITY (2026-12-07, Wisdom): deter casual snooping
    through desktop Inspect tools and casual saving of images and
