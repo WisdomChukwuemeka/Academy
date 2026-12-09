@@ -474,8 +474,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.21";
-var APP_VERSION_CODE = 22;
+var APP_VERSION = "1.23";
+var APP_VERSION_CODE = 24;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -5374,29 +5374,6 @@ function sbGet(path){
     return r.json();
   });
 }
-/* ---------- iPhone visits counter (Vela web only, Wisdom 2026-12-07) ----------
-   Counts one visit per device per day for the Vela Admin dashboard.
-   The date key in localStorage means refreshing the page does not
-   inflate it. Fire-and-forget with a short timeout: if the count
-   fails, the app carries on exactly as normal. Web only: this
-   block lives in the web copies and this script, never in the
-   Android asset. */
-var IPHONE_VISIT_KEY = "vela_iphone_visit_v1";
-function countIphoneVisit(){
-  try{
-    var today = new Date().toLocaleDateString("en-CA", {timeZone: "Africa/Lagos"});
-    if(LS.get(IPHONE_VISIT_KEY) === today) return;
-    LS.set(IPHONE_VISIT_KEY, today);
-  }catch(e){ return; }
-  try{
-    var opts = {method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({counter: "iphone_visits"}),
-      keepalive: true};
-    try{ if(window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(3000); }catch(e){}
-    fetch(SB_URL + "/functions/v1/vela-counters", opts).catch(function(){});
-  }catch(e){}
-}
 /* vela-profile (1.3): the ONLY way the app reads or writes
    vela_profiles. The open RLS policy on that table let anyone with
    the app's public anon key read every name, email and phone and
@@ -5441,6 +5418,29 @@ function callProfileFn(body){
     headers: {"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json"},
     body: JSON.stringify(body || {})
   }).then(function(r){ return r.json(); }).catch(function(){ return null; });
+}
+/* ---------- iPhone visits counter (Vela web only, Wisdom 2026-12-07) ----------
+   Counts one visit per device per day for the Vela Admin dashboard.
+   The date key in localStorage means refreshing the page does not
+   inflate it. Fire-and-forget with a short timeout: if the count
+   fails, the app carries on exactly as normal. Web only: this
+   block lives in the web copies and this script, never in the
+   Android asset. */
+var IPHONE_VISIT_KEY = "vela_iphone_visit_v1";
+function countIphoneVisit(){
+  try{
+    var today = new Date().toLocaleDateString("en-CA", {timeZone: "Africa/Lagos"});
+    if(LS.get(IPHONE_VISIT_KEY) === today) return;
+    LS.set(IPHONE_VISIT_KEY, today);
+  }catch(e){ return; }
+  try{
+    var opts = {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({counter: "iphone_visits"}),
+      keepalive: true};
+    try{ if(window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(3000); }catch(e){}
+    fetch(SB_URL + "/functions/v1/vela-counters", opts).catch(function(){});
+  }catch(e){}
 }
 /* ---------- Referral (Vela 1.6, Wisdom 2026-12-07) ----------
    The referral bonus is 7.5 percent of the Premium price the
@@ -6657,11 +6657,12 @@ function renderWallet(){
    Wisdom): on the Wallet page the people list is one tappable
    card, "People you brought", shown only for approved
    marketers, exactly like the other clean cards. Tapping it
-   opens the people page, where the totals and the Premium
-   and Free cards live. The card shows how many people joined
-   and how many paid for Premium; when nobody joined yet it
-   says so plainly. Loading and error states match the wallet
-   and code cards above. */
+   opens the people page, where the totals and the VIP,
+   Premium and Free cards live. The card shows how many people
+   joined and how many paid for VIP and for Premium, split
+   (Vela 1.23); when nobody joined yet it says so plainly.
+   Loading and error states match the wallet and code cards
+   above. */
 function mktDashHTML(){
   var h = '<div class="card" data-mktdash="1"';
   if(state.mktDashState === "loading" || !state.mktDash){
@@ -6679,9 +6680,21 @@ function mktDashHTML(){
   var people = Array.isArray(d.people) ? d.people : [];
   var joined = (typeof d.total_referred === "number") ? d.total_referred : people.length;
   var paid = (typeof d.paid_count === "number") ? d.paid_count : 0;
+  /* Vela 1.23: VIP is split out of Premium on this line. The
+     server sends vip_count and premium_count (Premium-only);
+     when they are missing (an older server answer) they are
+     counted from the people list, VIP first, so the line never
+     lumps a VIP payer under Premium. */
+  var vipPaid = (typeof d.vip_count === "number") ? d.vip_count : null;
+  var premPaid = (typeof d.premium_count === "number") ? d.premium_count : null;
+  if(vipPaid === null || premPaid === null){
+    vipPaid = 0; premPaid = 0;
+    for(var i=0;i<people.length;i++){ if(people[i] && people[i].is_vip) vipPaid++; else if(people[i] && people[i].is_premium) premPaid++; }
+    paid = vipPaid + premPaid;
+  }
   h += ' onclick="STUI.openMktPeople()">';
   h += "<h2>People you brought</h2>";
-  h += '<p class="uni">' + joined + (joined === 1 ? " person joined" : " people joined") + " · " + paid + " paid for Premium</p>";
+  h += '<p class="uni">' + joined + (joined === 1 ? " person joined" : " people joined") + " · " + vipPaid + " paid for VIP · " + premPaid + " paid for Premium</p>";
   if(people.length === 0){
     h += '<p class="helptext">No one has signed up with your marketing code yet.</p>';
   }
@@ -6690,13 +6703,16 @@ function mktDashHTML(){
 /* Marketer people page (Vela 1.18, Wisdom 2026-12-08): opens
    from the "People you brought" card on the Wallet page,
    marketers only. The totals sit at the top: people joined,
-   people paid for Premium, commission earned. Below them two
-   cards, Premium and Free. Tapping the Premium card lists
-   the people who paid for Premium, each with the commission
-   earned from that person. Tapping the Free card lists the
-   people who signed up with the code but have not paid,
-   names and join dates only, no amount, since free earns
-   nothing. Tapping a card again closes its list. */
+   people paid for VIP, people paid for Premium, commission
+   earned. Below them three cards, VIP, Premium and Free
+   (Vela 1.23: a VIP payer carries both flags, so VIP is
+   checked first and never lands in the Premium card).
+   Tapping the VIP or Premium card lists the people who paid
+   for that tier, each with the commission earned from that
+   person. Tapping the Free card lists the people who signed
+   up with the code but have not paid, names and join dates
+   only, no amount, since free earns nothing. Tapping a card
+   again closes its list. */
 function renderMktPeople(){
   var h = "";
   h += '<button class="backbtn detailback" onclick="STUI.openWallet()">\u2190 Wallet</button>';
@@ -6715,12 +6731,37 @@ function renderMktPeople(){
   var joined = (typeof d.total_referred === "number") ? d.total_referred : people.length;
   var paid = (typeof d.paid_count === "number") ? d.paid_count : 0;
   var earned = (typeof d.commission_earned_naira === "number") ? d.commission_earned_naira : ((typeof d.commission_earned_kobo === "number") ? d.commission_earned_kobo / 100 : 0);
-  var premiumPeople = [], freePeople = [];
-  for(var i=0;i<people.length;i++){ if(people[i] && people[i].is_premium) premiumPeople.push(people[i]); else freePeople.push(people[i]); }
+  var vipPeople = [], premiumPeople = [], freePeople = [];
+  for(var i=0;i<people.length;i++){ if(people[i] && people[i].is_vip) vipPeople.push(people[i]); else if(people[i] && people[i].is_premium) premiumPeople.push(people[i]); else freePeople.push(people[i]); }
+  /* Vela 1.23: the counts come from the server split when it
+     sends one (vip_count / premium_count), so a marketer with
+     more than 500 people still sees the true totals; the lists
+     above are the capped people list, split VIP first. */
+  var vipPaid = (typeof d.vip_count === "number") ? d.vip_count : vipPeople.length;
+  var premPaid = (typeof d.premium_count === "number") ? d.premium_count : premiumPeople.length;
   h += '<div class="card" style="cursor:default">';
   h += '<p class="uni">People joined: ' + joined + "</p>";
-  h += '<p class="uni">Paid for Premium: ' + paid + "</p>";
+  h += '<p class="uni">Paid for VIP: ' + vipPaid + "</p>";
+  h += '<p class="uni">Paid for Premium: ' + premPaid + "</p>";
   h += '<p class="uni">Commission earned: ' + fmtNaira(earned) + "</p>";
+  h += "</div>";
+  h += '<div class="card" data-mktfilter="vip" onclick="STUI.setMktFilter(\'vip\')">';
+  h += "<h2>VIP</h2>";
+  h += '<p class="uni">' + vipPeople.length + (vipPeople.length === 1 ? " person paid" : " people paid") + " for VIP</p>";
+  if(state.mktFilter === "vip"){
+    if(vipPeople.length === 0){
+      h += '<p class="helptext">No one has paid for VIP yet.</p>';
+    } else {
+      h += '<div class="mktrows">';
+      for(var v=0;v<vipPeople.length;v++){
+        var vp = vipPeople[v] || {};
+        var vJoinedAt = vp.joined_at ? fmtDate(String(vp.joined_at).slice(0, 10)) : "";
+        var vAmt = (typeof vp.commission_kobo === "number") ? fmtNaira(vp.commission_kobo / 100) : ((typeof vp.commission_naira === "number") ? fmtNaira(vp.commission_naira) : fmtNaira(0));
+        h += '<div class="mktrow"><span class="mktname">' + esc(vp.name || "A friend") + '</span><span class="mktdate">' + esc(vJoinedAt) + '</span><span class="mktstatus">' + esc(vAmt) + "</span></div>";
+      }
+      h += "</div>";
+    }
+  }
   h += "</div>";
   h += '<div class="card" data-mktfilter="premium" onclick="STUI.setMktFilter(\'premium\')">';
   h += "<h2>Premium</h2>";
@@ -6745,7 +6786,7 @@ function renderMktPeople(){
   h += '<p class="uni">' + freePeople.length + (freePeople.length === 1 ? " person has" : " people have") + " not paid yet</p>";
   if(state.mktFilter === "free"){
     if(freePeople.length === 0){
-      h += '<p class="helptext">Everyone who joined has paid for Premium.</p>';
+      h += '<p class="helptext">Everyone who joined has paid.</p>';
     } else {
       h += '<div class="mktrows">';
       for(var k=0;k<freePeople.length;k++){
@@ -6839,7 +6880,7 @@ function renderProfile(){
   if(signedIn){
     h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
   }
-  h += '<p class="verline">Vela version 1.21</p>';
+  h += '<p class="verline">Vela version 1.23</p>';
   return h;
 }
 /* SETTINGS screen, locked 2026-12-05 ~11:57 WAT (reference
@@ -7159,7 +7200,7 @@ function renderAbout(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 About Vela</button>';
   h += '<div class="backdiv"></div>';
   h += '<img class="authmark" src="' + VELA_WORDMARK + '" alt="Vela">';
-  h += '<p class="helptext">Vela version 1.21</p>';
+  h += '<p class="helptext">Vela version 1.23</p>';
   h += '<p class="helptext">Vela means sail in Latin. Your journey to study abroad.</p>';
   h += '<p class="helptext">Vela lists fully funded and partially funded masters scholarships that Nigerians can apply for.</p>';
   h += '<p class="helptext">Every scholarship fact is checked against its official page.</p>';
@@ -7235,10 +7276,27 @@ function renderNotices(){
              the Wallet page, like a bonus notice, where the
              marketer sees the updated people list. */
           var mtxt = r.text || r.message || r.note;
-          if(!mtxt) mtxt = "Commission received: " + fmtNaira((typeof r.amount_kobo === "number" ? r.amount_kobo : 0) / 100) + " from " + (r.referred_name || "A friend") + ".";
+          /* Vela 1.23: the server writes the tier actually paid
+             on the notice row, so the line names it: a VIP
+             payment reads "for VIP", a Premium payment reads
+             "for Premium". Rows written before 1.23 carry no
+             tier and keep the old line with no tier named. */
+          if(!mtxt){
+            var mtier = (r.tier === "vip") ? "VIP" : (r.tier === "premium") ? "Premium" : "";
+            mtxt = "Commission received: " + fmtNaira((typeof r.amount_kobo === "number" ? r.amount_kobo : 0) / 100) + " from " + (r.referred_name || "A friend") + (mtier ? " for " + mtier : "") + ".";
+          }
           h += '<div class="card" data-refnotice="' + esc(r.id) + '" onclick="STUI.openRefNotice(\'' + escJS(r.id) + '\')">';
           h += "<h2>Commission received</h2>";
           h += '<p class="uni">' + esc(mtxt) + "</p>";
+          h += "</div>";
+          continue;
+        }
+        if(r.kind === "vip"){
+          /* Vela 1.23: the server writes kind "vip" for a VIP
+             payment, so the bell shows "VIP activated" and a
+             tap opens the VIP screen (see openRefNotice). */
+          h += '<div class="card" data-refnotice="' + esc(r.id) + '" onclick="STUI.openRefNotice(\'' + escJS(r.id) + '\')">';
+          h += "<h2>VIP activated</h2>";
           h += "</div>";
           continue;
         }
@@ -7248,9 +7306,20 @@ function renderNotices(){
           h += "</div>";
           continue;
         }
+        /* Vela 1.23: the bonus line names the tier actually
+           paid, from the tier on the notice row ("for VIP" /
+           "for Premium"); a text field, if a later server ever
+           sends one, is shown as sent instead, like the
+           marketer line above. Rows written before 1.23 carry
+           no tier and keep the old line with no tier named. */
+        var btxt = r.text || r.message || r.note;
+        if(!btxt){
+          var btier = (r.tier === "vip") ? "VIP" : (r.tier === "premium") ? "Premium" : "";
+          btxt = "Bonus received: " + fmtNaira((typeof r.amount_kobo === "number" ? r.amount_kobo : 0) / 100) + " from " + (r.referred_name || "A friend") + (btier ? " for " + btier : "") + ".";
+        }
         var rtxt = r.kind === "admin_paid"
           ? "Someone has paid. Referral bonus has been sent to your dashboard."
-          : "Bonus received: " + fmtNaira((typeof r.amount_kobo === "number" ? r.amount_kobo : 0) / 100) + " from " + (r.referred_name || "A friend") + ".";
+          : btxt;
         h += '<div class="card" data-refnotice="' + esc(r.id) + '" onclick="STUI.openRefNotice(\'' + escJS(r.id) + '\')">';
         h += "<h2>" + (r.kind === "admin_paid" ? "Referral bonus paid" : "Bonus received") + "</h2>";
         h += '<p class="uni">' + esc(rtxt) + "</p>";
@@ -7434,23 +7503,113 @@ function startVipPayment(){
     }
   });
 }
+/* ---------- Server recheck (Vela 1.22, Wisdom 2026-12-09) ----------
+   The saved profile on the phone can go stale: it was written
+   before a payment, and after a restart the sign-in password is
+   no longer in memory, so the old refresh paths could only return
+   the stale copy and a paid plan kept showing locked. The server
+   row is the only source of truth. These calls identify the
+   signed-in person with their own Supabase Auth token, which
+   survives a restart through the stored refresh token (Vela 1.6),
+   so the recheck works without the saved payment reference and
+   without the password in memory. The password is never stored,
+   asked for, or sent here. A failed or unknown answer leaves the
+   local copy alone, so offline use is untouched. */
+function callProfileFnAuthed(body){
+  return ensureUserToken().then(function(tok){
+    if(!sbOn() || !tok) return null;
+    return fetch(profileFnUrl(), {method: "POST",
+      headers: {"apikey": SB_KEY, "Authorization": "Bearer " + tok, "Content-Type": "application/json"},
+      body: JSON.stringify(body || {})
+    }).then(function(r){ return r.json(); }).catch(function(){ return null; });
+  });
+}
+/* Apply a premium_status shaped answer from the server, both
+   ways: a flag the server no longer has stops unlocking here too.
+   Skips the save and re-render when nothing changed, so a
+   routine recheck never disturbs the screen. Returns true when
+   the answer was applied. */
+function applyPlanStatus(j){
+  if(!j || !j.ok || !state.profile) return false;
+  var before = (state.profile.isPremium ? "1" : "0") + (state.profile.isVip ? "1" : "0") + (state.profile.premiumPaidAt || "") + (state.profile.vipPaidAt || "") + (state.profile.paystackReference || "");
+  state.profile.isPremium = !!j.is_premium;
+  state.profile.isVip = !!j.is_vip;
+  if(j.is_vip){ state.profile.vipPaidAt = j.vip_paid_at || state.profile.vipPaidAt || ""; }
+  if(j.is_premium){
+    state.profile.premiumPaidAt = j.premium_paid_at || state.profile.premiumPaidAt || "";
+    state.profile.paystackReference = j.paystack_reference || state.profile.paystackReference || "";
+    LS.del("vela_free_searches_v1");
+  }
+  var after = (state.profile.isPremium ? "1" : "0") + (state.profile.isVip ? "1" : "0") + (state.profile.premiumPaidAt || "") + (state.profile.vipPaidAt || "") + (state.profile.paystackReference || "");
+  if(before === after) return true;
+  saveState(); render();
+  return true;
+}
+/* One recheck at a time: concurrent callers wait on the same
+   promise. */
+var planRecheckInFlight = null;
+function recheckPlanFromServer(){
+  if(!state.signedIn || !state.profile || !state.profile.email) return Promise.resolve(false);
+  if(!sbOn() || !isOnline()) return Promise.resolve(false);
+  if(planRecheckInFlight) return planRecheckInFlight;
+  planRecheckInFlight = callProfileFnAuthed({action: "plan_status"}).then(function(j){
+    planRecheckInFlight = null;
+    if(!j) return false; /* network or server error: leave the session alone */
+    if(j.ok === false && j.error === "no_profile"){
+      /* The server does not know this account any more: the session
+         is not real. Wipe the dead account's saved data, the same
+         wipe validateRestoredAccount applies for this condition.
+         Only if the same account is still the signed-in one when
+         the answer arrives: if the person already signed out and
+         started registering again, doRegister's own stale-account
+         wipe handles it, and this must not yank them off the
+         Register screen or blank the profile it checks. */
+      if(state.signedIn && state.profile && state.profile.email){
+        clearStaleAccount(String(state.profile.email).toLowerCase());
+        render();
+      }
+      return false;
+    }
+    if(!j.ok) return false; /* cannot prove who is asking: leave the session alone */
+    return applyPlanStatus(j);
+  }).catch(function(){ planRecheckInFlight = null; return false; });
+  return planRecheckInFlight;
+}
 function refreshVipStatus(){
-  /* Checks a VIP payment made on another phone or in the phone
-     browser: re verifies the last VIP reference, then reads the
-     flag back from the account row. Never marks VIP from the
-     phone alone. */
+  /* Vela 1.22 (Wisdom 2026-12-09): the button syncs with the
+     server for THIS signed-in user. The server checks the backend
+     for a VIP payment record for this account and confirms only
+     when a VIP payment was made and the amount charged matched
+     the VIP price (checked at payment time by vela-verify-payment;
+     the payment row is the proof). No matching record means no
+     unlock. Works without the saved reference and without the
+     sign-in password in memory: the signed-in session token
+     identifies the user. Never unlocks from the phone alone. */
   if(!isOnline()){ toast("Turn your data on to check."); return Promise.resolve(false); }
-  var lastRef = LS.get("vela_last_vip_pay_ref_v1");
-  var chain = lastRef ? verifyVipPayment(lastRef) : Promise.resolve(false);
-  return chain.then(function(){
-    if(!sbOn() || !state.profile || !state.profile.email) return false;
-    if(!sessionPw) return isVip();
-    return callProfileFn({action: "premium_status", email: state.profile.email, password: sessionPw}).then(function(j){
-      if(!j || !j.ok) return isVip();
-      state.profile.isVip = !!j.is_vip;
-      if(j.is_vip){ state.profile.vipPaidAt = j.vip_paid_at || state.profile.vipPaidAt || ""; }
-      saveState(); render();
-      return isVip();
+  if(!sbOn() || !state.profile || !state.profile.email) return Promise.resolve(false);
+  /* The admin never pays: everything is already unlocked for the
+     admin email, so the button confirms without a payment
+     record. */
+  if(isAdmin()) return Promise.resolve(true);
+  return callProfileFnAuthed({action: "check_vip_payment"}).then(function(j){
+    if(j && j.ok){
+      applyPlanStatus(j);
+      return !!j.confirmed;
+    }
+    if(j && j.ok === false && j.error === "no_profile") return false;
+    /* Unknown (no token, network, server error): fall back to the
+       saved reference, then to the password read while the
+       password is in memory. */
+    var lastRef = LS.get("vela_last_vip_pay_ref_v1");
+    var chain = lastRef ? verifyVipPayment(lastRef) : Promise.resolve(false);
+    return chain.then(function(verified){
+      if(verified) return true;
+      if(!sessionPw) return isVip();
+      return callProfileFn({action: "premium_status", email: state.profile.email, password: sessionPw}).then(function(pj){
+        if(!pj || !pj.ok) return isVip();
+        applyPlanStatus(pj);
+        return isVip();
+      });
     });
   });
 }
@@ -7463,28 +7622,17 @@ function refreshPremiumStatus(){
   var chain = lastRef ? verifyPremiumPayment(lastRef) : Promise.resolve(false);
   return chain.then(function(){
     if(!sbOn() || !state.profile || !state.profile.email) return false;
-    /* 1.3: the premium flag is re-read through the profile
-       function. Without the session password it cannot be checked,
-       so the payment re-verification above stands on its own. */
-    if(!sessionPw) return isPremium();
-    return callProfileFn({action: "premium_status", email: state.profile.email, password: sessionPw}).then(function(j){
-      if(!j || !j.ok) return isPremium();
-      /* Server truth, both ways (hardening 2026-12-06): a premium
-         flag removed or refunded on the server must stop
-         unlocking here too. The old code only ever set premium
-         true, so a revoked premium stayed unlocked until the
-         next sign-in. */
-      state.profile.isPremium = !!j.is_premium;
-      state.profile.isVip = !!j.is_vip;
-      if(j.is_vip){ state.profile.vipPaidAt = j.vip_paid_at || state.profile.vipPaidAt || ""; }
-      if(j.is_premium){
-        state.profile.premiumPaidAt = j.premium_paid_at || state.profile.premiumPaidAt || "";
-        state.profile.paystackReference = j.paystack_reference || state.profile.paystackReference || "";
-        LS.del("vela_free_searches_v1");
-      }
-      saveState(); render();
-      return isPremium();
-    });
+    if(sessionPw){
+      return callProfileFn({action: "premium_status", email: state.profile.email, password: sessionPw}).then(function(j){
+        if(!j || !j.ok) return isPremium();
+        applyPlanStatus(j);
+        return isPremium();
+      });
+    }
+    /* 1.22: no password in memory (after a restart): the token
+       recheck reads the same flags from the server, so the
+       payment re-verification above is no longer on its own. */
+    return recheckPlanFromServer().then(function(){ return isPremium(); });
   });
 }
 /* Boot session check (hardening 2026-12-06): the signed-in flag and
@@ -7502,12 +7650,12 @@ function refreshPremiumStatus(){
 function revalidateSession(){
   if(!state.signedIn || !state.profile || !state.profile.email) return;
   if(!sbOn() || !isOnline()) return;
-  /* 1.3: the row is re-read through the profile function, which
-     needs the password typed at sign in. After a restart the
-     password is not in memory any more, so the check waits for the
-     next sign in; until then the session is trusted, as when
-     offline. */
-  if(!sessionPw) return;
+  /* 1.22: after a restart the password is no longer in memory, so
+     the token recheck reads the same flags from the server
+     instead of waiting for the next sign-in. The password path
+     below stays exactly as it was while the password is in
+     memory. */
+  if(!sessionPw){ recheckPlanFromServer(); return; }
   var email = String(state.profile.email).toLowerCase();
   callProfileFn({action: "premium_status", email: email, password: sessionPw}).then(function(j){
     if(!j) return; /* network or server error: leave the session alone */
@@ -7521,15 +7669,7 @@ function revalidateSession(){
       saveState(); render();
       return;
     }
-    state.profile.isPremium = !!j.is_premium;
-    state.profile.isVip = !!j.is_vip;
-    if(j.is_vip){ state.profile.vipPaidAt = j.vip_paid_at || state.profile.vipPaidAt || ""; }
-    if(j.is_premium){
-      state.profile.premiumPaidAt = j.premium_paid_at || state.profile.premiumPaidAt || "";
-      state.profile.paystackReference = j.paystack_reference || state.profile.paystackReference || "";
-      LS.del("vela_free_searches_v1");
-    }
-    saveState(); render();
+    applyPlanStatus(j);
   }).catch(function(){});
 }
 /* Deleted account (Wisdom, 2026-12-07): a signed-in account saved
@@ -7934,7 +8074,7 @@ window.STUI = {
   tplZoomIn: function(){ tplSetZoom(tplZoom + TPL_ZOOM_STEP); },
   tplZoomOut: function(){ tplSetZoom(tplZoom - TPL_ZOOM_STEP); },
   tplZoomReset: function(){ tplSetZoom(TPL_ZOOM_MIN); },
-  openProfile: function(){ state.view = "profile"; state.detail = null; state.upDetail = null; state.backTo = null; render(); window.scrollTo(0,0); },
+  openProfile: function(){ state.view = "profile"; state.detail = null; state.upDetail = null; state.backTo = null; render(); window.scrollTo(0,0); recheckPlanFromServer(); },
   openWallet: function(){ state.view = "wallet"; state.detail = null; state.upDetail = null; state.backTo = null; state.mktFilter = null; state.wdOpen = false; state.wdAutoShown = false; state.wdError = ""; state.wdSaving = false; state.pinMode = null; state.pinError = ""; state.pinSaving = false; render(); window.scrollTo(0,0); fetchWallet(); fetchMyCode(); fetchMktDash(); fetchReferralNotices(); },
   /* Marketer people page (Vela 1.18, Wisdom 2026-12-08):
      opens from the "People you brought" card, marketers only.
@@ -7978,6 +8118,7 @@ window.STUI = {
      person is not VIP. */
   openVip: function(){
     state.view = "vip"; state.detail = null; state.upDetail = null; state.premReason = null; state.premPrompt = null; render(); window.scrollTo(0,0);
+    recheckPlanFromServer();
     if(!isVip()){
       fetchVipPrice().then(function(n){ if(n !== VIP_PRICE_KOBO) render(); });
       var lr = LS.get("vela_last_vip_pay_ref_v1");
@@ -8074,12 +8215,20 @@ window.STUI = {
     /* Activity entries (Vela 1.6): where a tap goes depends on
        the entry. A bonus, admin or marketing notice opens the
        Wallet page, where the referral money is; "Premium
-       activated" opens the Premium screen. The kind is read
+       activated" opens the Premium screen and "VIP activated"
+       (Vela 1.23) opens the VIP screen. The kind is read
        BEFORE the dismiss below removes the notice, or the
        target would be lost with it. */
     var kind = "";
     for(var i=0;i<state.refNotices.length;i++){ if(String(state.refNotices[i].id) === String(id)){ kind = state.refNotices[i].kind || ""; break; } }
     dismissRefNotice(id);
+    if(kind === "vip"){
+      /* Vela 1.23: a "VIP activated" notice opens the VIP
+         screen, the same way a Premium notice opens the
+         Premium screen below. */
+      state.view = "vip"; state.detail = null; state.upDetail = null; state.backTo = null; render(); window.scrollTo(0,0);
+      return;
+    }
     if(kind === "premium"){
       state.view = "premium"; state.detail = null; state.upDetail = null; state.backTo = null; render(); window.scrollTo(0,0);
       return;
@@ -9200,7 +9349,7 @@ function runTemplateCheck(){
        person's data (mobile data or WiFi) comes on. The server
        check runs with it: with no live server connection the app
        shows the turn data on screen instead of the cached copy. */
-    setInterval(function(){ refreshServerState(); maybeDailyRefresh(); touchActivity(); checkForUpdate(); fetchReferralNotices(); validateRestoredAccount(); }, 60000);
+    setInterval(function(){ refreshServerState(); maybeDailyRefresh(); touchActivity(); checkForUpdate(); fetchReferralNotices(); validateRestoredAccount(); recheckPlanFromServer(); }, 60000);
     if(window.addEventListener){
       window.addEventListener("online", function(){ refreshServerState(); syncFromWeb(false); revalidateSession(); validateRestoredAccount(); checkLaunchConfirmed(); touchActivity(); checkForUpdate(); fetchReferralNotices(); });
       window.addEventListener("offline", function(){ serverKnownOnline = false; lastServerState = false; render(); });
@@ -9280,6 +9429,7 @@ window.ST = {
 };
 })();
 </script>
+
 <script>
 /* VELA WEB SECURITY (2026-12-07, Wisdom): deter casual snooping
    through desktop Inspect tools and casual saving of images and
