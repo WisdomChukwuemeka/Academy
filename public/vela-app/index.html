@@ -23,7 +23,32 @@ window.velaWebUnmute = function(btn){
     if(v){ v.muted = false; var p = v.play(); if(p && p.catch) p.catch(function(){}); }
     if(btn) btn.style.display = "none";
   }catch(e){}
-};</script>
+};
+/* WHITE-SCREEN GUARD (2026-12-10, customers reporting a white
+   screen): this small script runs before the main app script, so
+   it still works if that script fails to load, parse or render.
+   The app sets __velaRendered on its first successful render;
+   until then, an error or a 12 second wait replaces the loading
+   placeholder with one clear message and a Try again button
+   instead of leaving a blank white page. */
+window.__velaRendered = false;
+window.__velaShowBootError = function(){
+  try{
+    if(window.__velaRendered) return;
+    var w = document.getElementById("wrap");
+    if(!w) return;
+    var tb = document.getElementById("topbar"); if(tb) tb.style.display = "none";
+    var tabs = document.getElementById("tabs"); if(tabs) tabs.style.display = "none";
+    w.innerHTML = '<div class="auth"><h1 class="authtitle">Vela could not open</h1><p class="authsub">Something stopped Vela from loading. Check your data is on, then try again.</p><button class="authbtn" onclick="location.reload()">Try again</button></div>';
+  }catch(e){}
+};
+window.addEventListener("error", function(){
+  if(!window.__velaRendered) setTimeout(window.__velaShowBootError, 0);
+}, false);
+setTimeout(function(){
+  if(!window.__velaRendered) window.__velaShowBootError();
+}, 12000);
+</script>
 <style>
 /* VELA WEB (iPhone and desktop, 2026-12-07): on a wide screen the
    app uses a proper desktop layout instead of a phone column. */
@@ -454,7 +479,7 @@ video::-webkit-media-controls-overflow-button{display:none}
     </div>
   </div>
 </div>
-<div class="wrap" id="wrap"></div>
+<div class="wrap" id="wrap"><div class="auth"><h1 class="authtitle">Vela</h1><p class="authsub">Loading...</p></div></div>
 <div class="tabs" id="tabs"></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -481,8 +506,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.25";
-var APP_VERSION_CODE = 26;
+var APP_VERSION = "1.26";
+var APP_VERSION_CODE = 27;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -3320,6 +3345,7 @@ var LS = {
    the app's wrapper so it can reach LS and the app's helpers. */
 window.onerror = function(msg){
   try{
+    if(!window.__velaRendered && window.__velaShowBootError){ window.__velaShowBootError(); return false; }
     if(document.getElementById("velaCrashBox")) return false;
     var box = document.createElement("div");
     box.id = "velaCrashBox";
@@ -5290,6 +5316,7 @@ function render(){
     if(nt) nt.style.display = "none";
     var nw = $("wrap");
     if(nw) nw.innerHTML = renderNoData();
+    window.__velaRendered = true;
     return;
   }
   /* STRICT AUTH GATE (locked 2026-12-05 ~12:03 WAT): nobody enters the
@@ -5309,6 +5336,7 @@ function render(){
     else if(state.authScreen === "newpass") w0.innerHTML = renderNewPass();
     else w0.innerHTML = renderSignIn();
     if(state.authScreen === "code" || state.authScreen === "resetcode") startCodeTimer();
+    window.__velaRendered = true;
     return;
   }
   if(topbar) topbar.style.display = "";
@@ -5376,6 +5404,7 @@ function render(){
   var keepTut = null;
   if(state.view === "tutorial"){ var oldTv = $("tutVideo"); if(oldTv) keepTut = oldTv; }
   w.innerHTML = (state.updateAvailable && !premiumPayInFlight ? updateBannerHTML() : "") + (state.premPrompt ? premPromptHTML(state.premPrompt) : "") + body + confirmOverlayHTML() + withdrawOverlayHTML();
+  window.__velaRendered = true;
   if(keepTut && state.view === "tutorial"){
     var newTv = $("tutVideo");
     if(newTv && newTv.parentNode) newTv.parentNode.replaceChild(keepTut, newTv);
@@ -5931,25 +5960,50 @@ var lastServerState = null;
    check is meaningless. While it is on, the turn data on screen
    never takes over a render. It is never set on a real phone. */
 var harnessMode = false;
-function serverOnline(){
-  if(!sbOn()) return Promise.resolve(false);
-  if(serverCheckInFlight) return serverCheckInFlight;
-  var done = false;
-  var timer = null;
-  var p = new Promise(function(resolve){
-    timer = setTimeout(function(){
+/* WHITE-SCREEN FIX (2026-12-10): the health check used to count
+   only an OK (2xx) answer as online, so one non-OK reply from the
+   gateway (for example 401) declared every customer offline and
+   replaced the whole app with the turn data on screen, which
+   reads as a white screen, even with data on and the server
+   answering. Any HTTP answer at all proves the data is on and
+   the server was reached; only a network failure or a timeout
+   counts as unreachable. One unreachable answer is retried once,
+   and if the account server still cannot be reached the
+   scholarships file is probed as a fallback: if that answers,
+   the internet is on, so the app stays up and the account calls
+   surface their own errors instead of the app going blank. */
+function probeReachable(url, headers){
+  return new Promise(function(resolve){
+    var done = false;
+    var timer = setTimeout(function(){
       if(done) return;
-      done = true; serverKnownOnline = false; resolve(false);
+      done = true; resolve(false);
     }, 8000);
-    fetch(SB_URL + "/auth/v1/health", {method: "GET", headers: {"apikey": SB_KEY}}).then(function(r){
+    var opts = {method: "GET", cache: "no-store"};
+    if(headers) opts.headers = headers;
+    fetch(url, opts).then(function(r){
       if(done) return;
       done = true; clearTimeout(timer);
-      serverKnownOnline = !!r.ok; resolve(serverKnownOnline);
+      resolve(true);
     }).catch(function(){
       if(done) return;
       done = true; clearTimeout(timer);
-      serverKnownOnline = false; resolve(false);
+      resolve(false);
     });
+  });
+}
+function serverOnline(){
+  if(!sbOn()) return Promise.resolve(false);
+  if(serverCheckInFlight) return serverCheckInFlight;
+  var p = probeReachable(SB_URL + "/auth/v1/health", {"apikey": SB_KEY}).then(function(ok){
+    if(ok) return true;
+    return probeReachable(SB_URL + "/auth/v1/health", {"apikey": SB_KEY}).then(function(ok2){
+      if(ok2) return true;
+      return probeReachable(DATA_URL, null);
+    });
+  }).then(function(ok){
+    serverKnownOnline = !!ok;
+    return serverKnownOnline;
   });
   serverCheckInFlight = p.then(function(v){ serverCheckInFlight = null; return v; });
   return serverCheckInFlight;
@@ -7051,7 +7105,7 @@ function renderProfile(){
   if(signedIn){
     h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
   }
-  h += '<p class="verline">Vela version 1.25</p>';
+  h += '<p class="verline">Vela version 1.26</p>';
   return h;
 }
 /* SETTINGS screen, locked 2026-12-05 ~11:57 WAT (reference
@@ -7371,7 +7425,7 @@ function renderAbout(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 About Vela</button>';
   h += '<div class="backdiv"></div>';
   h += '<img class="authmark" src="' + VELA_WORDMARK + '" alt="Vela">';
-  h += '<p class="helptext">Vela version 1.25</p>';
+  h += '<p class="helptext">Vela version 1.26</p>';
   h += '<p class="helptext">Vela means sail in Latin. Your journey to study abroad.</p>';
   h += '<p class="helptext">Vela lists fully funded and partially funded masters scholarships that Nigerians can apply for.</p>';
   h += '<p class="helptext">Every scholarship fact is checked against its official page.</p>';
@@ -9772,8 +9826,35 @@ function runTemplateCheck(){
 /* ---------- boot ---------- */
 (function boot(){
   var cached = loadJSON("vela_cache_v1", null);
-  state.data = cached && cached.scholarships ? cached : SEED;
-  render();
+  /* WHITE-SCREEN GUARD (2026-12-10): a cached list or a saved
+     value in an old or damaged shape must never stop the first
+     render and leave a blank page for a returning customer. The
+     cache is used only when every part has the expected shape,
+     saved lists and maps are reset when they are not lists or
+     maps, and a first render that still throws is retried once
+     on the bundled seed data before the boot-error screen. */
+  state.data = (cached && Array.isArray(cached.scholarships) && Array.isArray(cached.upcoming) && Array.isArray(cached.documents) && cached.watchPriority && Array.isArray(cached.watchPriority.rows)) ? cached : SEED;
+  if(!Array.isArray(state.notices)) state.notices = [];
+  if(!Array.isArray(state.newIds)) state.newIds = [];
+  if(!Array.isArray(state.outbox)) state.outbox = [];
+  if(!Array.isArray(state.pipeline)) state.pipeline = [];
+  if(!Array.isArray(state.comparisons)) state.comparisons = [];
+  if(!state.docs || typeof state.docs !== "object" || Array.isArray(state.docs)) state.docs = {};
+  if(!state.favs || typeof state.favs !== "object" || Array.isArray(state.favs)) state.favs = {};
+  if(!state.choices || typeof state.choices !== "object" || Array.isArray(state.choices)) state.choices = {};
+  if(!state.apps || typeof state.apps !== "object" || Array.isArray(state.apps)) state.apps = {};
+  if(state.profile && (typeof state.profile !== "object" || Array.isArray(state.profile))) state.profile = null;
+  try {
+    render();
+  } catch(e) {
+    try {
+      state.data = SEED; state.view = null; state.detail = null; state.upDetail = null;
+      render();
+    } catch(e2) {
+      window.__velaRendered = false;
+      if(window.__velaShowBootError) window.__velaShowBootError();
+    }
+  }
   countIphoneVisit(); /* web only: one visit per device per day */
   /* ONLINE ONLY (Vela 1.4): the first server check runs at once.
      Until it answers the app renders as normal; the moment it
