@@ -34,6 +34,7 @@ export default function CookiesBanner() {
         >
           {/* Glassmorphism Container */}
           <div className="relative overflow-hidden bg-white/70 backdrop-blur-xl border border-white/40 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] rounded-[2rem] p-6 md:p-8">
+            
             {/* Decorative background blur element */}
             <div className="absolute -top-10 -right-10 w-32 h-32 bg-red-500/10 rounded-full blur-3xl" />
 
