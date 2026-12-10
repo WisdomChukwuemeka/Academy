@@ -20,19 +20,23 @@ export default function FlierModal() {
     setIsOpen(false);
   };
 
+  // If the flier image fails to load, dismiss the dialog entirely
+  // instead of leaving a blank white box over the page. Mark it seen
+  // so it does not reappear and trap the visitor again.
+  const handleImageError = () => {
+    handleClose();
+  };
+
   // Lock background scrolling & allow closing with Escape key
   useEffect(() => {
     if (!isOpen) return;
-
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
         handleClose();
       }
     };
-
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = originalOverflow;
@@ -44,7 +48,7 @@ export default function FlierModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
       onClick={handleClose}
       role="dialog"
       aria-modal="true"
@@ -63,7 +67,6 @@ export default function FlierModal() {
         >
           <X className="w-5 h-5" />
         </button>
-
         {/* Flier Image */}
         <div className="rounded-2xl overflow-hidden shadow-2xl bg-white">
           <Image
@@ -72,10 +75,10 @@ export default function FlierModal() {
             width={600}
             height={800}
             priority
+            onError={handleImageError}
             className="w-auto max-w-full max-h-[82vh] h-auto object-contain"
           />
         </div>
-
         {/* Optional Cancel text button below for mobile clarity */}
         <button
           onClick={handleClose}
