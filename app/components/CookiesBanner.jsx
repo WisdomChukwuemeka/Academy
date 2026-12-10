@@ -30,11 +30,10 @@ export default function CookiesBanner() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="fixed bottom-6 left-6 right-6 md:left-auto md:right-10 md:w-[400px] z-[9999]"
+          className="fixed bottom-6 left-6 right-6 md:left-auto md:right-10 md:w-[400px] z-[9000]"
         >
           {/* Glassmorphism Container */}
           <div className="relative overflow-hidden bg-white/70 backdrop-blur-xl border border-white/40 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] rounded-[2rem] p-6 md:p-8">
-            
             {/* Decorative background blur element */}
             <div className="absolute -top-10 -right-10 w-32 h-32 bg-red-500/10 rounded-full blur-3xl" />
 
@@ -42,12 +41,12 @@ export default function CookiesBanner() {
               <div className="bg-red-600 p-3 rounded-2xl shadow-lg shadow-red-200 shrink-0">
                 <Cookie className="w-6 h-6 text-white" />
               </div>
-              
+
               <div className="flex-1">
                 <h3 className="text-slate-900 font-bold text-lg mb-2">Cookies & Privacy</h3>
                 <p className="text-slate-600 text-sm leading-relaxed mb-6">
-                  We use cookies to enhance your experience. Your data is 
-                  <span className="text-red-600 font-semibold"> 100% protected </span> 
+                  We use cookies to enhance your experience. Your data is
+                  <span className="text-red-600 font-semibold"> 100% protected </span>
                   under our secure privacy policy.
                 </p>
 
@@ -67,7 +66,7 @@ export default function CookiesBanner() {
                 </div>
               </div>
 
-              <button 
+              <button
                 onClick={() => setIsVisible(false)}
                 className="text-slate-400 hover:text-slate-600 transition-colors"
               >
