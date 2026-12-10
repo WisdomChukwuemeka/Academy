@@ -30,13 +30,16 @@ export default function FlierModal() {
   // Lock background scrolling & allow closing with Escape key
   useEffect(() => {
     if (!isOpen) return;
+    
     const originalOverflow = document.body.style.overflow;
+    
     document.body.style.overflow = "hidden";
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
         handleClose();
       }
     };
+    
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = originalOverflow;
@@ -67,6 +70,7 @@ export default function FlierModal() {
         >
           <X className="w-5 h-5" />
         </button>
+        
         {/* Flier Image */}
         <div className="rounded-2xl overflow-hidden shadow-2xl bg-white">
           <Image
@@ -78,6 +82,7 @@ export default function FlierModal() {
             onError={handleImageError}
             className="w-auto max-w-full max-h-[82vh] h-auto object-contain"
           />
+          
         </div>
         {/* Optional Cancel text button below for mobile clarity */}
         <button
