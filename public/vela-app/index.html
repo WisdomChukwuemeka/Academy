@@ -506,8 +506,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.26";
-var APP_VERSION_CODE = 27;
+var APP_VERSION = "1.27";
+var APP_VERSION_CODE = 28;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -3535,8 +3535,26 @@ function paystackOn(){ return !!PAYSTACK_PUBLIC_KEY && PAYSTACK_PUBLIC_KEY.index
    showing the true payment numbers. */
 var ADMIN_EMAIL = "wisdomchukwuemeka97@gmail.com";
 function isAdmin(){ return !!(state.signedIn && state.profile && state.profile.email && String(state.profile.email).toLowerCase() === ADMIN_EMAIL); }
-function isPremium(){ return !!(state.profile && state.profile.isPremium) || isAdmin(); }
-function isVip(){ return !!(state.profile && state.profile.isVip) || isAdmin(); }
+/* Marketer demo access (LIVE 1.27, 2026-12-10, Wisdom): an approved
+   marketer sees everything a paying user sees, Premium and VIP, so
+   they can show and sell Vela honestly, EXCEPT templates, which stay
+   hidden from marketers entirely (see canSeeTemplates below). The
+   flag comes from the server wallet reply (is_marketer) and is
+   re-read on every plan recheck, so flipping the switch in the admin
+   panel turns the demo on and off with the marketer account itself,
+   one switch. It is never a payment: admin lists and totals still
+   count this account as free, and it unlocks nothing behind the
+   scenes, admin stays keyed on isAdmin() alone. */
+function isMarketerDemo(){ return !!(state.profile && state.profile.isMarketerDemo); }
+function isPremium(){ return !!(state.profile && (state.profile.isPremium || state.profile.isMarketerDemo)) || isAdmin(); }
+function isVip(){ return !!(state.profile && (state.profile.isVip || state.profile.isMarketerDemo)) || isAdmin(); }
+/* Paid only (LIVE 1.27, 2026-12-10, Wisdom): templates are EXCLUDED
+   from marketer demo access. A marketer never sees a template, so
+   the template gates below check the paid flag, never the demo flag.
+   Admin keeps access through isAdmin(), as always. */
+function isPremiumPaid(){ return !!(state.profile && state.profile.isPremium) || isAdmin(); }
+function isVipPaid(){ return !!(state.profile && state.profile.isVip) || isAdmin(); }
+function canSeeTemplates(){ return isPremiumPaid(); }
 function sbOn(){ return SB_URL.indexOf("https://") === 0 && SB_KEY && SB_KEY.indexOf("__VELA") !== 0 && SB_KEY.length > 20; }
 
 /* SUPERSEDED by the Email CODES comment below (Vela 1.11,
@@ -4860,7 +4878,7 @@ function templateSlugFor(id){
 function detailTemplatesHTML(id){
   var slug = templateSlugFor(id);
   if(!slug) return "";
-  if(!isPremium()) return "";
+  if(!canSeeTemplates()) return "";
   var h = '<h2 class="sectiontitle dark">Templates for this scholarship</h2>';
   h += '<p class="hint">View only in the Vela app. Templates are part of Vela Premium.</p>';
   for(var i=0;i<TEMPLATE_KINDS.length;i++){
@@ -4897,6 +4915,10 @@ function loadPdfJs(){
 function renderTemplateViewer(){
   var t = state.template;
   if(!t) return '<div class="empty">That template is not in the app any more.</div>';
+  /* Templates excluded from marketer demo access (LIVE 1.27,
+     2026-12-10, Wisdom): a demo account never opens the viewer,
+     whatever set the view. */
+  if(!canSeeTemplates()) return '<div class="empty">Templates are part of Vela Premium.</div>';
   var h = "";
   h += '<button class="backbtn detailback" onclick="STUI.closeTemplate()">\u2190 ' + esc(t.title) + "</button>";
   h += '<div class="backdiv"></div>';
@@ -5833,7 +5855,12 @@ function fetchWallet(){
   if(!state.signedIn || !state.profile || !state.profile.email) return;
   state.walletState = "loading"; state.wallet = null;
   callReferralAuthed({action: "wallet"}).then(function(j){
-    if(j && j.ok){ state.wallet = j; state.walletState = "ready"; }
+    if(j && j.ok){
+      state.wallet = j; state.walletState = "ready";
+      /* Marketer demo (LIVE 1.27): the wallet reply is the source of
+         the demo flag, so opening the wallet syncs it too. */
+      if(state.profile) state.profile.isMarketerDemo = !!j.is_marketer;
+    }
     else state.walletState = "error";
     /* Marketer (Vela 1.18): the wallet reply says whether this
        account is a marketer. Only then is the dashboard read, so
@@ -7072,6 +7099,9 @@ function renderProfile(){
     if(isAdmin()) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Admin</span></p><p class="helptext">Admin access: all features unlocked.</p>';
     else if(isVip()) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Vela VIP</span></p>';
     else if(isPremium()) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Vela Premium</span></p>';
+    /* Marketer demo (LIVE 1.27): say so plainly on the profile, so
+       a demo account is never mistaken for a paying VIP account. */
+    if(!isAdmin() && state.profile.isMarketerDemo && !state.profile.isPremium && !state.profile.isVip) h += '<p class="helptext">Marketer demo access: all Premium and VIP features except templates are unlocked for selling Vela. This account has not paid for Premium or VIP.</p>';
   }
   h += "</div>";
   /* 1.16 (Wisdom 2026-12-07 ~21:44 WAT): the Go Premium benefits
@@ -7105,7 +7135,7 @@ function renderProfile(){
   if(signedIn){
     h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
   }
-  h += '<p class="verline">Vela version 1.26</p>';
+  h += '<p class="verline">Vela version 1.27</p>';
   return h;
 }
 /* SETTINGS screen, locked 2026-12-05 ~11:57 WAT (reference
@@ -7425,7 +7455,7 @@ function renderAbout(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 About Vela</button>';
   h += '<div class="backdiv"></div>';
   h += '<img class="authmark" src="' + VELA_WORDMARK + '" alt="Vela">';
-  h += '<p class="helptext">Vela version 1.26</p>';
+  h += '<p class="helptext">Vela version 1.27</p>';
   h += '<p class="helptext">Vela means sail in Latin. Your journey to study abroad.</p>';
   h += '<p class="helptext">Vela lists fully funded and partially funded masters scholarships that Nigerians can apply for.</p>';
   h += '<p class="helptext">Every scholarship fact is checked against its official page.</p>';
@@ -7773,10 +7803,31 @@ function applyPlanStatus(j){
 /* One recheck at a time: concurrent callers wait on the same
    promise. */
 var planRecheckInFlight = null;
+/* Marketer demo sync (LIVE 1.27, 2026-12-10, Wisdom): reads the
+   server wallet reply, which says whether this account is an
+   approved marketer. Approved means demo access on, not approved
+   means demo access off, both ways, so the admin panel switch is
+   the only switch. Runs on every plan recheck, open, Profile and
+   VIP screens, and every 60 seconds, and when the wallet loads.
+   A network or server error leaves the saved flag alone, the same
+   as the plan recheck leaves paid flags alone. */
+function syncMarketerDemo(){
+  if(!state.signedIn || !state.profile || !state.profile.email) return Promise.resolve(false);
+  if(!sbOn() || !isOnline()) return Promise.resolve(false);
+  return callReferralAuthed({action: "wallet"}).then(function(j){
+    var demo = !!(j && j.ok && j.is_marketer);
+    if(!state.profile) return false;
+    if(!!state.profile.isMarketerDemo === demo) return demo;
+    state.profile.isMarketerDemo = demo;
+    saveState(); render();
+    return demo;
+  }).catch(function(){ return false; });
+}
 function recheckPlanFromServer(){
   if(!state.signedIn || !state.profile || !state.profile.email) return Promise.resolve(false);
   if(!sbOn() || !isOnline()) return Promise.resolve(false);
   if(planRecheckInFlight) return planRecheckInFlight;
+  syncMarketerDemo();
   planRecheckInFlight = callProfileFnAuthed({action: "plan_status"}).then(function(j){
     planRecheckInFlight = null;
     if(!j) return false; /* network or server error: leave the session alone */
@@ -8035,7 +8086,7 @@ function renderVip(){
   h += vipCardHTML();
   h += '<p class="helptext">VIP opens everything Premium opens, plus the seven extras above. Pay once, keep it.</p>';
   if(isVip()){
-    h += '<p class="helptext">' + (isAdmin() ? "Admin access: all VIP features unlocked." : "You have Vela VIP. Thank you.") + '</p>';
+    h += '<p class="helptext">' + (isAdmin() ? "Admin access: all VIP features unlocked." : (isMarketerDemo() && !state.profile.isVip ? "Marketer demo access: VIP features except templates unlocked for selling Vela." : "You have Vela VIP. Thank you.")) + '</p>';
     if(state.profile && state.profile.vipPaidAt) h += '<p class="helptext">Paid on ' + esc(fmtDate(String(state.profile.vipPaidAt).slice(0, 10))) + '.</p>';
     h += '<p class="helptext">Pay once, keep it.</p>';
     var star2 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.7l5.9-.9z"/></svg>';
@@ -8126,6 +8177,10 @@ function cvTextHTML(id, label, val, key, ph){
 }
 function renderCvBuilder(){
   if(!isVip()) return renderVip();
+  /* Templates excluded from marketer demo access (LIVE 1.27,
+     2026-12-10, Wisdom): the builder hands out the CV and statement
+     templates, so a demo account never opens it. */
+  if(isMarketerDemo() && !state.profile.isVip) return renderVip();
   var d = state.cvDraft || {};
   var step = d.step || 1;
   var h = "";
@@ -8438,7 +8493,7 @@ function renderPremium(){
   }
   if(isPremium()){
     h += premCardHTML();
-    h += '<p class="helptext">You have Vela Premium. Thank you.</p>';
+    h += '<p class="helptext">' + (isMarketerDemo() && !state.profile.isPremium ? "Marketer demo access: Premium features except templates unlocked for selling Vela." : "You have Vela Premium. Thank you.") + '</p>';
     /* Vela 1.18: the payment result message shows here too, so a
        person who just paid sees "Payment successful, Premium
        activated" on this screen, not only in the toast. The
@@ -8538,7 +8593,7 @@ window.STUI = {
   /* Templates (1.3): opening keeps the detail screen underneath, so
      closing only clears the view and the detail comes back. */
   openTemplate: function(slug, kind){
-    if(!isPremium()) return;
+    if(!canSeeTemplates()) return;
     var files = TEMPLATE_FILES[slug];
     if(!files || !files[kind]) return;
     var title = "";
@@ -8645,7 +8700,7 @@ window.STUI = {
     callPipelineAuthed({action: "upsert", scholarship_id: id, scholarship_name: s.name, status: "started"});
     toast("Added to your pipeline.");
   },
-  openCvBuilder: function(){ if(!isVip()){ STUI.openVip(); return; } state.view = "cvbuilder"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
+  openCvBuilder: function(){ if(!isVip()){ STUI.openVip(); return; } if(isMarketerDemo() && !state.profile.isVip){ toast("Templates are not part of marketer demo access."); return; } state.view = "cvbuilder"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
   openInterviewPrep: function(){ if(!isVip()){ STUI.openVip(); return; } state.view = "interviewprep"; state.detail = null; state.upDetail = null; state.interviewSlug = null; state.interviewFrom = null; render(); window.scrollTo(0,0); },
   openInterviewPrepFor: function(key, fromId){ if(!isVip()){ STUI.openVip(); return; } state.view = "interviewprep"; state.detail = null; state.upDetail = null; state.interviewSlug = String(key || ""); state.interviewFrom = fromId || null; render(); window.scrollTo(0,0); },
   /* VIP comparison (live 1.25, 2026-12-10, Wisdom): strict VIP
@@ -9929,6 +9984,11 @@ window.ST = {
   paystackOn: paystackOn,
   isPremium: isPremium,
   isVip: isVip,
+  isPremiumPaid: isPremiumPaid,
+  isVipPaid: isVipPaid,
+  canSeeTemplates: canSeeTemplates,
+  isMarketerDemo: isMarketerDemo,
+  syncMarketerDemo: syncMarketerDemo,
   renderVip: renderVip,
   renderEligibility: renderEligibility,
   renderPipeline: renderPipeline,
