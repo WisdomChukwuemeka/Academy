@@ -144,6 +144,13 @@ video::-webkit-media-controls-overflow-button{display:none}
   .btn{border:none;border-radius:9px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;max-width:100%;text-align:center;text-decoration:none;display:inline-block}
   .btn.apply{background:#14532D;color:#fff}
   .btn.ghost{background:#fff;border:1px solid #14532D;color:#14532D}
+  .btn.gold{background:#C9A227;color:#fff}
+  .vipbadge{display:inline-block;background:#14532D;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:middle}
+  .cmpwrap{overflow-x:auto;margin:0 0 12px}
+  .cmptable{width:100%;min-width:560px;border-collapse:collapse;background:#fff;border:1px solid #E3E0D8;font-size:13px}
+  .cmptable th{background:#14532D;color:#fff;text-align:left;padding:10px 8px;font-size:13px}
+  .cmptable td{padding:9px 8px;border-top:1px solid #E5E7EB;vertical-align:top;color:#1F2937}
+  .cmptable td.rowlab{font-weight:700;white-space:nowrap}
   .btn.danger{background:#B91C1C;color:#fff}
   .btn.block{display:block;width:100%}
   .btn.star{background:none;border:none;color:#C9A227;font-size:20px;padding:6px 8px}
@@ -474,8 +481,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.24";
-var APP_VERSION_CODE = 25;
+var APP_VERSION = "1.25";
+var APP_VERSION_CODE = 26;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -3640,6 +3647,13 @@ var state = {
   data: null,
   docs: loadJSON("vela_docs_v1", {}),
   favs: loadJSON("vela_favs_v1", {}),
+  /* VIP comparison (live 1.25, 2026-12-10, Wisdom): the saved
+     comparisons live in localStorage like favourites; the picker
+     ticks and the table ids are memory only. */
+  comparisons: loadJSON("vela_comparisons_v1", []),
+  comparePicks: {},
+  compareIds: null,
+  compareFrom: null,
   choices: loadJSON("vela_choices_v1", {}),
   apps: loadJSON("vela_apps_v1", {}),
   newIds: loadJSON("vela_new_v1", []),
@@ -4495,6 +4509,138 @@ function savedOpenCardHTML(s){
   h += "</div>";
   return h;
 }
+/* VIP SCHOLARSHIP COMPARISON (live 1.25, 2026-12-10, Wisdom):
+   New code only. The Saved page gold Compare button (VIP only)
+   opens a picker of the saved scholarships; View opens a 20 row
+   side by side table; Save this comparison stores it on the phone
+   so the Saved page lists it under Your comparisons. No menu
+   change, and no existing screen, button, flow or feature is
+   touched. Values come from the scholarship record where the
+   record has the field; the three named scholarships below use
+   the values Wisdom approved in the preview. */
+var COMPARE_ROWS = ["Funding", "Deadline", "Tuition fees", "Living costs", "Flights", "Accommodation", "Visa costs", "Health cover", "Application fee", "What it covers", "Who can apply", "English test", "Interview", "Duration", "Best for", "Country", "University", "Level of study", "Return home rule", "Work allowed"];
+var COMPARE_OVERRIDES = {
+  "commonwealth-shared": {short: "Commonwealth Shared", funding: "Fully funded", deadline: "10 Dec 2026", tuition: "Fully paid, about £16,000 to £35,000 a year, depends on course", living: "£1,712 a month (£2,000 in London)", flights: "Return airfare covered", accommodation: "From the stipend", visa: "Covered", health: "Covered", fee: "None", covers: "Tuition, living, travel, thesis grant", who: "Commonwealth countries", english: "Required by university", interview: "No interview stage", duration: "1 year", best: "Development courses", country: "United Kingdom", university: "UK universities", level: "Masters", returnhome: "Must return home after award", work: "Up to 20 hours a week on student visa"},
+  "chevening": {short: "Chevening", funding: "Fully funded", deadline: "7 Oct 2026", tuition: "Fully paid, about £16,000 to £35,000 a year, depends on course", living: "Monthly stipend paid", flights: "Return airfare covered", accommodation: "From the stipend", visa: "One visa application covered", health: "Not listed as covered", fee: "None", covers: "Tuition, living, travel", who: "Chevening countries", english: "Required by university", interview: "Yes, interview", duration: "1 year", best: "Future leaders", country: "United Kingdom", university: "Any UK university", level: "Masters", returnhome: "Must return home for 2 years", work: "Up to 20 hours a week on student visa"},
+  "oxford-clarendon": {short: "Clarendon", funding: "Fully funded", deadline: "Jan 2027", tuition: "Fully paid, about £37,000 to £63,000 a year, depends on course", living: "At least £20,780 a year", flights: "Not covered", accommodation: "From the grant", visa: "Not covered", health: "Not listed as covered", fee: "None", covers: "Fees plus living grant", who: "All nationalities", english: "Required by Oxford", interview: "By department", duration: "1 to 2 years Masters, 3 to 4 DPhil", best: "Oxford study", country: "United Kingdom", university: "University of Oxford", level: "Masters and DPhil", returnhome: "No return requirement", work: "Up to 20 hours a week on student visa"},
+  "gates-cambridge": {short: "Gates Cambridge Scholarship", funding: "Fully funded", deadline: "8 Dec 2026 or 6 Jan 2027", tuition: "Fully paid, about £36,000 to £70,000 a year, depends on course", living: "£23,152 a year, about £1,929 a month", flights: "Covered", accommodation: "From the stipend", visa: "Covered", health: "Covered", fee: "£85 per course application, waivers available", covers: "Full cost of study, living allowance, flights, visa and health surcharge", who: "Citizens of any country outside the UK", english: "IELTS 7.0 or 7.5 overall, depends on course", interview: "Yes, interview", duration: "1 year masters, up to 4 years PhD", best: "Outstanding future leaders", country: "UK", university: "University of Cambridge", level: "Masters and PhD", returnhome: "No return requirement", work: "Up to 20 hours a week on student visa"},
+  "mastercard-cambridge": {short: "Mastercard Foundation Scholars Program, Cambridge", funding: "Fully funded", deadline: "8 Dec 2026 or 6 Jan 2027", tuition: "Fully paid, about £36,000 to £70,000 a year, depends on course", living: "Monthly living allowance, amount not stated on the official site", flights: "Covered", accommodation: "Covered", visa: "Covered", health: "Covered", fee: "Waived for programme applicants", covers: "Full cost, living allowance, laptop, flights, visa and health cover", who: "Citizens of African countries resident in Africa", english: "IELTS 7.0 or 7.5 overall, depends on course", interview: "By department", duration: "1 year", best: "African leaders in climate resilience", country: "UK", university: "University of Cambridge", level: "Masters", returnhome: "No return requirement", work: "Up to 20 hours a week on student visa"},
+  "mastercard-berkeley": {short: "Mastercard Foundation Scholars Program, UC Berkeley", funding: "Fully funded", deadline: "Varies by programme", tuition: "Fully paid, about $41,000 to $74,000 a year, depends on course", living: "Living expenses covered, amount not stated on the official site", flights: "Covered", accommodation: "Covered", visa: "Covered", health: "Not stated on the official site", fee: "$155 per course application", covers: "Full cost of masters, housing, food, travel, visa and SEVIS fees", who: "Citizens of African countries", english: "Required by university", interview: "By department", duration: "1 to 2 years", best: "African changemakers and leaders", country: "USA", university: "University of California, Berkeley", level: "Masters", returnhome: "Expected to return home after graduation", work: "Part time on campus work allowed, discouraged in first year"},
+  "bristol-think-big": {short: "Think Big Scholarships, Bristol", funding: "Partially funded, £3,000 to £26,000 towards tuition", deadline: "19 Mar 2027", tuition: "About £37,900 a year, depends on course, award pays £3,000 to £26,000 of it", living: "Not covered", flights: "Not covered", accommodation: "Not covered", visa: "Not covered", health: "Not covered", fee: "None", covers: "Tuition fee discount for the first year only", who: "Overseas fee students on eligible full time courses", english: "IELTS 6.5 overall, 6.5 in each skill", interview: "No interview stage", duration: "1 year", best: "High achieving overseas students", country: "UK", university: "University of Bristol", level: "Undergraduate and Masters", returnhome: "No return requirement", work: "Up to 20 hours a week on student visa"},
+  "great-kent": {short: "GREAT Kent", funding: "Partially funded, £10,000 towards tuition", deadline: "23 Apr 2027", tuition: "£10,000 towards tuition, Data Science fee £23,950 a year, depends on course", living: "Not covered", flights: "Not covered", accommodation: "Not covered", visa: "Not covered", health: "Not covered", fee: "None", covers: "£10,000 towards tuition fees for 1 year", who: "Ghana, Kenya, Nigeria, Pakistan, Thailand or Türkiye passport holders, overseas fee payers", english: "IELTS 6.0 overall, 5.5 in each part", interview: "Not stated on the official site", duration: "1 year", best: "Taught masters at Kent", country: "UK", university: "University of Kent", level: "Masters", returnhome: "No return requirement", work: "Up to 20 hours a week on student visa"},
+  "great-manchester": {short: "GREAT Manchester", funding: "Partially funded, £19,000 towards tuition", deadline: "4 May 2027", tuition: "£19,000 towards tuition, Data Science fee £37,000 a year, depends on course", living: "Not covered", flights: "Not covered", accommodation: "Not covered", visa: "Not covered", health: "Not covered", fee: "None", covers: "£19,000 discount on tuition fees for 1 year", who: "Nigerian passport holders and residents, offer holders, degree completed in Africa", english: "IELTS 7.0 overall, 6.5 in each part", interview: "Not stated on the official site", duration: "1 year", best: "Taught masters at Manchester", country: "UK", university: "University of Manchester", level: "Masters", returnhome: "No return requirement", work: "Up to 20 hours a week on student visa"},
+  "great-ucl": {short: "GREAT UCL", funding: "Partially funded, £10,000 towards tuition", deadline: "6 May 2027", tuition: "£10,000 towards tuition, Data Science fee £48,600 a year, depends on course", living: "Not covered", flights: "Not covered", accommodation: "Not covered", visa: "Not covered", health: "Not covered", fee: "None", covers: "£10,000 towards tuition fees for 1 year", who: "Egypt, Ghana, Nigeria or Pakistan passport holders and residents, overseas fee payers", english: "IELTS 6.5 overall, 6.0 in each part", interview: "Not stated on the official site", duration: "1 year", best: "Taught masters at UCL", country: "UK", university: "University College London", level: "Masters", returnhome: "No return requirement", work: "Up to 20 hours a week on student visa"},
+  "ucl-global": {short: "UCL Global Masters", funding: "Partially funded, £15,000 towards tuition and living", deadline: "Early May 2027, exact date to be confirmed", tuition: "£15,000 towards tuition first, Data Science fee £48,600 a year, depends on course", living: "Remainder of £15,000 after tuition, paid in instalments", flights: "Not covered", accommodation: "From the award remainder", visa: "Not covered", health: "Not covered", fee: "None", covers: "£15,000 for 1 year, tuition first then living costs", who: "Any country outside the UK, overseas fee payers from a lower income background", english: "IELTS 6.5 overall, 6.0 in each part", interview: "Not stated on the official site", duration: "1 year", best: "Lower income masters students at UCL", country: "UK", university: "University College London", level: "Masters", returnhome: "No return requirement", work: "Up to 20 hours a week on student visa"},
+  "oxford-pershing": {short: "Oxford Pershing Square", funding: "Fully funded, full fees for both degrees plus at least £21,805 a year", deadline: "6 Jan 2027", tuition: "Fully paid, about £37,000 to £94,120 a year, depends on course", living: "At least £21,805 a year", flights: "Not stated on the official site", accommodation: "From the stipend", visa: "Not stated on the official site", health: "Not stated on the official site", fee: "None", covers: "Full fees for both degrees plus living grant", who: "New 1+1 MBA applicants admitted to both courses", english: "Required by Oxford", interview: "Yes, interview in late April or early May", duration: "2 years", best: "Leaders tackling global challenges", country: "United Kingdom", university: "University of Oxford", level: "Masters and MBA", returnhome: "No return requirement", work: "Up to 20 hours a week on student visa"},
+  "oxford-weidenfeld": {short: "Weidenfeld Hoffmann", funding: "Fully funded, 100 percent of fees plus at least £21,805 a year", deadline: "6 Jan 2027", tuition: "Fully paid, about £37,000 to £94,120 a year, depends on course", living: "At least £21,805 a year", flights: "Not stated on the official site", accommodation: "From the stipend", visa: "Not stated on the official site", health: "Not stated on the official site", fee: "None", covers: "100 percent of course fees plus living grant", who: "Ordinarily resident in an eligible country incl Nigeria, 40 courses only", english: "Required by Oxford", interview: "Yes, interview in April 2027", duration: "1 year", best: "Future leaders from developing countries", country: "United Kingdom", university: "University of Oxford", level: "Masters", returnhome: "Return home after the course", work: "Up to 20 hours a week on student visa"},
+  "oxford-skoll": {short: "Skoll Scholarship", funding: "Fully funded, full MBA fees plus at least £21,805 a year", deadline: "6 Jan 2027", tuition: "Fully paid, £94,120 a year", living: "At least £21,805 a year", flights: "Not stated on the official site", accommodation: "From the stipend", visa: "Not stated on the official site", health: "Not stated on the official site", fee: "None", covers: "Full MBA fees plus living stipend", who: "Social entrepreneurs applying for the Oxford MBA", english: "Required by Oxford", interview: "Yes, interview in April or May", duration: "1 year", best: "Social entrepreneurs", country: "United Kingdom", university: "University of Oxford", level: "MBA", returnhome: "No return requirement", work: "Up to 20 hours a week on student visa"},
+  "si-sweden": {short: "SI Global Professionals", funding: "Fully funded", deadline: "24 Feb 2027", tuition: "Fully paid, about SEK 80,000 to SEK 320,000 a year, depends on course", living: "SEK 12,000 a month", flights: "Covered", accommodation: "From the stipend", visa: "Not stated on the official site", health: "Not covered", fee: "SEK 900 University Admissions fee", covers: "Full tuition, SEK 12,000 a month, SEK 15,000 travel grant, SI Network membership", who: "Citizens of 34 eligible countries including Nigeria, admitted to an eligible masters, 3,000 hours work experience and leadership experience", english: "IELTS 6.5 or TOEFL iBT 90", interview: "Not stated on the official site", duration: "1 to 2 years", best: "Experienced professionals driving change at home", country: "Sweden", university: "Swedish universities", level: "Masters", returnhome: "No return requirement", work: "Up to 15 hours a week in term time, no separate permit"},
+  "si-women-stem": {short: "SI Pioneering Women in STEM", funding: "Fully funded", deadline: "24 Feb 2027", tuition: "Fully paid, about SEK 80,000 to SEK 320,000 a year, depends on course", living: "SEK 12,000 a month", flights: "Covered", accommodation: "From the stipend", visa: "Not stated on the official site", health: "Not covered", fee: "SEK 900 University Admissions fee", covers: "Full tuition, SEK 12,000 a month, SEK 15,000 travel grant, SI Network membership", who: "Women citizens of 10 eligible countries including Nigeria, admitted to an eligible STEM masters, 3,000 hours work experience and leadership experience", english: "IELTS 6.5 or TOEFL iBT 90", interview: "Not stated on the official site", duration: "1 to 2 years", best: "Women leading in STEM", country: "Sweden", university: "Swedish universities", level: "Masters", returnhome: "No return requirement", work: "Up to 15 hours a week in term time, no separate permit"},
+  "erasmus-mundus": {short: "Erasmus Mundus Joint Masters", funding: "Fully funded", deadline: "Varies by programme", tuition: "Fully paid for scholarship holders, amount depends on programme", living: "1,400 euros a month", flights: "Covered", accommodation: "From the stipend", visa: "Covered", health: "Covered", fee: "None", covers: "Participation costs, 1,400 euros a month for living, travel, visa and installation", who: "Students worldwide with a bachelors degree or in the final year", english: "Required by programme", interview: "Not stated on the official site", duration: "1 to 2 years", best: "Students wanting a joint degree across Europe", country: "European Union", university: "Joint masters across European universities", level: "Masters", returnhome: "No return requirement", work: "Not stated on the official site"},
+  "daad-epos": {short: "DAAD EPOS", funding: "Partially funded, 992 euros a month", deadline: "Varies by programme", tuition: "DAAD does not pay tuition, no tuition at most public universities, semester contribution about 150 to 350 euros", living: "992 euros a month for graduates, 1,300 euros a month for doctoral candidates, 1,400 euros from Feb 2026", flights: "Covered", accommodation: "From the stipend", visa: "Not stated on the official site", health: "Covered", fee: "None", covers: "992 euros a month, insurance payments, travel allowance, possible rent and family subsidy", who: "Graduates from developing countries including Nigeria, with at least 2 years work experience", english: "IELTS or TOEFL", interview: "Not stated on the official site", duration: "12 to 42 months", best: "Working professionals from developing countries", country: "Germany", university: "German universities", level: "Masters and PhD", returnhome: "No return requirement", work: "120 full days or 240 half days a year"},
+  "mext-uni": {short: "MEXT Japan", funding: "Fully funded", deadline: "Varies by university", tuition: "Fully paid, about 535,800 yen a year, depends on course", living: "144,000 yen a month for Masters, 145,000 yen for PhD", flights: "Covered", accommodation: "From the stipend", visa: "Not covered", health: "Not covered", fee: "Not stated on the official site", covers: "Tuition waived, 144,000 yen a month, return airfare", who: "International students under 35 with a bachelor degree", english: "Required by university", interview: "By university", duration: "2 years for Masters", best: "Fully funded research Masters or PhD in Japan", country: "Japan", university: "Japanese universities", level: "Masters and PhD", returnhome: "Return home at end of award", work: "Up to 28 hours a week with permission"},
+  "epfl": {short: "EPFL Excellence Fellowships", funding: "Partially funded, CHF 10,000 per semester", deadline: "15 Dec 2026, 31 Jan 2027 for EPFL students", tuition: "CHF 10,000 per semester grant, tuition about CHF 4,380 a year for most international students", living: "CHF 10,000 per semester, from the fellowship", flights: "Not covered", accommodation: "Reserved room, rent paid from the grant", visa: "Not stated on the official site", health: "Not stated on the official site", fee: "CHF 150", covers: "CHF 10,000 per semester plus guaranteed housing", who: "All nationalities, top masters applicants", english: "Not stated on the official site", interview: "By department", duration: "2 years", best: "Outstanding students starting an EPFL masters", country: "Switzerland", university: "EPFL", level: "Masters", returnhome: "No return requirement", work: "Up to 15 hours a week during term"},
+  "csc-china": {short: "CSC China", funding: "Fully funded", deadline: "Varies by university", tuition: "Fully paid, about RMB 25,000 to 34,000 a year for Masters, depends on course", living: "RMB 3,000 a month for Masters, RMB 3,500 for PhD", flights: "Not covered", accommodation: "Free dormitory", visa: "Not covered", health: "Covered", fee: "Not stated on the official site", covers: "Tuition, dormitory, stipend and medical insurance", who: "Non Chinese citizens with a bachelor degree, under 35 for Masters", english: "Required by university", interview: "By university", duration: "2 to 3 years for Masters", best: "Low cost Masters or PhD in China", country: "China", university: "Chinese universities", level: "Masters and PhD", returnhome: "No return requirement", work: "Up to 20 hours a week with university approval"},
+  "csc-shou": {short: "CSC at Shanghai Ocean", funding: "Fully funded", deadline: "1 Feb 2027", tuition: "Fully paid, about RMB 25,000 to 34,000 a year for Masters, depends on course", living: "RMB 3,000 a month for Masters, RMB 3,500 for PhD", flights: "Not covered", accommodation: "Free dormitory", visa: "Not covered", health: "Covered", fee: "RMB 400", covers: "Tuition, double room, stipend and medical insurance", who: "Non Chinese citizens, Masters under 30, GPA above 3.0", english: "IELTS 6.0 or TOEFL iBT 80", interview: "Yes, interview", duration: "3 years for Masters", best: "Marine and fisheries Masters at Shanghai Ocean", country: "China", university: "Shanghai Ocean University", level: "Masters and PhD", returnhome: "No return requirement", work: "Up to 20 hours a week with university approval"},
+  "geneva-academy": {short: "Geneva Academy LLM MAS Scholarships", funding: "Fully funded, tuition and 10 months living costs", deadline: "17 Jan 2027", tuition: "Fully paid, CHF 18,000 for the year", living: "Covered for 10 months, amount not stated on the official site", flights: "Not stated on the official site", accommodation: "From the stipend", visa: "Not stated on the official site", health: "Not stated on the official site", fee: "CHF 100", covers: "Tuition plus living costs in Geneva for 10 months", who: "Non western citizens with a full law degree", english: "C1 English, recognised test", interview: "Not stated on the official site", duration: "1 year", best: "Law graduates in humanitarian law and human rights", country: "Switzerland", university: "Geneva Academy", level: "Masters", returnhome: "No return requirement", work: "Up to 15 hours a week during term"},
+  "mastercard-sciencespo": {short: "Mastercard Foundation Scholars, Sciences Po", funding: "Fully funded", deadline: "14 Dec 2026", tuition: "Fully paid, about EUR 20,640 a year, depends on course", living: "Covered in full, amount not stated on the official site", flights: "Not stated on the official site", accommodation: "Reserved housing in Paris", visa: "Not stated on the official site", health: "Not stated on the official site", fee: "None, waived for eligible scholars", covers: "Full tuition and living costs plus reserved housing in Paris", who: "African citizens under 35 with no prior masters", english: "C1 English, test varies by programme", interview: "Not stated on the official site", duration: "2 years", best: "African students committed to change in Africa", country: "France", university: "Sciences Po", level: "Masters", returnhome: "No return requirement", work: "Up to 964 hours a year"},
+  "jads": {short: "JADS Japan", funding: "Fully funded", deadline: "Varies by university", tuition: "Fully paid, depends on course", living: "About 150,000 yen a month including housing", flights: "Covered", accommodation: "From the stipend", visa: "Not covered", health: "Covered", fee: "Varies by university", covers: "Tuition, 150,000 yen a month, return airfare and health insurance", who: "Africans 35 or under with 1 year paid work", english: "English test required by university", interview: "Not stated on the official site", duration: "2 years", best: "African professionals seeking a Masters in Japan", country: "Japan", university: "Partner universities in Japan", level: "Masters", returnhome: "Must return home after graduation", work: "Up to 28 hours a week with permission"},
+  "mbzuai": {short: "MBZUAI Graduate Scholarships", funding: "Fully funded", deadline: "15 Dec 2026", tuition: "Fully paid, fee waived by the fellowship", living: "AED 15,500 a month for MSc, AED 17,500 a month for PhD, international students", flights: "Covered", accommodation: "From the stipend", visa: "Covered", health: "Covered", fee: "AED 200", covers: "Free tuition, AED 15,500 to AED 17,500 a month stipend, yearly return airfare, health insurance and UAE visa", who: "All nationalities, STEM degree, CGPA 3.0 to 3.5", english: "IELTS 6.5 or TOEFL iBT 90", interview: "Yes, interview", duration: "2 years for MSc, 4 years for PhD", best: "AI and computer science graduates seeking a fully funded MSc or PhD", country: "UAE", university: "MBZUAI", level: "Masters and PhD", returnhome: "No return requirement", work: "Not stated on the official site"},
+  "kaust-fellowship": {short: "KAUST Fellowship", funding: "Fully funded", deadline: "3 Jan 2027", tuition: "Fully paid, about USD 35,000 a year, depends on course", living: "USD 20,000 a year for MS, USD 25,000 to USD 30,000 a year for PhD", flights: "Covered", accommodation: "Free housing provided", visa: "Covered", health: "Covered", fee: "None", covers: "Full tuition, USD 20,000 to USD 30,000 a year stipend, free housing, health insurance and relocation support", who: "All nationalities, STEM degree, GPA 3.0 or above", english: "IELTS 7.0 or TOEFL iBT 5.0", interview: "Yes, interview", duration: "1.5 to 2 years for MS, 4 years for PhD", best: "STEM graduates seeking a fully funded research MSc or PhD", country: "Saudi Arabia", university: "KAUST", level: "Masters and PhD", returnhome: "No return requirement", work: "Not stated on the official site"},
+  "danish-gov-copenhagen": {short: "Danish Government Scholarship, Copenhagen", funding: "Fully funded, full tuition plus DKK 11,225 a month", deadline: "15 Jan 2027", tuition: "Fully paid, about DKK 100,000 to DKK 130,000 a year, depends on course", living: "DKK 11,225 a month for 22 months", flights: "Not covered", accommodation: "From the stipend", visa: "Not stated on the official site", health: "Not stated on the official site", fee: "DKK 1,120", covers: "Full tuition waiver plus living grant for 22 months", who: "Citizens outside the EU and EEA admitted to a masters", english: "IELTS 6.5 or TOEFL 83", interview: "Not stated on the official site", duration: "2 years", best: "Outstanding non EU masters applicants", country: "Denmark", university: "University of Copenhagen", level: "Masters", returnhome: "No return requirement", work: "Up to 20 hours a week"},
+  "afox-oxford-mba": {short: "AfOx Graduate", funding: "Fully funded, full MBA fees plus at least £21,805 a year", deadline: "6 Jan 2027", tuition: "Fully paid, £94,120 a year", living: "At least £21,805 a year", flights: "Not stated on the official site", accommodation: "From the stipend", visa: "Not stated on the official site", health: "Not stated on the official site", fee: "None", covers: "Full MBA fees plus living grant and training", who: "African citizens resident in Africa, no Masters yet", english: "Required by Oxford", interview: "Yes, interview if shortlisted", duration: "1 year", best: "African leaders committed to Africa", country: "United Kingdom", university: "University of Oxford", level: "MBA", returnhome: "No return requirement", work: "Up to 20 hours a week on student visa"},
+  "qatar-university": {short: "Qatar University Graduate Scholarships", funding: "Fully funded", deadline: "28 Feb 2027", tuition: "Fully paid, QAR 2,200 per credit hour, depends on course", living: "QAR 6,000 a month for Masters, QAR 10,000 a month for PhD, international students", flights: "Covered", accommodation: "QAR 4,000 a month housing allowance", visa: "Not stated on the official site", health: "Covered", fee: "QAR 350", covers: "Full tuition waiver, QAR 6,000 to QAR 10,000 a month stipend, QAR 4,000 a month housing allowance, airfare and healthcare", who: "International students in listed programmes, with final unconditional admission", english: "IELTS 6.0 or TOEFL iBT 68", interview: "Yes, interview", duration: "2 years for Masters, 3 to 5 years for PhD", best: "Graduates in health, computing and engineering seeking a fully funded degree in Qatar", country: "Qatar", university: "Qatar University", level: "Masters and PhD", returnhome: "No return requirement", work: "Not stated on the official site"},
+  "isdb-msp": {short: "IsDB Merit Scholarship Programme", funding: "Fully funded", deadline: "8 Jan 2027", tuition: "Fully paid, amount depends on university", living: "Monthly stipend based on cost of living in country of study", flights: "Covered", accommodation: "From the stipend", visa: "Not covered", health: "Covered", fee: "None", covers: "Full tuition, monthly living stipend, return airfare, medical cover, thesis and conference allowances", who: "IsDB member country citizens, PhD and postdoctoral researchers in high technology", english: "Not stated on the official site", interview: "Not stated on the official site", duration: "3 years", best: "PhD researchers in high technology returning to serve their home country", country: "Saudi Arabia", university: "Host universities worldwide", level: "PhD", returnhome: "Must return home and serve for twice the scholarship period", work: "Depends on host country"},
+};
+function compareValue(s, row){
+  var o = COMPARE_OVERRIDES[s.id] || null;
+  function ov(k){ return (o && o[k]) ? o[k] : null; }
+  var cb = s.coverBits || {};
+  if(row === "Funding"){ var v = ov("funding"); if(v) return v; if(s.funding === "full") return "Fully funded"; if(s.funding === "part" || s.funding === "partial") return "Partially funded"; return "Check details"; }
+  if(row === "Deadline"){ var d = ov("deadline"); if(d) return d; if(s.deadlineDate) return fmtDate(s.deadlineDate); return "Check details"; }
+  if(row === "Tuition fees"){ return ov("tuition") || "Check details"; }
+  if(row === "Living costs"){ var l = ov("living"); if(l) return l; if(cb.living) return "Paid as stipend"; return "Check details"; }
+  if(row === "Flights"){ var f = ov("flights"); if(f) return f; if(cb.flights) return "Return airfare covered"; if(typeof cb.flights !== "undefined") return "Not covered"; return "Check details"; }
+  if(row === "Accommodation"){ var a = ov("accommodation"); if(a) return a; if(cb.home) return "Covered in living support"; return "Check details"; }
+  if(row === "Visa costs"){ return ov("visa") || "Check details"; }
+  if(row === "Health cover"){ return ov("health") || "Check details"; }
+  if(row === "Application fee"){ return ov("fee") || "Check details"; }
+  if(row === "What it covers"){ return ov("covers") || s.covers || "Check details"; }
+  if(row === "Who can apply"){ return ov("who") || s.scope || "Check details"; }
+  if(row === "English test"){ return ov("english") || "Check details"; }
+  if(row === "Interview"){ return ov("interview") || "Check details"; }
+  if(row === "Duration"){ return ov("duration") || "Check details"; }
+  if(row === "Best for"){ return ov("best") || "Check details"; }
+  if(row === "Country"){ return ov("country") || countryName(s.country) || "Check details"; }
+  if(row === "University"){ return ov("university") || s.uniShort || s.uni || "Check details"; }
+  if(row === "Level of study"){ return ov("level") || "Check details"; }
+  if(row === "Return home rule"){ return ov("returnhome") || "Check details"; }
+  if(row === "Work allowed"){ var w = ov("work"); if(w) return w; if(s.country === "UK") return "Up to 20 hours a week on student visa"; return "Check details"; }
+  return "Check details";
+}
+function compareShortName(s){
+  var o = COMPARE_OVERRIDES[s.id] || null;
+  if(o && o.short) return o.short;
+  return s.name;
+}
+function compareDateLabel(ts){
+  if(!ts) return "saved";
+  var day = new Date(ts).toLocaleDateString("en-CA", {timeZone: "Africa/Lagos"});
+  var today = new Date().toLocaleDateString("en-CA", {timeZone: "Africa/Lagos"});
+  if(day === today) return "saved today";
+  return "saved " + fmtDate(day);
+}
+function renderComparePicker(){
+  if(!isVip()) return renderVip();
+  var ids = [];
+  for(var k in state.favs){ if(state.favs[k] && schById(k)) ids.push(k); }
+  var h = "";
+  h += '<button class="backbtn detailback" onclick="STUI.goTab(\'saved\')">\u2190 Saved</button>';
+  h += '<div class="backdiv"></div>';
+  h += '<h2 class="sectiontitle">Compare scholarships</h2>';
+  h += '<p class="hint">Tick the scholarships you want to compare side by side, then tap View.</p>';
+  if(!ids.length){
+    h += '<div class="empty">No saved scholarships yet. Tap the bookmark on any scholarship to save it here, then come back to compare.</div>';
+    return h;
+  }
+  for(var i=0;i<ids.length;i++){
+    var s = schById(ids[i]);
+    var on = !!state.comparePicks[s.id];
+    h += '<label class="mdocrow"><input type="checkbox" ' + (on ? "checked" : "") + ' onchange="STUI.toggleComparePick(\'' + escJS(s.id) + '\', this.checked)"><span class="roundtick">\u2713</span><span class="mdocname"><b>' + esc(s.name) + '</b><span class="mdocneed">' + esc(s.uniShort || s.uni) + '</span></span></label>';
+  }
+  h += '<button class="btn apply block" onclick="STUI.openCompareTable()">View</button>';
+  return h;
+}
+function renderCompareTable(){
+  if(!isVip()) return renderVip();
+  var ids = state.compareIds || [];
+  var list = [];
+  for(var i=0;i<ids.length;i++){ var s = schById(ids[i]); if(s) list.push(s); }
+  var fromPicker = state.compareFrom === "picker";
+  var h = "";
+  h += '<button class="backbtn detailback" onclick="' + (fromPicker ? "STUI.openCompare()" : "STUI.goTab('saved')") + '">\u2190 ' + (fromPicker ? "Compare" : "Saved") + '</button>';
+  h += '<div class="backdiv"></div>';
+  h += '<h2 class="sectiontitle">Compare scholarships</h2>';
+  if(list.length < 2){
+    h += '<div class="empty">Pick at least two scholarships to compare.</div>';
+    h += '<button class="btn ghost block" onclick="STUI.openCompare()">Pick scholarships</button>';
+    return h;
+  }
+  h += '<div class="cmpwrap"><table class="cmptable"><tr><th></th>';
+  for(var j=0;j<list.length;j++){ h += '<th>' + esc(compareShortName(list[j])) + '</th>'; }
+  h += '</tr>';
+  for(var r=0;r<COMPARE_ROWS.length;r++){
+    var row = COMPARE_ROWS[r];
+    h += '<tr><td class="rowlab">' + esc(row) + '</td>';
+    for(var k=0;k<list.length;k++){ h += '<td>' + esc(compareValue(list[k], row)) + '</td>'; }
+    h += '</tr>';
+  }
+  h += '</table></div>';
+  h += '<p class="hint">Amounts depend on the course you choose. Check the official page for the exact fee for your course.</p>';
+  h += '<button class="btn gold block" onclick="STUI.saveComparison()">Save this comparison</button>';
+  return h;
+}
+
 function renderSaved(){
   var ids = [];
   for(var k in state.favs){ if(state.favs[k]) ids.push(k); }
@@ -4504,7 +4650,23 @@ function renderSaved(){
   /* Vela VIP (1.20): one tap builds a calendar file with every
      saved deadline in it. VIP only. */
   if(isVip()) h += '<button class="btn ghost block" onclick="STUI.downloadAllDeadlinesIcs()">Sync all saved deadlines</button>';
+  /* VIP comparison (live 1.25, 2026-12-10, Wisdom): the gold
+     Compare button. VIP opens the picker; everyone else sees
+     the VIP screen. */
+  h += '<button class="btn gold block" style="margin-top:10px" onclick="STUI.openCompare()">Compare<span class="vipbadge">VIP</span></button>';
   h += icsFallbackHTML();
+  /* VIP comparison (live 1.25, 2026-12-10, Wisdom): saved
+     comparisons, VIP only. Tapping one opens that table again. */
+  if(isVip() && Array.isArray(state.comparisons) && state.comparisons.length){
+    h += '<h2 class="sectiontitle dark">Your comparisons</h2>';
+    for(var ci=0;ci<state.comparisons.length;ci++){
+      var c = state.comparisons[ci];
+      h += '<div class="card" onclick="STUI.openSavedComparison(' + ci + ')">';
+      h += '<div class="viprow"><span class="cname"><span class="nm">' + esc(c.label) + '</span></span></div>';
+      h += '<p class="c3">' + esc(compareDateLabel(c.savedAt)) + '. Tap to view again.</p>';
+      h += '</div>';
+    }
+  }
   if(!ids.length){ h += '<div class="empty">No saved scholarships yet. Tap the bookmark on any scholarship to save it here.</div>'; return h; }
   var q = String(state.savedQuery || "").toLowerCase().replace(/^\s+|\s+$/g,"");
   var shown = 0;
@@ -5085,7 +5247,7 @@ function renderDetail(id){
      only in the app, before My documents. Free users never see
      this section at all. */
   h += detailTemplatesHTML(s.id);
-  /* 4c. Interview Prep (VIP only, 1.24): likely questions
+  /* 4c. Interview Prep (VIP only, 1.25): likely questions
      and model answers for this scholarship, or written
      application prep where there is no interview. */
   h += detailInterviewPrepHTML(s.id);
@@ -5182,6 +5344,8 @@ function render(){
   else if(state.view === "pipeline") body = renderPipeline();
   else if(state.view === "cvbuilder") body = renderCvBuilder();
   else if(state.view === "interviewprep") body = renderInterviewPrep();
+  else if(state.view === "compare") body = renderComparePicker();
+  else if(state.view === "comparetable") body = renderCompareTable();
   else if(state.view === "settings") body = renderSettings();
   else if(state.view === "pricing") body = renderPricing();
   else if(state.view === "termsuse") body = renderTermsUse();
@@ -6887,7 +7051,7 @@ function renderProfile(){
   if(signedIn){
     h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
   }
-  h += '<p class="verline">Vela version 1.24</p>';
+  h += '<p class="verline">Vela version 1.25</p>';
   return h;
 }
 /* SETTINGS screen, locked 2026-12-05 ~11:57 WAT (reference
@@ -7207,7 +7371,7 @@ function renderAbout(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 About Vela</button>';
   h += '<div class="backdiv"></div>';
   h += '<img class="authmark" src="' + VELA_WORDMARK + '" alt="Vela">';
-  h += '<p class="helptext">Vela version 1.24</p>';
+  h += '<p class="helptext">Vela version 1.25</p>';
   h += '<p class="helptext">Vela means sail in Latin. Your journey to study abroad.</p>';
   h += '<p class="helptext">Vela lists fully funded and partially funded masters scholarships that Nigerians can apply for.</p>';
   h += '<p class="helptext">Every scholarship fact is checked against its official page.</p>';
@@ -7950,7 +8114,7 @@ function renderCvBuilder(){
   h += '</div>';
   return h;
 }
-/* Interview Prep (Vela VIP, 1.24): likely interview questions
+/* Interview Prep (Vela VIP, 1.25): likely interview questions
    and model answers for each big scholarship, plus written
    application prep for the scholarships that have no interview
    stage. Researched 2026-12-09 from official pages only. No
@@ -8430,6 +8594,38 @@ window.STUI = {
   openCvBuilder: function(){ if(!isVip()){ STUI.openVip(); return; } state.view = "cvbuilder"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
   openInterviewPrep: function(){ if(!isVip()){ STUI.openVip(); return; } state.view = "interviewprep"; state.detail = null; state.upDetail = null; state.interviewSlug = null; state.interviewFrom = null; render(); window.scrollTo(0,0); },
   openInterviewPrepFor: function(key, fromId){ if(!isVip()){ STUI.openVip(); return; } state.view = "interviewprep"; state.detail = null; state.upDetail = null; state.interviewSlug = String(key || ""); state.interviewFrom = fromId || null; render(); window.scrollTo(0,0); },
+  /* VIP comparison (live 1.25, 2026-12-10, Wisdom): strict VIP
+     gating on every entry point. Free and Premium only users
+     see the VIP screen, never the picker or the table. */
+  openCompare: function(){ if(!isVip()){ STUI.openVip(); return; } state.view = "compare"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
+  toggleComparePick: function(id, on){ state.comparePicks[id] = !!on; },
+  openCompareTable: function(){
+    if(!isVip()){ STUI.openVip(); return; }
+    var ids = [];
+    for(var k in state.comparePicks){ if(state.comparePicks[k] && schById(k)) ids.push(k); }
+    if(ids.length < 2){ toast("Tick at least two scholarships to compare."); return; }
+    state.compareIds = ids; state.compareFrom = "picker"; state.view = "comparetable"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0);
+  },
+  openSavedComparison: function(i){
+    if(!isVip()){ STUI.openVip(); return; }
+    var c = (state.comparisons || [])[i]; if(!c) return;
+    var ids = [];
+    for(var j=0;j<c.ids.length;j++){ if(schById(c.ids[j])) ids.push(c.ids[j]); }
+    if(ids.length < 2){ toast("That comparison needs at least two saved scholarships."); return; }
+    state.compareIds = ids; state.compareFrom = "saved"; state.view = "comparetable"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0);
+  },
+  saveComparison: function(){
+    if(!isVip()){ STUI.openVip(); return; }
+    if(!state.compareIds || state.compareIds.length < 2) return;
+    var names = [];
+    for(var i=0;i<state.compareIds.length;i++){ var s = schById(state.compareIds[i]); if(s) names.push(compareShortName(s)); }
+    if(names.length < 2) return;
+    if(!state.comparisons) state.comparisons = [];
+    state.comparisons.unshift({ids: state.compareIds.slice(), label: names.join(" vs "), savedAt: Date.now()});
+    saveJSON("vela_comparisons_v1", state.comparisons);
+    toast("Comparison saved. Find it on your Saved page.");
+    STUI.goTab("saved");
+  },
   cvField: function(k, v){ if(!state.cvDraft) state.cvDraft = {}; state.cvDraft[k] = String(v || ""); saveCvDraft(); },
   cvStep: function(n){ if(!state.cvDraft) state.cvDraft = {}; state.cvDraft.step = Math.min(5, Math.max(1, n)); saveCvDraft(); render(); },
   copyCvDraft: function(){ copyText(cvDraftText()).then(function(ok){ toast(ok ? "Draft copied." : "Copy did not work. Try again."); }); },
