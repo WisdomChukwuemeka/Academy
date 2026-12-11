@@ -467,6 +467,38 @@ video::-webkit-media-controls-overflow-button{display:none}
   .progbar{height:8px;background:#EAE7DE;border-radius:999px;overflow:hidden;margin:8px 0 4px}
   .progbar i{display:block;height:100%;background:#14532D}
   .toast{position:fixed;left:16px;right:16px;bottom:84px;background:#14532D;color:#fff;border-radius:10px;padding:12px 14px;font-size:14px;display:none;z-index:60;text-align:center}
+
+  /* Manager dashboard and customer care (TEST BUILD, Wisdom 2026-12-11) */
+  .mgrwrap{padding-bottom:96px}
+  .mgrhead{background:#14532D;border-radius:16px;padding:18px 16px;margin:0 0 14px;color:#fff;box-shadow:0 2px 8px rgba(20,83,45,.25)}
+  .mgrhead h2{margin:0 0 4px;font-size:22px;color:#fff}
+  .mgrhead p{margin:0;font-size:14px;line-height:1.5;color:#E7F0E9}
+  .mgrhead .star{color:#C9A227;margin-right:6px}
+  .mgrrefresh{margin-top:12px;background:#fff;color:#14532D;border:none;border-radius:9px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
+  .mgrgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+  .mgrstat{background:#fff;border:1px solid #EAE7DE;border-top:3px solid #C9A227;border-radius:14px;padding:14px;box-shadow:0 1px 4px rgba(20,40,25,.06)}
+  .mgrstat .lbl{font-size:13px;color:#6B7280;margin:0 0 4px}
+  .mgrstat .val{font-size:21px;font-weight:800;color:#14532D;margin:0;overflow-wrap:break-word}
+  .mgrstat .sub{font-size:13px;color:#6B7280;margin:4px 0 0}
+  .mgrbar{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);background:#14532D;display:flex;z-index:49;box-shadow:0 -2px 10px rgba(20,83,45,.3)}
+  .mgrbar button{flex:1;min-width:0;background:none;border:none;padding:8px 1px 7px;font-size:11px;color:#CFE3D4;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .mgrbar button svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .mgrbar button.on{color:#fff;font-weight:700}
+  .mgrbar button.on::after{content:"";width:4px;height:4px;border-radius:50%;background:#C9A227}
+  .mgrbar button{position:relative}
+  .mgrbadge{position:absolute;top:3px;right:calc(50% - 22px);min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#C9A227;color:#17351F;font-size:11px;font-weight:800;line-height:19px;text-align:center}
+  .mgrkv{display:flex;justify-content:space-between;gap:14px;font-size:14px;padding:5px 0;border-bottom:1px solid #F1EFE9;color:#1F2937}
+  .mgrkv span:first-child{color:#6B7280;flex:none}
+  .mgrkv span:last-child{text-align:right;font-weight:600;overflow-wrap:break-word;min-width:0}
+  .mgrpill{display:inline-block;background:#14532D;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+  .mgrpill.gold{background:#C9A227}
+  .mgrtextarea{width:100%;box-sizing:border-box;border:1px solid #D1D5DB;border-radius:10px;padding:11px 12px;font-size:15px;color:#1F2937;background:#fff;font-family:inherit;resize:vertical}
+  .mgrtextarea:focus{outline:2px solid #14532D;outline-offset:1px}
+  .mgrmsgs{margin:10px 0}
+  .mgrmsg{max-width:88%;padding:9px 11px;border-radius:12px;margin:7px 0;font-size:14px;line-height:1.5;word-wrap:break-word;background:#F3F4F6;color:#1F2937;margin-right:auto}
+  .mgrmsg.mine{background:#14532D;color:#fff;margin-left:auto;margin-right:0}
+  .mgrmsg .who{display:block;font-size:12px;font-weight:700;margin:0 0 3px;color:#C9A227}
+  .mgrmsg .when{display:block;font-size:11px;margin-top:4px;opacity:.75}
 </style>
 </head>
 <body>
@@ -506,8 +538,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.31";
-var APP_VERSION_CODE = 32;
+var APP_VERSION = "1.32";
+var APP_VERSION_CODE = 33;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -3810,10 +3842,31 @@ var state = {
      are read from the form at the moment of saving and sent to
      the server, never stored in state or on the phone. */
   pinMode: null,
+  mgrTab: "overview",
+  mgrDash: null,
+  mgrDashState: "idle",
+  mgrQuery: "",
+  mgrMarking: "",
+  mgrSupport: null,
+  mgrSupportState: "idle",
+  mgrSupportOpen: "",
+  mgrReplyDraft: "",
+  mgrReplySaving: false,
+  supportThreads: null,
+  supportState: "idle",
+  supportFetchedAt: 0,
+  supportDraft: "",
+  supportReplyDraft: "",
+  supportOffer: false,
+  supportSending: false,
+  supportOpen: "",
+  supportError: "",
+  demoMode: false,
   pinError: "",
   pinSaving: false
 };
 (function(){ var d = LS.get("vela_device_v1"); if(!d){ d = "d" + Math.random().toString(16).slice(2,10) + Date.now().toString(16).slice(-6); LS.set("vela_device_v1", d); } state.deviceId = d; })();
+if(state.profile && typeof state.profile.isManager !== "boolean") state.profile.isManager = false;
 /* First screen on a fresh install is Register. After Register comes
    Enter your code (type the 6 digit code from the email), then
    Sign in. A signed out person who already registered goes straight
@@ -5364,6 +5417,8 @@ function render(){
   if(topbar) topbar.style.display = "";
   if(tabs) tabs.style.display = "";
   renderTabs();
+  /* Manager dashboard has its own bottom buttons, so the main tabs hide while it is open. */
+  if(state.view === "manager"){ var mt = $("tabs"); if(mt) mt.style.display = "none"; }
   /* FIRST RUN TOUR (Wisdom 2026-12-06): a new user sees the tutorial
      video once, right after signing in, with a Skip button. It shows
      only on Home with nothing else open, and once per ACCOUNT, not
@@ -5386,6 +5441,7 @@ function render(){
   var w = $("wrap");
   var body = "";
   if(state.view === "profile") body = renderProfile();
+  else if(state.view === "manager") body = renderManager();
   else if(state.view === "wallet") body = renderWallet();
   else if(state.view === "mktpeople") body = renderMktPeople();
   else if(state.view === "premium") body = renderPremium();
@@ -5462,6 +5518,10 @@ function render(){
   if(state.tab === "saved" && state.savedQuery){
     var sinp = $("savedSearch");
     if(sinp){ sinp.focus(); var sv = sinp.value; sinp.setSelectionRange(sv.length, sv.length); }
+  }
+  if(state.view === "manager" && state.mgrTab === "marketers" && state.mgrQuery){
+    var minp2 = $("mgrSearch");
+    if(minp2){ minp2.focus(); var mv2 = minp2.value; minp2.setSelectionRange(mv2.length, mv2.length); }
   }
   if(state.upDetail && state.multiQuery){
     var minp = $("multiSearch");
@@ -5860,6 +5920,7 @@ function fetchWallet(){
       /* Marketer demo (LIVE 1.27): the wallet reply is the source of
          the demo flag, so opening the wallet syncs it too. */
       if(state.profile) state.profile.isMarketerDemo = !!j.is_marketer;
+      if(state.profile) state.profile.isManager = !!j.is_manager;
     }
     else state.walletState = "error";
     /* Marketer (Vela 1.18): the wallet reply says whether this
@@ -5897,14 +5958,402 @@ function fetchMktDash(){
     if(state.view === "wallet" || state.view === "mktpeople") render();
   });
 }
-/* Tap to dismiss a server notice (Vela 1.18, Wisdom
-   2026-12-08): tapping a notice opens its target and then
-   removes the notice, so it disappears from the list and the
-   bell count drops. The row is removed from the phone at once
-   and deleted on the server too, so it stays gone after a
-   restart; the list is then re-read from the server to confirm.
-   The admin's own copy of the same event is a separate row
-   and is never touched. */
+
+/* ============================================================
+   MANAGER DASHBOARD AND CUSTOMER CARE (
+   Wisdom 2026-12-11). The manager is approved by Wisdom from
+   his admin dashboard. The wallet reply carries is_manager,
+   and only then do the Manager badge, the Manager dashboard
+   row and this dashboard appear. The manager watches every
+   marketer, their sales, commission and withdrawals, marks a
+   withdrawal paid after Wisdom has sent the money himself,
+   and answers customer care questions from Help and support.
+   Nothing here shows to any other user. */
+function isManagerUser(){ return !!(state.signedIn && state.profile && state.profile.isManager); }
+function mgrMoney(kobo){ return fmtNaira((+kobo || 0) / 100); }
+function mgrMoneyWhole(kobo){ return fmtNairaWhole((+kobo || 0) / 100); }
+function mgrNum(n){ return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function mgrDate(iso){
+  var s = String(iso || "").slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtDate(s) : "";
+}
+function mgrWords(v){
+  var s = String(v == null ? "" : v).replace(/[_-]+/g, " ").replace(/^\s+|\s+$/g, "");
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+}
+function mgrKV(label, value){
+  return '<div class="mgrkv"><span>' + esc(label) + '</span><span>' + esc(value) + '</span></div>';
+}
+function fetchManagerDash(){
+  if(state.demoMode) return;
+  if(!isManagerUser()) return;
+  state.mgrDashState = "loading";
+  callReferralAuthed({action: "manager_dashboard"}).then(function(j){
+    if(j && j.ok){ state.mgrDash = j; state.mgrDashState = "ready"; }
+    else state.mgrDashState = "error";
+    if(state.view === "manager") render();
+  }).catch(function(){
+    state.mgrDashState = "error";
+    if(state.view === "manager") render();
+  });
+}
+function fetchMgrSupport(){
+  if(state.demoMode) return;
+  if(!isManagerUser()) return;
+  state.mgrSupportState = "loading";
+  callReferralAuthed({action: "manager_support_list"}).then(function(j){
+    if(j && j.ok){ state.mgrSupport = Array.isArray(j.threads) ? j.threads : []; state.mgrSupportState = "ready"; }
+    else state.mgrSupportState = "error";
+    if(state.view === "manager") render();
+  }).catch(function(){
+    state.mgrSupportState = "error";
+    if(state.view === "manager") render();
+  });
+}
+function managerMarkPaid(id){
+  if(state.mgrMarking) return;
+  if(state.demoMode){
+    var list = (state.mgrDash && state.mgrDash.withdrawals) || [];
+    for(var i=0;i<list.length;i++){
+      if(String(list[i].id) === String(id)){
+        list[i].status = "paid";
+        list[i].paid_at = new Date().toISOString();
+        list[i].paid_by_email = (state.profile && state.profile.email) || "";
+      }
+    }
+    toast("Marked as paid.");
+    render();
+    return;
+  }
+  state.mgrMarking = String(id);
+  render();
+  callReferralAuthed({action: "manager_mark_paid", withdrawal_id: id}).then(function(j){
+    state.mgrMarking = "";
+    if(j && j.ok){
+      toast("Marked as paid.");
+      fetchManagerDash();
+      fetchWallet();
+    } else if(j && j.already_paid){
+      toast("Already paid.");
+      fetchManagerDash();
+      fetchWallet();
+    } else {
+      toast("That could not be marked as paid. Turn your data on and try again.");
+    }
+    if(state.view === "manager") render();
+  }).catch(function(){
+    state.mgrMarking = "";
+    toast("That could not be marked as paid. Turn your data on and try again.");
+    if(state.view === "manager") render();
+  });
+}
+function mgrWithdrawalCard(w, showButton){
+  w = w || {};
+  var pending = String(w.status || "pending").toLowerCase() === "pending";
+  var h = '<div class="card" style="cursor:default">';
+  h += "<h2>" + esc(w.name || "Marketer") + "</h2>";
+  h += '<p class="uni">' + esc(w.email || "") + "</p>";
+  h += '<p><span class="mgrpill' + (pending ? " gold" : "") + '">' + esc(pending ? "Waiting" : "Paid") + "</span></p>";
+  h += mgrKV("Amount", mgrMoney(w.amount_kobo));
+  h += mgrKV("Wallet balance", mgrMoney(w.balance_kobo));
+  h += mgrKV("Bank", w.bank_name || "");
+  h += mgrKV("Account name", w.account_name || "");
+  h += mgrKV("Account number", w.account_number || "");
+  h += mgrKV("Requested", mgrDate(w.created_at));
+  if(!pending){
+    h += mgrKV("Paid on", mgrDate(w.paid_at));
+    if(w.paid_by_email) h += mgrKV("Paid by", w.paid_by_email);
+  }
+  if(showButton && pending){
+    var busy = state.mgrMarking === String(w.id);
+    h += '<div class="rowbtns"><button class="btn apply" ' + (busy ? "disabled" : "") + ' onclick="STUI.mgrMarkPaidAsk(\'' + escJS(w.id) + '\')">' + (busy ? "Saving..." : "Mark as paid") + "</button></div>";
+  }
+  return h + "</div>";
+}
+function mgrStat(label, value, sub){
+  return '<div class="mgrstat"><p class="lbl">' + esc(label) + '</p><p class="val">' + esc(value) + "</p>" +
+    (sub ? '<p class="sub">' + esc(sub) + "</p>" : "") + "</div>";
+}
+function mgrOverviewHTML(d){
+  var s = d.summary || {};
+  var h = '<div class="mgrgrid">';
+  h += mgrStat("Marketers", mgrNum(s.marketers_count), mgrNum(s.total_referred) + " people brought");
+  h += mgrStat("Paid sales", mgrNum(s.paid_count), "");
+  h += mgrStat("Commission earned", mgrMoneyWhole(s.commission_earned_kobo), "");
+  h += mgrStat("Commission owed", mgrMoneyWhole(s.commission_owed_kobo), mgrMoneyWhole(s.commission_paid_kobo) + " already paid");
+  h += mgrStat("Wallet balances", mgrMoneyWhole(s.wallet_balances_kobo), "");
+  h += mgrStat("Pending withdrawals", mgrNum(s.pending_withdrawals_count), mgrMoneyWhole(s.pending_withdrawals_kobo) + " waiting");
+  h += "</div>";
+  var pending = (d.withdrawals || []).filter(function(w){ return String(w.status || "pending").toLowerCase() === "pending"; });
+  h += '<h2 class="sectiontitle">Waiting withdrawals</h2>';
+  if(!pending.length){
+    h += '<div class="empty">No withdrawal is waiting right now.</div>';
+  } else {
+    for(var i=0;i<Math.min(3, pending.length);i++) h += mgrWithdrawalCard(pending[i], false);
+    h += '<button class="btn apply block" onclick="STUI.mgrTab(\'withdrawals\')">View withdrawals</button>';
+  }
+  return h;
+}
+function mgrMarketersHTML(d){
+  var q = String(state.mgrQuery || "").toLowerCase();
+  var list = (d.marketers || []).filter(function(m){
+    if(!q) return true;
+    return String(m.name || "").toLowerCase().indexOf(q) >= 0 ||
+      String(m.email || "").toLowerCase().indexOf(q) >= 0 ||
+      String(m.marketing_code || "").toLowerCase().indexOf(q) >= 0;
+  });
+  var h = '<input class="searchbox" id="mgrSearch" type="text" maxlength="80" placeholder="Search by name, email or code" aria-label="Search marketers" value="' + esc(state.mgrQuery || "") + '" oninput="STUI.mgrSearch(this.value)">';
+  if(!list.length){
+    h += '<div class="empty">' + (q ? "No marketer matches that search." : "No marketer has been approved yet.") + "</div>";
+    return h;
+  }
+  for(var i=0;i<list.length;i++){
+    var m = list[i] || {};
+    h += '<div class="card" style="cursor:default">';
+    h += "<h2>" + esc(m.name || "Marketer") + "</h2>";
+    h += '<p class="uni">' + esc(m.email || "") + "</p>";
+    if(m.marketing_code) h += '<p><span class="mgrpill">' + esc(m.marketing_code) + "</span></p>";
+    h += mgrKV("People brought", mgrNum(m.total_referred));
+    h += mgrKV("Paid sales", mgrNum(m.paid_count));
+    h += mgrKV("Commission earned", mgrMoney(m.commission_earned_kobo));
+    h += mgrKV("Commission owed", mgrMoney(m.commission_owed_kobo));
+    h += mgrKV("Wallet balance", mgrMoney(m.wallet_balance_kobo));
+    if(+m.pending_withdrawal_kobo > 0) h += mgrKV("Withdrawal waiting", mgrMoney(m.pending_withdrawal_kobo));
+    h += "</div>";
+  }
+  return h;
+}
+function mgrWithdrawalsHTML(d){
+  var all = d.withdrawals || [];
+  var pending = all.filter(function(w){ return String(w.status || "pending").toLowerCase() === "pending"; });
+  var paid = all.filter(function(w){ return String(w.status || "").toLowerCase() !== "pending"; });
+  var h = '<h2 class="sectiontitle">Waiting</h2>';
+  if(!pending.length) h += '<div class="empty">No withdrawal is waiting right now.</div>';
+  for(var i=0;i<pending.length;i++) h += mgrWithdrawalCard(pending[i], true);
+  h += '<h2 class="sectiontitle">Paid</h2>';
+  if(!paid.length) h += '<div class="empty">Nothing has been paid yet.</div>';
+  for(var j=0;j<paid.length;j++) h += mgrWithdrawalCard(paid[j], false);
+  return h;
+}
+function mgrActivityHTML(d){
+  var list = d.activity || [];
+  if(!list.length) return '<div class="empty">No activity yet. Sales and withdrawals will appear here.</div>';
+  var h = "";
+  for(var i=0;i<list.length;i++){
+    var a = list[i] || {};
+    var kind = String(a.kind || "");
+    var title = kind === "withdrawal_request" ? "Withdrawal request" :
+      kind === "withdrawal_paid" ? "Withdrawal paid" :
+      (kind.indexOf("sale") >= 0 || kind.indexOf("paid") >= 0 || kind.indexOf("commission") >= 0) ? "Sale" :
+      (mgrWords(kind) || "Activity");
+    var who = a.marketer_name || a.marketer_email || "";
+    var line = who ? who : "A marketer";
+    if(a.referred_name) line += " brought " + a.referred_name;
+    h += '<div class="card" style="cursor:default">';
+    h += "<h2>" + esc(title) + "</h2>";
+    h += '<p class="uni">' + esc(line) + "</p>";
+    if(+a.amount_kobo > 0) h += mgrKV("Amount", mgrMoney(a.amount_kobo));
+    if(mgrDate(a.created_at)) h += mgrKV("Date", mgrDate(a.created_at));
+    h += "</div>";
+  }
+  return h;
+}
+function supportSenderIsCare(role){
+  var r = String(role || "").toLowerCase();
+  return r === "manager" || r === "support" || r === "admin" || r === "agent" || r === "care";
+}
+function supportMessagesHTML(thread, mineIsCare, customerName){
+  var msgs = (thread && thread.messages) || [];
+  if(!msgs.length) return '<p class="helptext">No message yet.</p>';
+  var h = '<div class="mgrmsgs">';
+  for(var i=0;i<msgs.length;i++){
+    var m = msgs[i] || {};
+    var care = supportSenderIsCare(m.sender_role);
+    var mine = mineIsCare ? care : !care;
+    var who = care ? "Customer care" : (mineIsCare ? (customerName || "Customer") : "You");
+    h += '<div class="mgrmsg' + (mine ? " mine" : "") + '"><span class="who">' + esc(who) + "</span>" + esc(m.body || "");
+    if(mgrDate(m.created_at)) h += '<span class="when">' + esc(mgrDate(m.created_at)) + "</span>";
+    h += "</div>";
+  }
+  return h + "</div>";
+}
+function supportLastMessage(thread){
+  var msgs = (thread && thread.messages) || [];
+  return msgs.length ? String(msgs[msgs.length - 1].body || "") : "";
+}
+function mgrSupportHTML(){
+  if(state.mgrSupportState === "loading" || !state.mgrSupport){
+    if(state.mgrSupportState === "error"){
+      return '<div class="card" style="cursor:default"><p class="helptext">Customer care questions could not be loaded. Turn your data on and try again.</p><button class="btn ghost" onclick="STUI.refreshMgrSupport()">Try again</button></div>';
+    }
+    return '<div class="card" style="cursor:default"><p class="helptext">Loading customer care questions...</p></div>';
+  }
+  var list = state.mgrSupport;
+  if(!list.length) return '<div class="empty">No customer has asked a question yet. New questions will appear here.</div>';
+  var h = "";
+  for(var i=0;i<list.length;i++){
+    var t = list[i] || {};
+    var open = String(state.mgrSupportOpen) === String(t.id);
+    h += '<div class="card" style="cursor:default">';
+    h += "<h2>" + esc(t.customer_name || "Customer") + "</h2>";
+    h += '<p class="uni">' + esc(t.customer_email || "") + "</p>";
+    h += '<p><span class="mgrpill' + (String(t.status || "").toLowerCase() === "open" ? " gold" : "") + '">' + esc(mgrWords(t.status) || "Open") + "</span></p>";
+    if(!open && supportLastMessage(t)) h += '<p class="uni">' + esc(supportLastMessage(t)) + "</p>";
+    if(mgrDate(t.updated_at || t.created_at)) h += mgrKV("Last update", mgrDate(t.updated_at || t.created_at));
+    h += '<div class="rowbtns"><button class="btn ' + (open ? "ghost" : "apply") + '" onclick="STUI.mgrOpenThread(\'' + escJS(t.id) + '\')">' + (open ? "Close" : "Open") + "</button></div>";
+    if(open){
+      h += supportMessagesHTML(t, true, t.customer_name);
+      h += '<div class="field"><label for="mgrReplyBox">Your reply</label><textarea class="mgrtextarea" id="mgrReplyBox" rows="3" maxlength="1000" placeholder="Type your reply here" oninput="STUI.mgrReplyInput(this.value)">' + esc(state.mgrReplyDraft || "") + "</textarea></div>";
+      h += '<button class="btn apply block" ' + (state.mgrReplySaving ? "disabled" : "") + ' onclick="STUI.sendMgrReply(\'' + escJS(t.id) + '\')">' + (state.mgrReplySaving ? "Sending..." : "Send reply") + "</button>";
+    }
+    h += "</div>";
+  }
+  return h;
+}
+function mgrBarHTML(){
+  var tabs = [
+    ["overview", "Overview", '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>'],
+    ["marketers", "Marketers", '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.7-3 2.8-4.5 5.5-4.5s4.8 1.5 5.5 4.5"/><path d="M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 14.8c1.5.7 2.4 2 2.8 4.2"/></svg>'],
+    ["withdrawals", "Withdrawals", '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="18" height="12" rx="2.5"/><path d="M3 10h18"/><circle cx="16.8" cy="14.2" r="1" fill="currentColor"/></svg>'],
+    ["support", "Support", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4z"/></svg>'],
+    ["activity", "Activity", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>']
+  ];
+  var supportUnread = 0;
+  var notices = state.refNotices || [];
+  for(var n=0;n<notices.length;n++){ if(notices[n] && notices[n].kind === "support_question") supportUnread++; }
+  var h = '<div class="mgrbar">';
+  for(var i=0;i<tabs.length;i++){
+    h += '<button aria-label="' + tabs[i][1] + '" class="' + (state.mgrTab === tabs[i][0] ? "on" : "") + '" onclick="STUI.mgrTab(\'' + tabs[i][0] + '\')">' + tabs[i][2] + (tabs[i][0] === "support" && supportUnread > 0 ? '<span class="mgrbadge" aria-label="' + supportUnread + ' new customer questions">' + supportUnread + "</span>" : "") + "</button>";
+  }
+  return h + "</div>";
+}
+function renderManager(){
+  var h = '<div class="mgrwrap">';
+  h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 Profile</button>';
+  h += '<div class="backdiv"></div>';
+  h += '<div class="mgrhead"><h2><span class="star">\u2726</span>Manager dashboard</h2>';
+  h += "<p>Marketers, withdrawals and customer care in one place.</p>";
+  h += '<button class="mgrrefresh" onclick="STUI.refreshManager()">Refresh</button></div>';
+  if(state.mgrTab === "support"){
+    h += mgrSupportHTML();
+  } else if(state.mgrDashState === "loading" || !state.mgrDash){
+    if(state.mgrDashState === "error"){
+      h += '<div class="card" style="cursor:default"><p class="helptext">Your dashboard could not be loaded. Turn your data on and try again.</p><button class="btn ghost" onclick="STUI.refreshManager()">Try again</button></div>';
+    } else {
+      h += '<div class="card" style="cursor:default"><p class="helptext">Loading your dashboard...</p></div>';
+    }
+  } else if(state.mgrTab === "marketers"){
+    h += mgrMarketersHTML(state.mgrDash);
+  } else if(state.mgrTab === "withdrawals"){
+    h += mgrWithdrawalsHTML(state.mgrDash);
+  } else if(state.mgrTab === "activity"){
+    h += mgrActivityHTML(state.mgrDash);
+  } else {
+    h += mgrOverviewHTML(state.mgrDash);
+  }
+  h += "</div>";
+  h += mgrBarHTML();
+  return h;
+}
+/* Customer care for the customer, inside Help and support.
+   The offline helper stays as it is. A question it cannot
+   answer is offered to customer care with the question ready
+   in the box, and the customer can also ask directly. The
+   thread and every reply live here in the app. */
+function fetchSupportThreads(){
+  if(state.demoMode) return;
+  if(!state.signedIn || !state.profile || !state.profile.email) return;
+  state.supportState = "loading";
+  callReferralAuthed({action: "support_my_threads"}).then(function(j){
+    if(j && j.ok){ state.supportThreads = Array.isArray(j.threads) ? j.threads : []; state.supportState = "ready"; }
+    else state.supportState = "error";
+    state.supportFetchedAt = Date.now();
+    if(state.view === "help") render();
+  }).catch(function(){
+    state.supportState = "error";
+    state.supportFetchedAt = Date.now();
+    if(state.view === "help") render();
+  });
+}
+function supportCareHTML(){
+  /* Load the threads when Help opens, and again when the
+     person comes back to it. The time guard stops a render
+     loop while the answer is still fresh. */
+  if(!state.demoMode && state.signedIn && state.supportState !== "loading" &&
+     (state.supportState === "idle" || Date.now() - (state.supportFetchedAt || 0) > 3000)){
+    state.supportFetchedAt = Date.now();
+    setTimeout(fetchSupportThreads, 0);
+  }
+  var h = '<h2 class="sectiontitle">Customer care</h2>';
+  h += '<div class="card" style="cursor:default">';
+  h += "<h2>Ask customer care</h2>";
+  h += '<p class="uni">A real person will reply here in the app.</p>';
+  if(state.supportOffer){
+    h += '<p class="helptext">The helper could not answer that one. Send it to customer care below and a person will reply here.</p>';
+  }
+  h += '<div class="field"><label for="supportBox">Your question</label><textarea class="mgrtextarea" id="supportBox" rows="3" maxlength="1000" placeholder="Type your question here" oninput="STUI.supportDraftInput(this.value)">' + esc(state.supportDraft || "") + "</textarea></div>";
+  if(state.supportError) h += '<p class="autherr">' + esc(state.supportError) + "</p>";
+  h += '<button class="btn apply block" ' + (state.supportSending ? "disabled" : "") + ' onclick="STUI.sendSupport()">' + (state.supportSending ? "Sending..." : "Send to customer care") + "</button>";
+  h += "</div>";
+  h += '<h2 class="sectiontitle">Your questions</h2>';
+  if(state.supportState === "loading" || !state.supportThreads){
+    if(state.supportState === "error"){
+      h += '<div class="card" style="cursor:default"><p class="helptext">Your questions could not be loaded. Turn your data on and try again.</p><button class="btn ghost" onclick="STUI.refreshSupport()">Try again</button></div>';
+    } else {
+      h += '<div class="card" style="cursor:default"><p class="helptext">Loading your questions...</p></div>';
+    }
+    return h;
+  }
+  var list = state.supportThreads;
+  if(!list.length){
+    h += '<div class="empty">You have not asked customer care anything yet. Your questions and the replies will appear here.</div>';
+    return h;
+  }
+  for(var i=0;i<list.length;i++){
+    var t = list[i] || {};
+    var open = String(state.supportOpen) === String(t.id) || list.length === 1;
+    h += '<div class="card" style="cursor:default">';
+    h += '<p><span class="mgrpill' + (String(t.status || "").toLowerCase() === "open" ? " gold" : "") + '">' + esc(mgrWords(t.status) || "Open") + "</span></p>";
+    if(!open && supportLastMessage(t)) h += '<p class="uni">' + esc(supportLastMessage(t)) + "</p>";
+    if(mgrDate(t.updated_at || t.created_at)) h += mgrKV("Last update", mgrDate(t.updated_at || t.created_at));
+    if(list.length > 1){
+      h += '<div class="rowbtns"><button class="btn ' + (open ? "ghost" : "apply") + '" onclick="STUI.openSupportThread(\'' + escJS(t.id) + '\')">' + (open ? "Close" : "Open") + "</button></div>";
+    }
+    if(open){
+      h += supportMessagesHTML(t, false, "");
+      h += '<div class="field"><label for="supportReplyBox">Add a message</label><textarea class="mgrtextarea" id="supportReplyBox" rows="2" maxlength="1000" placeholder="Type your message here" oninput="STUI.supportReplyInput(this.value)">' + esc(state.supportReplyDraft || "") + "</textarea></div>";
+      h += '<button class="btn apply block" ' + (state.supportSending ? "disabled" : "") + ' onclick="STUI.sendSupportReply(\'' + escJS(t.id) + '\')">' + (state.supportSending ? "Sending..." : "Send") + "</button>";
+    }
+    h += "</div>";
+  }
+  return h;
+}
+function sendSupportAsk(message, threadId, done){
+  if(state.demoMode){
+    var now = new Date().toISOString();
+    if(threadId){
+      var list = state.supportThreads || [];
+      for(var i=0;i<list.length;i++){
+        if(String(list[i].id) === String(threadId)){
+          list[i].messages = list[i].messages || [];
+          list[i].messages.push({id: "demo" + Date.now(), sender_role: "customer", body: message, created_at: now});
+          list[i].updated_at = now;
+        }
+      }
+    } else {
+      state.supportThreads = state.supportThreads || [];
+      state.supportThreads.unshift({id: "demo" + Date.now(), status: "open", created_at: now, updated_at: now,
+        messages: [{id: "demo" + Date.now(), sender_role: "customer", body: message, created_at: now}]});
+    }
+    done(true);
+    return;
+  }
+  var body = {action: "support_ask", message: message};
+  if(threadId) body.thread_id = threadId;
+  callReferralAuthed(body).then(function(j){
+    done(!!(j && j.ok), j);
+  }).catch(function(){ done(false, null); });
+}
 function dismissRefNotice(id){
   var kept = [];
   for(var i=0;i<state.refNotices.length;i++){ if(String(state.refNotices[i].id) !== String(id)) kept.push(state.refNotices[i]); }
@@ -7099,6 +7548,7 @@ function renderProfile(){
     if(isAdmin()) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Admin</span></p><p class="helptext">Admin access: all features unlocked.</p>';
     else if(isVip()) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Vela VIP</span></p>';
     else if(isPremium()) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Vela Premium</span></p>';
+    if(state.profile.isManager) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Manager</span></p>';
     /* Marketer demo (LIVE 1.27): say so plainly on the profile, so
        a demo account is never mistaken for a paying VIP account. */
     if(!isAdmin() && state.profile.isMarketerDemo && !state.profile.isPremium && !state.profile.isVip) h += '<p class="helptext">Marketer demo access: all Premium and VIP features except templates are unlocked for selling Vela. This account has not paid for Premium or VIP.</p>';
@@ -7128,6 +7578,7 @@ function renderProfile(){
      test app. Nothing else on this screen is changed. */
   if(isAdmin()) h += prow2("Admin dashboard", '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z\"/><path d=\"M9 12l2 2 4-4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg>', "STUI.openAdmin()");
   if(signedIn) h += prow2("Wallet", wallet, "STUI.openWallet()");
+  if(signedIn && state.profile && state.profile.isManager) h += prow2("Manager dashboard", star, "STUI.openManager()");
   h += prow2("Settings", gear, "STUI.openSettings()");
   h += prow2("Notifications", bell, "STUI.openNotices()");
   h += prow2(isVip() ? "Vela VIP" : (isPremium() ? "Vela Premium" : "Go Premium"), star, isVip() ? "STUI.openVip()" : "STUI.openPremium()");
@@ -7419,6 +7870,10 @@ function askHelpGo(q){
   q = String(q || "").slice(0, 500);
   state.helpMsgs.push({from:"user", text: q});
   state.helpMsgs.push({from:"bot", text: helpAnswer(q)});
+  if(state.helpMsgs[state.helpMsgs.length - 1].text === HELP_FALLBACK){
+    state.supportDraft = q;
+    state.supportOffer = true;
+  }
   /* The chat lives in memory only, so cap it: an unbounded list
      grows with every question typed. Oldest messages drop off. */
   while(state.helpMsgs.length > 50) state.helpMsgs.shift();
@@ -7430,6 +7885,7 @@ function renderHelp(){
   var h = "";
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 Help and support</button>';
   h += '<div class="backdiv"></div>';
+  h += '<div class="card" style="cursor:default"><h2>Customer care</h2><p class="uni">Talk to a real person. The reply comes here in the app.</p><button class="btn apply block" onclick="STUI.askCustomerCare()">Ask customer care</button></div>';
   /* The short guide stays on this screen, above the chat, for
      people who do not want to type. */
   h += '<p class="helptext">Tap any scholarship card to see its details, its courses, what it covers and its deadline.</p>';
@@ -7455,6 +7911,7 @@ function renderHelp(){
   }
   h += "</div>";
   h += '<div class="chatrow"><input id="helpInput" type="text" maxlength="500" placeholder="Type your question here" aria-label="Type your question"><button class="btn apply" onclick="STUI.askHelp()">Send</button></div>';
+  h += supportCareHTML();
   return h;
 }
 function renderAbout(){
@@ -7527,6 +7984,38 @@ function renderNotices(){
           continue;
         }
         var r = a.r;
+        if(r.kind === "withdrawal_request"){
+          var wwho = r.referred_name || r.referred_email || "A marketer";
+          h += '<div class="card" data-refnotice="' + esc(r.id) + '" onclick="STUI.openRefNotice(\'' + escJS(r.id) + '\')">';
+          h += "<h2>Withdrawal request</h2>";
+          h += '<p class="uni">' + esc(wwho + " has asked to withdraw " + fmtNaira((typeof r.amount_kobo === "number" ? r.amount_kobo : 0) / 100) + ".") + "</p>";
+          h += "</div>";
+          continue;
+        }
+        if(r.kind === "withdrawal_paid"){
+          h += '<div class="card" data-refnotice="' + esc(r.id) + '" onclick="STUI.openRefNotice(\'' + escJS(r.id) + '\')">';
+          h += "<h2>Withdrawal paid</h2>";
+          h += '<p class="uni">' + esc(fmtNaira((typeof r.amount_kobo === "number" ? r.amount_kobo : 0) / 100) + " has been paid to your bank account.") + "</p>";
+          h += "</div>";
+          continue;
+        }
+        if(r.kind === "support_question"){
+          var swho = r.referred_name || r.referred_email || "A customer";
+          var stxt = r.text || r.message || r.note || (swho + " has asked customer care a question.");
+          h += '<div class="card" data-refnotice="' + esc(r.id) + '" onclick="STUI.openRefNotice(\'' + escJS(r.id) + '\')">';
+          h += "<h2>Customer care question</h2>";
+          h += '<p class="uni">' + esc(stxt) + "</p>";
+          h += "</div>";
+          continue;
+        }
+        if(r.kind === "support_reply"){
+          var rtxt2 = r.text || r.message || r.note || "Customer care has replied to your question. Tap to read it.";
+          h += '<div class="card" data-refnotice="' + esc(r.id) + '" onclick="STUI.openRefNotice(\'' + escJS(r.id) + '\')">';
+          h += "<h2>Customer care reply</h2>";
+          h += '<p class="uni">' + esc(rtxt2) + "</p>";
+          h += "</div>";
+          continue;
+        }
         if(r.kind === "marketing_paid"){
           /* Marketer (Vela 1.18): the server sends no text for
              this notice, only the friend who paid (referred_name,
@@ -7824,6 +8313,10 @@ function syncMarketerDemo(){
   return callReferralAuthed({action: "wallet"}).then(function(j){
     var demo = !!(j && j.ok && j.is_marketer);
     if(!state.profile) return false;
+    if(j && j.ok && state.profile && !!state.profile.isManager !== !!j.is_manager){
+      state.profile.isManager = !!j.is_manager;
+      saveState(); render();
+    }
     if(!!state.profile.isMarketerDemo === demo) return demo;
     state.profile.isMarketerDemo = demo;
     saveState(); render();
@@ -8842,6 +9335,24 @@ window.STUI = {
     for(var i=0;i<state.refNotices.length;i++){ if(String(state.refNotices[i].id) === String(id)){ kind = state.refNotices[i].kind || ""; break; } }
     dismissRefNotice(id);
     if(kind === "vip"){
+    if(kind === "withdrawal_request"){
+      if(isManagerUser()) STUI.openManager("withdrawals");
+      else STUI.openWallet();
+      return;
+    }
+    if(kind === "withdrawal_paid"){
+      STUI.openWallet();
+      return;
+    }
+    if(kind === "support_question"){
+      if(isManagerUser()) STUI.openManager("support");
+      else STUI.openHelp();
+      return;
+    }
+    if(kind === "support_reply"){
+      STUI.openHelp();
+      return;
+    }
       /* Vela 1.23: a "VIP activated" notice opens the VIP
          screen, the same way a Premium notice opens the
          Premium screen below. */
@@ -8919,6 +9430,137 @@ window.STUI = {
   refreshMyCode: function(){ fetchMyCode(); },
   refreshWallet: function(){ fetchWallet(); },
   refreshMktDash: function(){ fetchMktDash(); },
+  openManager: function(tab){
+    if(!isManagerUser()) return;
+    state.view = "manager"; state.detail = null; state.upDetail = null; state.backTo = null;
+    if(tab && ["overview", "marketers", "withdrawals", "support", "activity"].indexOf(tab) >= 0) state.mgrTab = tab;
+    render(); window.scrollTo(0,0);
+    fetchManagerDash();
+    if(state.mgrTab === "support") fetchMgrSupport();
+  },
+  mgrTab: function(tab){
+    if(!isManagerUser()) return;
+    state.mgrTab = tab;
+    render(); window.scrollTo(0,0);
+    if(tab === "support") fetchMgrSupport();
+  },
+  refreshManager: function(){
+    fetchManagerDash();
+    if(state.mgrTab === "support") fetchMgrSupport();
+    render();
+  },
+  mgrSearch: function(v){ state.mgrQuery = String(v || "").slice(0, 80); render(); },
+  mgrMarkPaidAsk: function(id){
+    if(!isManagerUser()) return;
+    state.confirm = {kind: "mgrMarkPaid", id: id, title: "Mark as paid?",
+      msg: "Wisdom sends the money by bank transfer himself. Marking as paid only records it here and deducts the amount from the marketer wallet balance. Continue only after the transfer is done.",
+      yes: "Mark as paid", no: "Cancel"};
+    render();
+  },
+  mgrOpenThread: function(id){
+    state.mgrSupportOpen = String(state.mgrSupportOpen) === String(id) ? "" : String(id);
+    state.mgrReplyDraft = "";
+    render();
+  },
+  mgrReplyInput: function(v){ state.mgrReplyDraft = String(v || "").slice(0, 1000); },
+  refreshMgrSupport: function(){ fetchMgrSupport(); render(); },
+  sendMgrReply: function(id){
+    if(!isManagerUser() || state.mgrReplySaving) return;
+    var box = $("mgrReplyBox");
+    var msg = String((box ? box.value : state.mgrReplyDraft) || "").replace(/^\s+|\s+$/g, "");
+    if(!msg){ toast("Type your reply first."); return; }
+    if(state.demoMode){
+      var list = state.mgrSupport || [];
+      for(var i=0;i<list.length;i++){
+        if(String(list[i].id) === String(id)){
+          list[i].messages = list[i].messages || [];
+          list[i].messages.push({id: "demo" + Date.now(), sender_role: "manager", body: msg, created_at: new Date().toISOString()});
+          list[i].status = "answered";
+          list[i].updated_at = new Date().toISOString();
+        }
+      }
+      state.mgrReplyDraft = "";
+      toast("Reply sent.");
+      render();
+      return;
+    }
+    state.mgrReplySaving = true;
+    render();
+    callReferralAuthed({action: "manager_support_reply", thread_id: id, message: msg}).then(function(j){
+      state.mgrReplySaving = false;
+      if(j && j.ok){
+        state.mgrReplyDraft = "";
+        toast("Reply sent.");
+        fetchMgrSupport();
+      } else {
+        toast("Your reply could not be sent. Turn your data on and try again.");
+      }
+      render();
+    }).catch(function(){
+      state.mgrReplySaving = false;
+      toast("Your reply could not be sent. Turn your data on and try again.");
+      render();
+    });
+  },
+  askCustomerCare: function(){
+    state.supportOffer = true;
+    render();
+    var box = $("supportBox");
+    if(box){ box.focus(); box.scrollIntoView(); }
+  },
+  supportDraftInput: function(v){ state.supportDraft = String(v || "").slice(0, 1000); },
+  supportReplyInput: function(v){ state.supportReplyDraft = String(v || "").slice(0, 1000); },
+  openSupportThread: function(id){
+    state.supportOpen = String(state.supportOpen) === String(id) ? "" : String(id);
+    state.supportReplyDraft = "";
+    render();
+  },
+  refreshSupport: function(){
+    state.supportState = "idle";
+    state.supportFetchedAt = 0;
+    fetchSupportThreads();
+    render();
+  },
+  sendSupport: function(){
+    if(state.supportSending) return;
+    var box = $("supportBox");
+    var msg = String((box ? box.value : state.supportDraft) || "").replace(/^\s+|\s+$/g, "");
+    if(!msg){ state.supportError = "Type your question first."; render(); return; }
+    state.supportSending = true;
+    state.supportError = "";
+    render();
+    sendSupportAsk(msg, "", function(ok){
+      state.supportSending = false;
+      if(ok){
+        state.supportDraft = "";
+        state.supportOffer = false;
+        toast("Your message has been sent to customer care.");
+        if(!state.demoMode) fetchSupportThreads();
+      } else {
+        state.supportError = "Your message could not be sent. Turn your data on and try again.";
+      }
+      render();
+    });
+  },
+  sendSupportReply: function(id){
+    if(state.supportSending) return;
+    var box = $("supportReplyBox");
+    var msg = String((box ? box.value : state.supportReplyDraft) || "").replace(/^\s+|\s+$/g, "");
+    if(!msg){ toast("Type your message first."); return; }
+    state.supportSending = true;
+    render();
+    sendSupportAsk(msg, id, function(ok){
+      state.supportSending = false;
+      if(ok){
+        state.supportReplyDraft = "";
+        toast("Your message has been sent to customer care.");
+        if(!state.demoMode) fetchSupportThreads();
+      } else {
+        toast("Your message could not be sent. Turn your data on and try again.");
+      }
+      render();
+    });
+  },
   openWithdraw: function(){
     if(!state.wallet || walletBalanceNaira(state.wallet) < walletMinNaira()){ toast("You need at least " + fmtNairaWhole(walletMinNaira()) + " to withdraw."); return; }
     if(state.wallet.pending_withdrawal){ toast("Your withdrawal request is already waiting."); return; }
@@ -9522,6 +10164,11 @@ window.STUI = {
     state.confirm = null;
     if(!c) { render(); return; }
     if(c.kind === "clearSaved"){
+    if(c.kind === "mgrMarkPaid"){
+      render();
+      managerMarkPaid(c.id);
+      return;
+    }
       state.favs = {}; state.docs = {}; state.apps = {}; state.choices = {}; state.notices = []; state.newIds = [];
       LS.del("vela_photo_v1");
       saveState();
