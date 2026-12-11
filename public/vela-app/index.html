@@ -506,8 +506,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.28";
-var APP_VERSION_CODE = 29;
+var APP_VERSION = "1.29";
+var APP_VERSION_CODE = 30;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -7142,7 +7142,7 @@ function renderProfile(){
   if(signedIn){
     h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
   }
-  h += '<p class="verline">Vela version 1.28</p>';
+  h += '<p class="verline">Vela version 1.29</p>';
   return h;
 }
 /* SETTINGS screen, locked 2026-12-05 ~11:57 WAT (reference
@@ -7462,7 +7462,7 @@ function renderAbout(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 About Vela</button>';
   h += '<div class="backdiv"></div>';
   h += '<img class="authmark" src="' + VELA_WORDMARK + '" alt="Vela">';
-  h += '<p class="helptext">Vela version 1.28</p>';
+  h += '<p class="helptext">Vela version 1.29</p>';
   h += '<p class="helptext">Vela means sail in Latin. Your journey to study abroad.</p>';
   h += '<p class="helptext">Vela lists fully funded and partially funded masters scholarships that Nigerians can apply for.</p>';
   h += '<p class="helptext">Every scholarship fact is checked against its official page.</p>';
@@ -8440,14 +8440,27 @@ function interviewPrepFor(s){
    never the content. */
 function detailInterviewPrepHTML(id){
   if(!isVip()){
+    var irK = irKeyFor(id);
+    if(irK){
+      return '<h2 class="sectiontitle dark">Interview Prep</h2><p class="hint">Interview Prep is VIP only. Interview Room mock interview practice for ' + esc(IR_INTERVIEWS[irK].short) + ' is part of Vela VIP.</p><button class="btn ghost" onclick="STUI.openVip()">See Vela VIP</button>';
+    }
     return '<h2 class="sectiontitle dark">Interview Prep</h2><p class="hint">Interview Prep is VIP only.</p><button class="btn ghost" onclick="STUI.openVip()">See Vela VIP</button>';
   }
   var s = schById(id);
   var p = interviewPrepFor(s);
+  var irK2 = irKeyFor(id);
+  if(!p && irK2){
+    var irP = interviewPrepByKey(irK2);
+    var irLabel = irP.kind === "interview" ? "Prepare for the interview" : "Prepare your application";
+    return '<h2 class="sectiontitle dark">Interview Prep</h2><p class="hint">' + esc(irP.blurb) + '</p><button class="btn ghost" onclick="STUI.openInterviewPrepFor(\'' + irK2 + '\', \'' + escJS(id) + '\')">' + irLabel + '</button>' + interviewRoomEntryHTML(irK2);
+  }
   if(!p){
     return '<h2 class="sectiontitle dark">Interview Prep</h2><p class="hint">Interview prep covers the big scholarships. See the full list.</p><button class="btn ghost" onclick="STUI.openInterviewPrep()">See Interview Prep</button>';
   }
   var label = p.kind === "interview" ? "Prepare for the interview" : "Prepare your application";
+  if(IR_INTERVIEWS[p.key]){
+    return '<h2 class="sectiontitle dark">Interview Prep</h2><p class="hint">' + esc(p.blurb) + '</p><button class="btn ghost" onclick="STUI.openInterviewPrepFor(\'' + escJS(p.key) + '\', \'' + escJS(id) + '\')">' + label + '</button>' + interviewRoomEntryHTML(p.key);
+  }
   return '<h2 class="sectiontitle dark">Interview Prep</h2><p class="hint">' + esc(p.blurb) + '</p><button class="btn ghost" onclick="STUI.openInterviewPrepFor(\'' + escJS(p.key) + '\', \'' + escJS(id) + '\')">' + label + '</button>';
 }
 function renderInterviewPrep(){
@@ -8473,12 +8486,14 @@ function renderInterviewPrep(){
     } else {
       h += '<p class="hint">This scholarship has no interview stage. Use these prompts to prepare your written application, and a short video presentation if you are asked for one. They are practice prompts based on the official criteria, not official questions.</p>';
     }
+    if(IR_INTERVIEWS[slug]) h += interviewRoomEntryHTML(slug);
     return h;
   }
   h += '<button class="backbtn detailback" onclick="STUI.openVip()">\u2190 Interview Prep</button>';
   h += '<div class="backdiv"></div>';
   h += '<h2 class="sectiontitle">Interview Prep</h2>';
   h += '<p class="helptext">Pick a scholarship to see how its interview works, the likely questions, and a model answer for each one. For scholarships with no interview, you will see written application prep instead.</p>';
+  h += interviewRoomEntryHTML("chevening") + interviewRoomEntryHTML("commonwealth-shared") + interviewRoomEntryHTML("mastercard");
   for(var j=0;j<INTERVIEW_PREP.length;j++){
     var e = INTERVIEW_PREP[j];
     h += '<div class="card" onclick="STUI.openInterviewPrepFor(\'' + escJS(e.key) + '\')">';
@@ -10063,6 +10078,1359 @@ window.ST = {
   state: state,
   SEED: SEED
 };
+
+/* ============================================================
+   INTERVIEW ROOM (LIVE 1.29, 2026-12-11, Wisdom)
+   VIP mock interview practice, added as new code only.
+   Reached from the scholarship detail Interview Prep section
+   and the existing Interview Prep screen. Nothing in the
+   menu, VIP menu, or bottom tabs changes. Gated with the
+   existing isVip() check, so paid VIP, marketer demo, and
+   admin can enter, and everyone else sees the VIP screen.
+   Data driven per scholarship. Live sets: Chevening,
+   Commonwealth Shared, Mastercard. Other programmes show
+   no Interview Room entry until their set is ready.
+   The interviewer is Sarah Jenkins. Her character sheet
+   image is never shown in any screen or video, only Sarah
+   asking the questions. Questions are practice questions,
+   never real panel questions, and no score guarantees
+   selection. Scoring is rule based in the app, no AI cost.
+   ============================================================ */
+var IR_INTERVIEWS = {
+ "chevening": {
+  "name": "Chevening Scholarship",
+  "title": "Interview Room",
+  "subtitle": "Mock interview practice for Chevening",
+  "questions": [
+   {
+    "q": "Tell us about a time you showed leadership. What did you do, and what changed because of your actions?",
+    "video": "mock-interview/chevening/q1-v3.mp4",
+    "points": [
+     {
+      "label": "A clear example",
+      "words": [
+       "example",
+       "when i",
+       "led",
+       "organised",
+       "organized",
+       "started",
+       "founded",
+       "managed",
+       "coordinated"
+      ]
+     },
+     {
+      "label": "Your own actions",
+      "words": [
+       "i decided",
+       "i created",
+       "i brought",
+       "i trained",
+       "i raised",
+       "i spoke",
+       "i planned",
+       "my role"
+      ]
+     },
+     {
+      "label": "People you influenced",
+      "words": [
+       "team",
+       "students",
+       "community",
+       "colleagues",
+       "youth",
+       "women",
+       "volunteers",
+       "people"
+      ]
+     },
+     {
+      "label": "A measurable result",
+      "words": [
+       "increased",
+       "improved",
+       "reached",
+       "trained",
+       "percent",
+       "people",
+       "students",
+       "result",
+       "changed"
+      ]
+     }
+    ],
+    "strong": "Name one real situation, explain what you personally did, show who you influenced, and finish with a clear result."
+   },
+   {
+    "q": "How will you build strong connections in the United Kingdom, and how will those connections help people back home in Nigeria?",
+    "video": "mock-interview/chevening/q2-v3.mp4",
+    "points": [
+     {
+      "label": "Ways to connect",
+      "words": [
+       "network",
+       "events",
+       "societies",
+       "alumni",
+       "conferences",
+       "professors",
+       "classmates",
+       "community"
+      ]
+     },
+     {
+      "label": "Giving value first",
+      "words": [
+       "share",
+       "contribute",
+       "volunteer",
+       "support",
+       "collaborate",
+       "learn from"
+      ]
+     },
+     {
+      "label": "Links to Nigeria",
+      "words": [
+       "nigeria",
+       "home",
+       "community",
+       "young people",
+       "students",
+       "professionals"
+      ]
+     },
+     {
+      "label": "Long term benefit",
+      "words": [
+       "partnership",
+       "mentor",
+       "opportunities",
+       "projects",
+       "knowledge",
+       "future"
+      ]
+     }
+    ],
+    "strong": "Show how you will meet people, what you will contribute, and how those relationships will create value in Nigeria."
+   },
+   {
+    "q": "Why do you want to study in the United Kingdom, and why is now the right time for you?",
+    "video": "mock-interview/chevening/q3-v3.mp4",
+    "points": [
+     {
+      "label": "Why the United Kingdom",
+      "words": [
+       "united kingdom",
+       "uk",
+       "britain",
+       "universities",
+       "research",
+       "teaching",
+       "global"
+      ]
+     },
+     {
+      "label": "Fit with your goals",
+      "words": [
+       "goal",
+       "career",
+       "skills",
+       "knowledge",
+       "experience",
+       "field"
+      ]
+     },
+     {
+      "label": "Why now",
+      "words": [
+       "now",
+       "ready",
+       "experience",
+       "next step",
+       "stage",
+       "prepared"
+      ]
+     },
+     {
+      "label": "What you will bring",
+      "words": [
+       "perspective",
+       "experience",
+       "contribute",
+       "diversity",
+       "nigeria"
+      ]
+     }
+    ],
+    "strong": "Connect the strength of study in the United Kingdom with your experience, your goals, and why this is the right moment."
+   },
+   {
+    "q": "Why have you chosen this course and these universities, and how do they fit your goals?",
+    "video": "mock-interview/chevening/q4-v3.mp4",
+    "points": [
+     {
+      "label": "Course content",
+      "words": [
+       "course",
+       "modules",
+       "curriculum",
+       "subjects",
+       "research",
+       "specialisation",
+       "specialization"
+      ]
+     },
+     {
+      "label": "University strengths",
+      "words": [
+       "university",
+       "professors",
+       "facilities",
+       "ranking",
+       "department",
+       "programme",
+       "program"
+      ]
+     },
+     {
+      "label": "Skills you need",
+      "words": [
+       "skills",
+       "knowledge",
+       "methods",
+       "training",
+       "expertise"
+      ]
+     },
+     {
+      "label": "Link to your plan",
+      "words": [
+       "career",
+       "goal",
+       "plan",
+       "nigeria",
+       "work",
+       "future"
+      ]
+     }
+    ],
+    "strong": "Mention specific course content and university strengths, then link every choice to the work you plan to do."
+   },
+   {
+    "q": "What is your career plan after your studies, and what steps will you take in the first two years?",
+    "video": "mock-interview/chevening/q5-v3.mp4",
+    "points": [
+     {
+      "label": "A clear role or sector",
+      "words": [
+       "role",
+       "sector",
+       "organisation",
+       "organization",
+       "ministry",
+       "company",
+       "university",
+       "ngo",
+       "business"
+      ]
+     },
+     {
+      "label": "First steps",
+      "words": [
+       "first",
+       "return",
+       "apply",
+       "join",
+       "start",
+       "build",
+       "launch"
+      ]
+     },
+     {
+      "label": "Two year milestones",
+      "words": [
+       "year",
+       "months",
+       "by then",
+       "milestone",
+       "project",
+       "programme",
+       "program"
+      ]
+     },
+     {
+      "label": "Impact",
+      "words": [
+       "impact",
+       "change",
+       "improve",
+       "support",
+       "community",
+       "nigeria",
+       "people"
+      ]
+     }
+    ],
+    "strong": "Give a clear destination, practical first steps, milestones for two years, and the change your work will create."
+   },
+   {
+    "q": "How will you use this opportunity to create positive change in Nigeria when you return home?",
+    "video": "mock-interview/chevening/q6-v3.mp4",
+    "points": [
+     {
+      "label": "A real problem",
+      "words": [
+       "problem",
+       "challenge",
+       "need",
+       "access",
+       "quality",
+       "unemployment",
+       "health",
+       "education"
+      ]
+     },
+     {
+      "label": "Your solution",
+      "words": [
+       "create",
+       "build",
+       "train",
+       "mentor",
+       "policy",
+       "programme",
+       "program",
+       "project",
+       "teach"
+      ]
+     },
+     {
+      "label": "Who benefits",
+      "words": [
+       "young people",
+       "students",
+       "women",
+       "community",
+       "families",
+       "professionals",
+       "nigeria"
+      ]
+     },
+     {
+      "label": "Lasting change",
+      "words": [
+       "sustainable",
+       "long term",
+       "scale",
+       "future",
+       "generations",
+       "system",
+       "lasting"
+      ]
+     }
+    ],
+    "strong": "Name the problem, your practical solution, the people who will benefit, and how the change will last."
+   }
+  ],
+  "short": "Chevening",
+  "note": "Practice questions only. They are based on the qualities Chevening says it assesses, and no score can guarantee selection.",
+  "chips": [
+   "Leadership",
+   "Networking",
+   "Career plan",
+   "Giving back"
+  ]
+ },
+ "commonwealth-shared": {
+  "name": "Commonwealth Shared Scholarships",
+  "subtitle": "Mock interview practice for Commonwealth Shared",
+  "note": "These are practice questions to help you prepare your written application and any interview with a university partner. Commonwealth Shared selection is based on the written application and university nomination, with no central interview.",
+  "questions": [
+   {
+    "q": "Tell me about a time you led work that improved lives in your community, and explain clearly what changed because of your actions.",
+    "video": "mock-interview/commonwealth-shared/q1.mp4",
+    "points": [
+     {
+      "label": "Clear example",
+      "words": [
+       "led",
+       "project",
+       "community",
+       "organised",
+       "team",
+       "initiative",
+       "volunteered"
+      ]
+     },
+     {
+      "label": "Your role",
+      "words": [
+       "i led",
+       "responsible",
+       "coordinated",
+       "planned",
+       "trained",
+       "managed",
+       "decision"
+      ]
+     },
+     {
+      "label": "Real impact",
+      "words": [
+       "people",
+       "reached",
+       "improved",
+       "result",
+       "numbers",
+       "changed",
+       "benefited"
+      ]
+     },
+     {
+      "label": "Lesson learned",
+      "words": [
+       "learned",
+       "challenge",
+       "solution",
+       "sustained",
+       "continued",
+       "feedback",
+       "growth"
+      ]
+     }
+    ],
+    "strong": "Give one specific example with your role, the people reached, and a measurable result that still matters today."
+   },
+   {
+    "q": "Why do you want a Commonwealth Shared Scholarship in particular, and how does its focus on development match the work you hope to do?",
+    "video": "mock-interview/commonwealth-shared/q2.mp4",
+    "points": [
+     {
+      "label": "Development focus",
+      "words": [
+       "development",
+       "poverty",
+       "access",
+       "inequality",
+       "public service",
+       "community",
+       "impact"
+      ]
+     },
+     {
+      "label": "Personal motivation",
+      "words": [
+       "motivated",
+       "experience",
+       "witnessed",
+       "committed",
+       "purpose",
+       "values",
+       "change"
+      ]
+     },
+     {
+      "label": "Why this scheme",
+      "words": [
+       "shared",
+       "partnership",
+       "university",
+       "support",
+       "funding",
+       "opportunity",
+       "commonwealth"
+      ]
+     },
+     {
+      "label": "Future contribution",
+      "words": [
+       "return",
+       "apply",
+       "skills",
+       "home",
+       "serve",
+       "build",
+       "long term"
+      ]
+     }
+    ],
+    "strong": "Connect your lived experience to development impact and show why this partnership route fits your goals."
+   },
+   {
+    "q": "Why do you need to study in the United Kingdom, and why is this the right moment in your career to take this step?",
+    "video": "mock-interview/commonwealth-shared/q3.mp4",
+    "points": [
+     {
+      "label": "Why the UK",
+      "words": [
+       "united kingdom",
+       "expertise",
+       "research",
+       "teaching",
+       "resources",
+       "network",
+       "quality"
+      ]
+     },
+     {
+      "label": "Gap at home",
+      "words": [
+       "not available",
+       "limited",
+       "specialist",
+       "training",
+       "equipment",
+       "course",
+       "gap"
+      ]
+     },
+     {
+      "label": "Why now",
+      "words": [
+       "experience",
+       "ready",
+       "career",
+       "stage",
+       "prepared",
+       "timing",
+       "responsibility"
+      ]
+     },
+     {
+      "label": "Readiness",
+      "words": [
+       "research",
+       "plan",
+       "support",
+       "family",
+       "committed",
+       "focused",
+       "goals"
+      ]
+     }
+    ],
+    "strong": "Name what the UK offers that you cannot access at home and why your experience makes now the right time."
+   },
+   {
+    "q": "How does your chosen course and university build directly on your previous studies and prepare you for the development challenge you want to address?",
+    "video": "mock-interview/commonwealth-shared/q4.mp4",
+    "points": [
+     {
+      "label": "Course content",
+      "words": [
+       "modules",
+       "curriculum",
+       "specialist",
+       "skills",
+       "methods",
+       "research",
+       "training"
+      ]
+     },
+     {
+      "label": "University fit",
+      "words": [
+       "university",
+       "lecturers",
+       "centre",
+       "facilities",
+       "supervisor",
+       "expertise",
+       "reputation"
+      ]
+     },
+     {
+      "label": "Previous preparation",
+      "words": [
+       "degree",
+       "experience",
+       "work",
+       "knowledge",
+       "foundation",
+       "projects",
+       "skills"
+      ]
+     },
+     {
+      "label": "Development link",
+      "words": [
+       "challenge",
+       "home",
+       "apply",
+       "solution",
+       "policy",
+       "practice",
+       "impact"
+      ]
+     }
+    ],
+    "strong": "Link named modules and university strengths to the exact skills your development goal requires."
+   },
+   {
+    "q": "When you return home after your studies, what role will you take and what will you do in your first two years back?",
+    "video": "mock-interview/commonwealth-shared/q5.mp4",
+    "points": [
+     {
+      "label": "Return plan",
+      "words": [
+       "return",
+       "home",
+       "immediately",
+       "role",
+       "organisation",
+       "sector",
+       "position"
+      ]
+     },
+     {
+      "label": "First steps",
+      "words": [
+       "first year",
+       "plan",
+       "train",
+       "introduce",
+       "pilot",
+       "share",
+       "implement"
+      ]
+     },
+     {
+      "label": "Career growth",
+      "words": [
+       "leadership",
+       "promotion",
+       "responsibility",
+       "expert",
+       "manager",
+       "policy",
+       "influence"
+      ]
+     },
+     {
+      "label": "Realistic path",
+      "words": [
+       "employer",
+       "contacts",
+       "opportunities",
+       "steps",
+       "timeline",
+       "support",
+       "commitment"
+      ]
+     }
+    ],
+    "strong": "Describe a concrete return role with first steps, a timeline, and how the qualification unlocks it."
+   },
+   {
+    "q": "How will your scholarship create lasting change for people beyond yourself, and how will you share what you learn with others at home?",
+    "video": "mock-interview/commonwealth-shared/q6.mp4",
+    "points": [
+     {
+      "label": "Wider benefit",
+      "words": [
+       "community",
+       "people",
+       "access",
+       "services",
+       "opportunities",
+       "families",
+       "region"
+      ]
+     },
+     {
+      "label": "Sharing knowledge",
+      "words": [
+       "train",
+       "mentor",
+       "teach",
+       "workshops",
+       "share",
+       "colleagues",
+       "students"
+      ]
+     },
+     {
+      "label": "Lasting change",
+      "words": [
+       "sustainable",
+       "system",
+       "policy",
+       "institution",
+       "lasting",
+       "scale",
+       "continue"
+      ]
+     },
+     {
+      "label": "Personal commitment",
+      "words": [
+       "committed",
+       "serve",
+       "volunteer",
+       "lead",
+       "example",
+       "inspire",
+       "give back"
+      ]
+     }
+    ],
+    "strong": "Show how your skills multiply through training, systems, and service long after you graduate."
+   }
+  ],
+  "short": "Commonwealth Shared",
+  "chips": [
+   "Leadership",
+   "Development",
+   "Career plan",
+   "Lasting change"
+  ]
+ },
+ "mastercard": {
+  "name": "Mastercard Foundation Scholars Program",
+  "subtitle": "Mock interview practice for Mastercard Foundation",
+  "note": "Practice questions only. They are based on the qualities the Mastercard Foundation Scholars Program says it values, and no score can guarantee selection.",
+  "questions": [
+   {
+    "q": "Tell me about a time you led change in your community despite limited resources, and explain what difference your actions made for others.",
+    "video": "mock-interview/mastercard/q1.mp4",
+    "points": [
+     {
+      "label": "Clear example",
+      "words": [
+       "led",
+       "community",
+       "project",
+       "organised",
+       "initiative",
+       "volunteered",
+       "team"
+      ]
+     },
+     {
+      "label": "Overcoming limits",
+      "words": [
+       "limited",
+       "resources",
+       "challenge",
+       "solution",
+       "creative",
+       "persisted",
+       "support"
+      ]
+     },
+     {
+      "label": "Difference made",
+      "words": [
+       "people",
+       "helped",
+       "improved",
+       "access",
+       "result",
+       "changed",
+       "benefited"
+      ]
+     },
+     {
+      "label": "Leadership lesson",
+      "words": [
+       "learned",
+       "responsibility",
+       "listen",
+       "serve",
+       "example",
+       "growth",
+       "continue"
+      ]
+     }
+    ],
+    "strong": "Show resourceful leadership with a clear example, the obstacle you faced, and who benefited."
+   },
+   {
+    "q": "Why do you want to become a Mastercard Foundation Scholar, and how does its mission for young African leaders match your own story?",
+    "video": "mock-interview/mastercard/q2.mp4",
+    "points": [
+     {
+      "label": "Your story",
+      "words": [
+       "background",
+       "family",
+       "community",
+       "challenge",
+       "education",
+       "journey",
+       "opportunity"
+      ]
+     },
+     {
+      "label": "Mission match",
+      "words": [
+       "african",
+       "leaders",
+       "give back",
+       "community",
+       "transform",
+       "service",
+       "values"
+      ]
+     },
+     {
+      "label": "Scholar support",
+      "words": [
+       "mentorship",
+       "network",
+       "leadership",
+       "training",
+       "scholars",
+       "support",
+       "growth"
+      ]
+     },
+     {
+      "label": "Future promise",
+      "words": [
+       "return",
+       "contribute",
+       "lead",
+       "inspire",
+       "build",
+       "change",
+       "commitment"
+      ]
+     }
+    ],
+    "strong": "Connect your personal story to a mission of African leadership and giving back to community."
+   },
+   {
+    "q": "Why do you want to study at your chosen partner university abroad, and why is this the right time in your life to go?",
+    "video": "mock-interview/mastercard/q3.mp4",
+    "points": [
+     {
+      "label": "Partner choice",
+      "words": [
+       "university",
+       "programme",
+       "strengths",
+       "faculty",
+       "resources",
+       "community",
+       "scholars"
+      ]
+     },
+     {
+      "label": "Why abroad",
+      "words": [
+       "expertise",
+       "exposure",
+       "network",
+       "perspective",
+       "facilities",
+       "learning",
+       "opportunity"
+      ]
+     },
+     {
+      "label": "Why now",
+      "words": [
+       "ready",
+       "prepared",
+       "experience",
+       "maturity",
+       "goals",
+       "timing",
+       "foundation"
+      ]
+     },
+     {
+      "label": "Staying connected",
+      "words": [
+       "home",
+       "community",
+       "return",
+       "contacts",
+       "share",
+       "mentor",
+       "roots"
+      ]
+     }
+    ],
+    "strong": "Explain the partner university fit and show readiness while keeping your home community central."
+   },
+   {
+    "q": "How does your chosen course prepare you for the change you want to lead, and which parts of the programme excite you most?",
+    "video": "mock-interview/mastercard/q4.mp4",
+    "points": [
+     {
+      "label": "Course content",
+      "words": [
+       "modules",
+       "subjects",
+       "skills",
+       "research",
+       "practical",
+       "training",
+       "knowledge"
+      ]
+     },
+     {
+      "label": "Programme strengths",
+      "words": [
+       "faculty",
+       "centres",
+       "internships",
+       "projects",
+       "mentorship",
+       "network",
+       "resources"
+      ]
+     },
+     {
+      "label": "Your preparation",
+      "words": [
+       "studies",
+       "experience",
+       "work",
+       "volunteering",
+       "skills",
+       "foundation",
+       "achievements"
+      ]
+     },
+     {
+      "label": "Change link",
+      "words": [
+       "community",
+       "problem",
+       "solution",
+       "apply",
+       "africa",
+       "impact",
+       "leadership"
+      ]
+     }
+    ],
+    "strong": "Link specific course content and programme support to the community problem you will tackle."
+   },
+   {
+    "q": "What career do you plan after your studies, and how will you use your degree to create opportunities for other young people?",
+    "video": "mock-interview/mastercard/q5.mp4",
+    "points": [
+     {
+      "label": "Career plan",
+      "words": [
+       "career",
+       "role",
+       "sector",
+       "organisation",
+       "business",
+       "public service",
+       "research"
+      ]
+     },
+     {
+      "label": "First steps",
+      "words": [
+       "return",
+       "first",
+       "join",
+       "found",
+       "build",
+       "apply",
+       "timeline"
+      ]
+     },
+     {
+      "label": "Opportunities created",
+      "words": [
+       "jobs",
+       "training",
+       "mentor",
+       "youth",
+       "access",
+       "enterprise",
+       "skills"
+      ]
+     },
+     {
+      "label": "Long term vision",
+      "words": [
+       "leadership",
+       "scale",
+       "community",
+       "africa",
+       "lasting",
+       "influence",
+       "change"
+      ]
+     }
+    ],
+    "strong": "Give a realistic career path that creates jobs, skills, or access for other young people."
+   },
+   {
+    "q": "How will you give back to your community as a Scholar and graduate, and what lasting change do you hope your work will bring?",
+    "video": "mock-interview/mastercard/q6.mp4",
+    "points": [
+     {
+      "label": "Giving back",
+      "words": [
+       "give back",
+       "mentor",
+       "volunteer",
+       "train",
+       "share",
+       "support",
+       "community"
+      ]
+     },
+     {
+      "label": "Who benefits",
+      "words": [
+       "youth",
+       "girls",
+       "students",
+       "families",
+       "community",
+       "entrepreneurs",
+       "region"
+      ]
+     },
+     {
+      "label": "Lasting change",
+      "words": [
+       "sustainable",
+       "opportunities",
+       "education",
+       "livelihoods",
+       "systems",
+       "generations",
+       "scale"
+      ]
+     },
+     {
+      "label": "Already serving",
+      "words": [
+       "already",
+       "volunteered",
+       "led",
+       "helped",
+       "committed",
+       "example",
+       "continue"
+      ]
+     }
+    ],
+    "strong": "Describe concrete giving back, who benefits, and how the change continues without you."
+   }
+  ],
+  "short": "Mastercard",
+  "chips": [
+   "Leadership",
+   "Community",
+   "Career plan",
+   "Giving back"
+  ]
+ }
+};
+var irState = {key: null, idx: 0, answers: [], submitted: false, seconds: 120, timer: null, base: null};
+function irEsc(s){ return esc(s); }
+function irData(){ return IR_INTERVIEWS[irState.key] || IR_INTERVIEWS.chevening; }
+function irKeyFor(id){
+  var s = String(id || "").toLowerCase();
+  if(s.indexOf("chevening") !== -1) return "chevening";
+  if(s.indexOf("commonwealth-shared") !== -1) return "commonwealth-shared";
+  if(s.indexOf("mastercard") !== -1 || s.indexOf("up-mc-") === 0) return "mastercard";
+  var sch = (typeof schById === "function") ? schById(id) : null;
+  if(sch && sch.name){
+    var n = String(sch.name).toLowerCase();
+    if(n.indexOf("chevening") !== -1) return "chevening";
+    if(n.indexOf("commonwealth shared") !== -1) return "commonwealth-shared";
+    if(n.indexOf("mastercard") !== -1) return "mastercard";
+  }
+  return null;
+}
+function interviewRoomEntryHTML(key){
+  var d = IR_INTERVIEWS[key];
+  if(!d) return "";
+  return '<section class="ir-entry"><div class="ir-entry-eyebrow">Vela VIP</div>' +
+    '<h3 class="ir-entry-title">Interview Room</h3>' +
+    '<p class="ir-entry-sub">' + irEsc(d.subtitle) + '. Watch each question, type your answer, and receive a clear score with guidance.</p>' +
+    '<div class="ir-chips"><span class="ir-chip">6 questions</span><span class="ir-chip">2 minutes each</span><span class="ir-chip">Instant feedback</span></div>' +
+    '<button class="ir-btn ir-gold" onclick="IR.open(\'' + key + '\')">Enter Interview Room</button>' +
+    '<p class="ir-entry-note">' + irEsc(d.note) + '</p></section>';
+}
+function irInjectCSS(){
+  if(document.getElementById("ir-style")) return;
+  var st = document.createElement("style");
+  st.id = "ir-style";
+  st.textContent =
+  ".ir-entry{background:radial-gradient(circle at 85% 0,rgba(201,162,39,.38),transparent 42%),linear-gradient(145deg,#0B3D22,#14532D 58%,#1E7040);color:#fff;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 14px 30px rgba(20,83,45,.24)}" +
+  ".ir-entry-eyebrow{color:#F3D27A;font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:12px}" +
+  ".ir-entry-title{margin:4px 0 6px;font-size:27px;color:#fff}" +
+  ".ir-entry-sub{color:#EAF4EC;line-height:1.55;margin:0 0 14px}" +
+  ".ir-entry-note{color:#D9EADD;font-size:13px;line-height:1.5;margin:12px 0 0}" +
+  ".ir-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}" +
+  ".ir-chip{border:1px solid rgba(243,210,122,.55);color:#FFF3C4;border-radius:999px;padding:7px 11px;font-size:13px;font-weight:700;background:rgba(255,255,255,.07)}" +
+  ".ir-btn{display:block;width:100%;border:0;border-radius:13px;padding:16px;background:linear-gradient(135deg,#17663A,#14532D);color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin-top:14px;box-shadow:0 8px 18px rgba(20,83,45,.22)}" +
+  ".ir-btn.ir-gold{background:linear-gradient(135deg,#E7C65A,#C9A227);color:#17351F}" +
+  ".ir-btn.ir-ghost{background:#fff;color:#14532D;border:2px solid #14532D;box-shadow:none}" +
+  ".ir-btn:disabled{opacity:.45;cursor:not-allowed}" +
+  "#irOverlay{position:fixed;inset:0;z-index:9999;background:#F7F6F2;color:#22252A;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}" +
+  ".ir-topbar{background:linear-gradient(135deg,#0B3D22,#14532D 62%,#1B6B3A);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 18px rgba(11,61,34,.25)}" +
+  ".ir-topbar h1{margin:0;font-size:28px;letter-spacing:.2px;color:#fff}" +
+  ".ir-vip{margin-left:auto;background:linear-gradient(135deg,#E7C65A,#C9A227);color:#17351F;font-weight:900;border-radius:999px;padding:7px 13px;font-size:13px;letter-spacing:.08em}" +
+  ".ir-wrap{max-width:520px;margin:0 auto;padding:18px 18px 60px;box-sizing:border-box}" +
+  ".ir-wrap *{box-sizing:border-box}" +
+  ".ir-back{background:none;border:0;color:#1F2937;font-size:18px;font-weight:800;padding:4px 0 12px;cursor:pointer}" +
+  ".ir-rule{height:1px;background:#E3E0D8;margin-bottom:16px}" +
+  ".ir-eyebrow{color:#9C7E1B;font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:12px}" +
+  ".ir-title{color:#14532D;font-size:32px;line-height:1.08;margin:6px 0 8px}" +
+  ".ir-sub{color:#4B5563;font-size:16px;line-height:1.55;margin:0 0 16px}" +
+  ".ir-hero{background:radial-gradient(circle at 85% 0,rgba(201,162,39,.38),transparent 42%),linear-gradient(145deg,#0B3D22,#14532D 58%,#1E7040);color:#fff;border-radius:24px;padding:22px;box-shadow:0 16px 34px rgba(20,83,45,.24);position:relative;overflow:hidden}" +
+  ".ir-hero h2{font-size:28px;margin:4px 0 8px;color:#fff}" +
+  ".ir-hero p{color:#EAF4EC;line-height:1.55;margin:0 0 16px}" +
+  ".ir-card{background:#fff;border:1px solid #EAE7DE;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 5px 18px rgba(20,40,25,.07)}" +
+  ".ir-card h3{color:#14532D;margin:0 0 8px;font-size:20px}" +
+  ".ir-card p{color:#4B5563;line-height:1.55;margin:6px 0}" +
+  ".ir-steps{display:grid;gap:10px;margin-top:14px}" +
+  ".ir-step{display:flex;gap:12px;align-items:flex-start}" +
+  ".ir-num{flex:0 0 34px;height:34px;border-radius:50%;background:#EAF4EC;color:#14532D;border:1px solid #C9A227;display:grid;place-items:center;font-weight:900}" +
+  ".ir-step b{color:#1F2937}.ir-step span{display:block;color:#6B7280;line-height:1.45;margin-top:2px}" +
+  ".ir-progresswrap{display:flex;align-items:center;gap:12px;margin:4px 0 14px}" +
+  ".ir-progress{flex:1;height:9px;background:#E5E7EB;border-radius:99px;overflow:hidden}" +
+  ".ir-progress i{display:block;height:100%;background:linear-gradient(90deg,#C9A227,#E7C65A);border-radius:99px;transition:width .35s}" +
+  ".ir-qcount{font-weight:800;color:#14532D;white-space:nowrap}" +
+  ".ir-video{aspect-ratio:1/1;max-height:470px;border-radius:22px;background:linear-gradient(150deg,#0B3D22,#14532D 62%,#237544);box-shadow:0 16px 34px rgba(20,83,45,.25);position:relative;overflow:hidden}" +
+  ".ir-video video{width:100%;height:100%;display:block;object-fit:cover;object-position:center 16%}" +
+  ".ir-video video::-webkit-media-controls{display:none !important}" +
+  ".ir-video video::-webkit-media-controls-enclosure{display:none !important}" +
+  ".ir-video video::-webkit-media-controls-panel{display:none !important}" +
+  ".ir-video video::-webkit-media-controls-play-button{display:none !important}" +
+  ".ir-video video::-webkit-media-controls-start-playback-button{display:none !important}" +
+  ".ir-video video::-webkit-media-controls-overlay-play-button{display:none !important}" +
+  ".ir-video video::-webkit-media-controls-timeline{display:none !important}" +
+  ".ir-videoshield{position:absolute;inset:0;z-index:2;background:transparent;-webkit-tap-highlight-color:transparent}" +
+  ".ir-videohint{text-align:center;color:#6B7280;font-size:14px;font-weight:700;margin:10px 0 0}" +
+  ".ir-question{font-size:23px;line-height:1.35;color:#17351F;font-weight:800;margin:18px 2px 8px}" +
+  ".ir-timerrow{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px}" +
+  ".ir-timer{background:#14532D;color:#fff;border-radius:999px;padding:8px 13px;font-weight:900}" +
+  ".ir-timer.low{background:#B91C1C}" +
+  ".ir-words{color:#6B7280;font-size:14px;font-weight:700}" +
+  ".ir-answer{width:100%;min-height:178px;resize:vertical;border:2px solid #D8D5CC;border-radius:16px;padding:16px;font:inherit;font-size:17px;line-height:1.55;background:#fff;outline:none}" +
+  ".ir-answer:focus{border-color:#C9A227;box-shadow:0 0 0 4px rgba(201,162,39,.18)}" +
+  ".ir-notice{background:#FFF8E1;border:1px solid #E7C65A;color:#5C4700;border-radius:14px;padding:13px 15px;line-height:1.5;margin:14px 0}" +
+  ".ir-success{background:#EAF4EC;border-color:#9BC7A8;color:#14532D}" +
+  ".ir-scorehero{text-align:center;background:radial-gradient(circle at 50% 0,rgba(201,162,39,.35),transparent 45%),linear-gradient(150deg,#0B3D22,#14532D);color:#fff;border-radius:24px;padding:26px 20px;box-shadow:0 16px 34px rgba(20,83,45,.24)}" +
+  ".ir-ring{width:150px;height:150px;margin:8px auto;border-radius:50%;display:grid;place-items:center;position:relative}" +
+  ".ir-ring:before{content:\"\";position:absolute;inset:11px;background:#114A2A;border-radius:50%}" +
+  ".ir-ring b{position:relative;font-size:42px;color:#fff}" +
+  ".ir-ring span{position:relative;display:block;font-size:13px;color:#EAF4EC}" +
+  ".ir-rating{font-size:24px;font-weight:900;color:#F3D27A;margin:8px 0 4px}" +
+  ".ir-feedback{border-left:5px solid #C9A227}" +
+  ".ir-feedback .ir-score{float:right;background:#EAF4EC;color:#14532D;font-weight:900;border-radius:999px;padding:5px 10px}" +
+  ".ir-tag{display:inline-block;background:#F1EFE9;border:1px solid #E3E0D8;border-radius:999px;padding:5px 9px;margin:3px 3px 0 0;font-size:13px;color:#4B5563}" +
+  ".ir-tag.hit{background:#EAF4EC;color:#14532D;border-color:#B9D8C2}" +
+  ".ir-tag.miss{background:#FFF8E1;color:#7A5A00;border-color:#E7C65A}" +
+  ".ir-small{font-size:13px;color:#6B7280;line-height:1.5}";
+  document.head.appendChild(st);
+}
+function irResolveBase(done){
+  if(irState.base){ done(irState.base); return; }
+  if(window.__IR_VIDEO_BASE){ irState.base = window.__IR_VIDEO_BASE; done(irState.base); return; }
+  var candidates = ["mock-interview/", "assets/mock-interview/", "https://www.scippra.com/vela-app/mock-interview/"];
+  var i = 0;
+  function probe(){
+    if(i >= candidates.length){ irState.base = candidates[0]; done(irState.base); return; }
+    var img = new Image();
+    img.onload = function(){ irState.base = candidates[i]; done(irState.base); };
+    img.onerror = function(){ i++; probe(); };
+    img.src = candidates[i] + "chevening/q1-v3.jpg";
+  }
+  probe();
+}
+function irVideoSrc(q){
+  var rel = String(q.video || "").replace(/^mock-interview\//, "");
+  return (irState.base || "mock-interview/") + rel;
+}
+function irShell(inner){
+  return '<div class="ir-topbar"><h1>Vela</h1><div class="ir-vip">VIP</div></div><main class="ir-wrap">' + inner + '</main>';
+}
+function irRender(inner){
+  var ov = document.getElementById("irOverlay");
+  if(!ov) return;
+  ov.innerHTML = irShell(inner);
+  ov.scrollTop = 0;
+}
+function irStopTimer(){ if(irState.timer){ clearInterval(irState.timer); irState.timer = null; } }
+function irWelcome(){
+  irStopTimer();
+  var d = irData();
+  irRender(
+    '<button class="ir-back" onclick="IR.close()">&#8592; Interview Room</button><div class="ir-rule"></div>' +
+    '<div class="ir-eyebrow">Mock interview practice</div>' +
+    '<h2 class="ir-title">Welcome to the Interview Room</h2>' +
+    '<p class="ir-sub">Take a breath. This is your safe place to practise before the real panel.</p>' +
+    '<section class="ir-hero"><h2>' + irEsc(d.short) + ' practice session</h2>' +
+    '<p>Your interviewer, Sarah Jenkins, will ask six questions. Type each answer in your own words and submit when you are ready.</p>' +
+    '<div class="ir-chips">' + d.chips.map(function(c){ return '<span class="ir-chip">' + irEsc(c) + '</span>'; }).join("") + '</div></section>' +
+    '<div class="ir-card"><h3>How it works</h3><div class="ir-steps">' +
+    '<div class="ir-step"><div class="ir-num">1</div><div><b>Watch the question</b><span>Sarah speaks for about ten seconds.</span></div></div>' +
+    '<div class="ir-step"><div class="ir-num">2</div><div><b>Type your answer</b><span>You will see a gentle two minute timer.</span></div></div>' +
+    '<div class="ir-step"><div class="ir-num">3</div><div><b>Submit and continue</b><span>Move to the next question when you are ready.</span></div></div>' +
+    '<div class="ir-step"><div class="ir-num">4</div><div><b>See your score</b><span>Receive warm, clear feedback on every answer.</span></div></div>' +
+    '</div><button class="ir-btn" onclick="IR.start()">Start practice</button>' +
+    '<p class="ir-small">' + irEsc(d.note) + ' They are not the real interview questions.</p></div>'
+  );
+}
+function irQuestion(){
+  irStopTimer();
+  irState.submitted = false;
+  irState.seconds = 120;
+  var d = irData();
+  var q = d.questions[irState.idx];
+  var src = irVideoSrc(q);
+  var poster = src.replace(/\.mp4$/, ".jpg");
+  irRender(
+    '<button class="ir-back" onclick="IR.welcome()">&#8592; Interview Room</button><div class="ir-rule"></div>' +
+    '<div class="ir-progresswrap"><span class="ir-qcount">Question ' + (irState.idx + 1) + ' of ' + d.questions.length + '</span>' +
+    '<div class="ir-progress"><i style="width:' + Math.round(irState.idx / d.questions.length * 100) + '%"></i></div></div>' +
+    '<section class="ir-video" aria-label="Interviewer video"><video id="irVideo" src="' + irEsc(src) + '" poster="' + irEsc(poster) + '" autoplay playsinline preload="auto" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" oncontextmenu="return false" draggable="false" style="pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none"></video><div class="ir-videoshield" aria-hidden="true"></div></section>' +
+    '<p class="ir-videohint">Sarah Jenkins asks your question.</p>' +
+    '<p class="ir-question">' + irEsc(q.q) + '</p>' +
+    '<div class="ir-timerrow"><span class="ir-timer" id="irTimer">2:00</span><span class="ir-words" id="irWords">0 words</span></div>' +
+    '<textarea class="ir-answer" id="irAnswer" placeholder="Type your answer here in your own words."></textarea>' +
+    '<button class="ir-btn" id="irSubmitBtn" onclick="IR.submit(false)">Submit answer</button><div id="irAfter"></div>'
+  );
+  var ta = document.getElementById("irAnswer");
+  var qv = document.getElementById("irVideo");
+  if(qv){
+    qv.controls = false;
+    qv.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    qv.addEventListener("click", function(e){ e.preventDefault(); });
+    qv.addEventListener("dblclick", function(e){ e.preventDefault(); });
+    var irLastTime = 0;
+    qv.addEventListener("timeupdate", function(){ if(!qv.seeking) irLastTime = qv.currentTime; });
+    qv.addEventListener("seeking", function(){ if(Math.abs(qv.currentTime - irLastTime) > 0.6){ try{ qv.currentTime = irLastTime; }catch(e){} } });
+    qv.addEventListener("ratechange", function(){ if(qv.playbackRate !== 1) qv.playbackRate = 1; });
+    var irTryPlay = function(){ if(qv.ended) return; var pp = qv.play(); if(pp && pp.catch) pp.catch(function(){}); };
+    qv.addEventListener("pause", function(){ if(!qv.ended) setTimeout(irTryPlay, 60); });
+    irTryPlay();
+    qv.addEventListener("canplay", function(){ if(qv.paused) irTryPlay(); });
+    qv.addEventListener("loadeddata", function(){ if(qv.paused) irTryPlay(); });
+    var irPlayTries = 0;
+    var irPlayWatch = setInterval(function(){
+      irPlayTries++;
+      if(!document.getElementById("irVideo") || irPlayTries > 12){ clearInterval(irPlayWatch); return; }
+      if(qv.paused && !qv.ended) irTryPlay();
+    }, 400);
+  }
+  if(ta){
+    ta.addEventListener("input", function(){
+      var v = ta.value.trim();
+      var w = document.getElementById("irWords");
+      if(w) w.textContent = (v ? v.split(/\s+/).length : 0) + " words";
+    });
+  }
+  irState.timer = setInterval(irTick, 1000);
+}
+function irTick(){
+  irState.seconds = Math.max(0, irState.seconds - 1);
+  var t = document.getElementById("irTimer");
+  if(!t){ irStopTimer(); return; }
+  t.textContent = Math.floor(irState.seconds / 60) + ":" + String(irState.seconds % 60).padStart(2, "0");
+  if(irState.seconds <= 15) t.classList.add("low");
+  if(irState.seconds === 0){ irStopTimer(); IR.submit(true); }
+}
+function irScoreAnswer(q, text){
+  var t = " " + String(text || "").toLowerCase() + " ";
+  var words = t.trim() ? t.trim().split(/\s+/).length : 0;
+  var substance = words >= 90 ? 35 : words >= 60 ? 28 : words >= 40 ? 21 : words >= 25 ? 14 : words >= 12 ? 8 : words > 0 ? 4 : 0;
+  var hits = q.points.map(function(p){ return p.words.some(function(w){ return t.indexOf(w.toLowerCase()) !== -1; }); });
+  var coverage = Math.round(hits.filter(Boolean).length / q.points.length * 45);
+  var sentences = (String(text).match(/[.!?]/g) || []).length;
+  var structure = 0;
+  if(sentences >= 3) structure += 8; else if(sentences >= 2) structure += 5;
+  if(/\b(first|then|because|so|therefore|as a result|for example|in the future|by the end)\b/i.test(text)) structure += 6;
+  if(/\d|percent|people|students|community|team/i.test(text)) structure += 6;
+  return {total: Math.min(100, substance + coverage + structure), words: words, hits: hits};
+}
+function irSummary(){
+  irStopTimer();
+  var d = irData();
+  var scores = d.questions.map(function(q, i){ return irScoreAnswer(q, irState.answers[i] || ""); });
+  var total = Math.round(scores.reduce(function(a, b){ return a + b.total; }, 0) / d.questions.length);
+  var rating = total >= 85 ? "Excellent practice" : total >= 70 ? "Strong practice" : total >= 55 ? "Good foundation" : total >= 40 ? "Keep building" : "A gentle start";
+  var best = 0, weak = 0;
+  scores.forEach(function(s, i){ if(s.total > scores[best].total) best = i; if(s.total < scores[weak].total) weak = i; });
+  var h = '<button class="ir-back" onclick="IR.welcome()">&#8592; Interview Room</button><div class="ir-rule"></div>' +
+    '<section class="ir-scorehero"><div class="ir-eyebrow" style="color:#F3D27A">Your practice summary</div>' +
+    '<div class="ir-ring" style="background:conic-gradient(#E7C65A ' + total + '%,rgba(255,255,255,.16) 0)"><div><b>' + total + '</b><span>out of 100</span></div></div>' +
+    '<div class="ir-rating">' + rating + '</div>' +
+    '<p style="color:#EAF4EC;line-height:1.55">You completed all six " + irEsc(d.short) + " practice questions. Use this guidance to polish your answers and practise again.</p></section>';
+  h += '<div class="ir-card"><h3>Your strengths</h3><p>Your strongest answer was question ' + (best + 1) + '. It showed the clearest substance and covered the most key points.</p>' +
+    '<h3 style="margin-top:16px">Where to grow</h3><p>Question ' + (weak + 1) + ' needs the most care. Add a specific example, name your own actions, and finish with the result or future impact.</p></div>';
+  d.questions.forEach(function(q, i){
+    var s = scores[i];
+    h += '<div class="ir-card ir-feedback"><span class="ir-score">' + s.total + ' out of 100</span><h3>Question ' + (i + 1) + '</h3>' +
+      '<p><b>' + irEsc(q.q) + '</b></p>' +
+      '<p>' + s.words + ' words. ' + (s.total >= 75 ? "This answer is clear and well supported." : s.total >= 55 ? "This is a good start. Add more specific detail to make it memorable." : "This answer needs more substance and clearer examples.") + '</p>' +
+      '<p>' + q.points.map(function(p, j){ return '<span class="ir-tag ' + (s.hits[j] ? "hit" : "miss") + '">' + (s.hits[j] ? "&#10003; " : "&#9675; ") + irEsc(p.label) + '</span>'; }).join("") + '</p>' +
+      '<p><b>What a strong answer includes:</b> ' + irEsc(q.strong) + '</p></div>';
+  });
+  h += '<button class="ir-btn" onclick="IR.start()">Practise again</button>' +
+    '<button class="ir-btn ir-ghost" onclick="IR.close()">Back to ' + irEsc(d.short) + '</button>' +
+    '<p class="ir-small">This score is guidance for practice. It is not an official " + irEsc(d.short) + " decision, and it cannot guarantee selection.</p>';
+  irRender(h);
+}
+window.IR = {
+  open: function(key){
+    if(!isVip()){ STUI.openVip(); return; }
+    irInjectCSS();
+    irState.key = IR_INTERVIEWS[key] ? key : "chevening";
+    var ov = document.getElementById("irOverlay");
+    if(!ov){
+      ov = document.createElement("div");
+      ov.id = "irOverlay";
+      document.body.appendChild(ov);
+    }
+    ov.style.display = "block";
+    document.body.style.overflow = "hidden";
+    irResolveBase(function(){ irWelcome(); });
+  },
+  close: function(){
+    irStopTimer();
+    var ov = document.getElementById("irOverlay");
+    if(ov){ ov.style.display = "none"; ov.innerHTML = ""; }
+    document.body.style.overflow = "";
+  },
+  welcome: function(){ irWelcome(); },
+  start: function(){ irState.idx = 0; irState.answers = []; irQuestion(); },
+  submit: function(auto){
+    if(irState.submitted) return;
+    irState.submitted = true;
+    irStopTimer();
+    var ta = document.getElementById("irAnswer");
+    var v = ta ? ta.value.trim() : "";
+    irState.answers[irState.idx] = v;
+    if(ta) ta.disabled = true;
+    var btn = document.getElementById("irSubmitBtn");
+    if(btn) btn.disabled = true;
+    var d = irData();
+    var last = irState.idx === d.questions.length - 1;
+    var after = document.getElementById("irAfter");
+    if(after){
+      after.innerHTML = '<div class="ir-notice ir-success"><b>Answer received.</b> ' +
+        (auto ? "Your time is complete, and your answer has been saved." : "Well done. Take a breath before you continue.") + '</div>' +
+        '<button class="ir-btn ir-gold" onclick="' + (last ? "IR.summary()" : "IR.next()") + '">' + (last ? "See my score" : "Next question") + '</button>';
+      after.scrollIntoView({behavior: "smooth", block: "center"});
+    }
+  },
+  next: function(){ irState.idx++; irQuestion(); },
+  summary: function(){ irSummary(); }
+};
+irInjectCSS();
+
 })();
 </script>
 
