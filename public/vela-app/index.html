@@ -506,8 +506,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.27";
-var APP_VERSION_CODE = 28;
+var APP_VERSION = "1.28";
+var APP_VERSION_CODE = 29;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -7120,6 +7120,13 @@ function renderProfile(){
   h += '<div class="prowlist">';
   /* Wallet (Vela 1.6, Wisdom 2026-12-07): its own row directly
      above Settings; the wallet lives only on its own page now. */
+  /* Admin dashboard (TEST BUILD ONLY, Wisdom 2026-12-10): one new
+     row, visible only when the signed-in account is the admin
+     email. Every other user never sees it: the row is rendered
+     only inside this isAdmin() check, and openAdmin() refuses
+     anyone else too. It opens the admin portal bundled in this
+     test app. Nothing else on this screen is changed. */
+  if(isAdmin()) h += prow2("Admin dashboard", '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z\"/><path d=\"M9 12l2 2 4-4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg>', "STUI.openAdmin()");
   if(signedIn) h += prow2("Wallet", wallet, "STUI.openWallet()");
   h += prow2("Settings", gear, "STUI.openSettings()");
   h += prow2("Notifications", bell, "STUI.openNotices()");
@@ -7135,7 +7142,7 @@ function renderProfile(){
   if(signedIn){
     h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
   }
-  h += '<p class="verline">Vela version 1.27</p>';
+  h += '<p class="verline">Vela version 1.28</p>';
   return h;
 }
 /* SETTINGS screen, locked 2026-12-05 ~11:57 WAT (reference
@@ -7455,7 +7462,7 @@ function renderAbout(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 About Vela</button>';
   h += '<div class="backdiv"></div>';
   h += '<img class="authmark" src="' + VELA_WORDMARK + '" alt="Vela">';
-  h += '<p class="helptext">Vela version 1.27</p>';
+  h += '<p class="helptext">Vela version 1.28</p>';
   h += '<p class="helptext">Vela means sail in Latin. Your journey to study abroad.</p>';
   h += '<p class="helptext">Vela lists fully funded and partially funded masters scholarships that Nigerians can apply for.</p>';
   h += '<p class="helptext">Every scholarship fact is checked against its official page.</p>';
@@ -8616,6 +8623,27 @@ window.STUI = {
   tplZoomReset: function(){ tplSetZoom(TPL_ZOOM_MIN); },
   openProfile: function(){ state.view = "profile"; state.detail = null; state.upDetail = null; state.backTo = null; render(); window.scrollTo(0,0); recheckPlanFromServer(); },
   openWallet: function(){ state.view = "wallet"; state.detail = null; state.upDetail = null; state.backTo = null; state.mktFilter = null; state.wdOpen = false; state.wdAutoShown = false; state.wdError = ""; state.wdSaving = false; state.pinMode = null; state.pinError = ""; state.pinSaving = false; render(); window.scrollTo(0,0); fetchWallet(); fetchMyCode(); fetchMktDash(); fetchReferralNotices(); },
+  /* Admin dashboard (TEST BUILD ONLY, Wisdom 2026-12-10): opens
+     the admin portal bundled in this test app. Gated twice: the
+     row only renders when isAdmin(), and this function refuses
+     anyone else. Nothing else in the app is changed. */
+  openAdmin: function(){
+    /* Admin dashboard (TEST BUILD ONLY, Wisdom 2026-12-10): opens
+       the admin portal bundled in this test app. Gated three
+       ways: the row only renders when isAdmin(), this function
+       refuses anyone else, and the admin page itself checks the
+       stored signed-in email again before it loads anything.
+       The signed-in email and the current sign-in token are
+       stored only on this phone, for the admin page to prove
+       the call comes from the admin account. */
+    if(!isAdmin()) return;
+    var em = (state.profile && state.profile.email) || "";
+    try{ window.localStorage.setItem("vela_admin_email_v1", em); }catch(e){}
+    ensureUserToken().then(function(tok){
+      try{ window.localStorage.setItem("vela_admin_jwt_v1", tok || ""); }catch(e){}
+      window.location.href = "admin/index.html";
+    });
+  },
   /* Marketer people page (Vela 1.18, Wisdom 2026-12-08):
      opens from the "People you brought" card, marketers only.
      The filter picks which list is open on that page:
