@@ -1,0 +1,29 @@
+name: Vela 1.37 clean one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-137-clean-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/1556421329729432/b9lw4jg7luzmvexeuwku7zaz/vela-1.37-clean-push-bundle.zip"
+          echo "c0a9e1250f83c134bef57a05b4eace76a9842782b26fcb8e271f842f0c2cc08d  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+          echo "24f70c07ba24659cc0d963b678cdeca018b6574245e1eb473b551a93ee9d6685  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.37"' public/vela-app/index.html
+          grep -q '"versionCode": 38' public/downloads/vela-version.json
+      - name: Commit Vela 1.37 and remove workflow
+        run: |
+          rm .github/workflows/vela-137-clean-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/downloads/vela.apk public/downloads/vela-version.json .github/workflows/vela-137-clean-push.yml
+          git status --short
+          git commit -m "Vela 1.37: black Interview Prep text and submit gate"
+          git push
