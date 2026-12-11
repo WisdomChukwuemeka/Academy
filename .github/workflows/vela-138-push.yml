@@ -1,0 +1,30 @@
+name: Vela 1.38 merged customer care one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-138-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/1711939163939595/qrgc7g9dvbb6plplzf5f8i9m/vela-1.38-push-bundle.zip"
+          echo "0ae4437a23d9ff5af1f23fba5e2544c6d27ef99b4a60feff0964d371d90e95e3  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+          echo "0f609645cb12158878d40b220fe41787b46b40ecdbd94d867fd3dcf0b161a06c  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.38"' public/vela-app/index.html
+          grep -q '"versionCode": 39' public/downloads/vela-version.json
+          grep -q 'Chat customer care' public/vela-app/index.html
+      - name: Commit Vela 1.38 and remove workflow
+        run: |
+          rm .github/workflows/vela-138-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/downloads/vela.apk public/downloads/vela-version.json .github/workflows/vela-138-push.yml
+          git status --short
+          git commit -m "Vela 1.38: merged Chat customer care, same template manager side"
+          git push
