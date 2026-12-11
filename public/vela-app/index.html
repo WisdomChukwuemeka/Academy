@@ -506,8 +506,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.29";
-var APP_VERSION_CODE = 30;
+var APP_VERSION = "1.30";
+var APP_VERSION_CODE = 31;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -7142,7 +7142,7 @@ function renderProfile(){
   if(signedIn){
     h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
   }
-  h += '<p class="verline">Vela version 1.29</p>';
+  h += '<p class="verline">Vela version 1.30</p>';
   return h;
 }
 /* SETTINGS screen, locked 2026-12-05 ~11:57 WAT (reference
@@ -7462,7 +7462,7 @@ function renderAbout(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 About Vela</button>';
   h += '<div class="backdiv"></div>';
   h += '<img class="authmark" src="' + VELA_WORDMARK + '" alt="Vela">';
-  h += '<p class="helptext">Vela version 1.29</p>';
+  h += '<p class="helptext">Vela version 1.30</p>';
   h += '<p class="helptext">Vela means sail in Latin. Your journey to study abroad.</p>';
   h += '<p class="helptext">Vela lists fully funded and partially funded masters scholarships that Nigerians can apply for.</p>';
   h += '<p class="helptext">Every scholarship fact is checked against its official page.</p>';
@@ -8465,6 +8465,7 @@ function detailInterviewPrepHTML(id){
 }
 function renderInterviewPrep(){
   if(!isVip()) return renderVip();
+  if(state.interviewRooms) return renderInterviewRooms();
   var h = "";
   var slug = state.interviewSlug;
   if(slug){
@@ -8486,14 +8487,13 @@ function renderInterviewPrep(){
     } else {
       h += '<p class="hint">This scholarship has no interview stage. Use these prompts to prepare your written application, and a short video presentation if you are asked for one. They are practice prompts based on the official criteria, not official questions.</p>';
     }
-    if(IR_INTERVIEWS[slug]) h += interviewRoomEntryHTML(slug);
     return h;
   }
   h += '<button class="backbtn detailback" onclick="STUI.openVip()">\u2190 Interview Prep</button>';
   h += '<div class="backdiv"></div>';
   h += '<h2 class="sectiontitle">Interview Prep</h2>';
   h += '<p class="helptext">Pick a scholarship to see how its interview works, the likely questions, and a model answer for each one. For scholarships with no interview, you will see written application prep instead.</p>';
-  h += interviewRoomEntryHTML("chevening") + interviewRoomEntryHTML("commonwealth-shared") + interviewRoomEntryHTML("mastercard");
+  h += interviewRoomsButtonHTML();
   for(var j=0;j<INTERVIEW_PREP.length;j++){
     var e = INTERVIEW_PREP[j];
     h += '<div class="card" onclick="STUI.openInterviewPrepFor(\'' + escJS(e.key) + '\')">';
@@ -8744,8 +8744,10 @@ window.STUI = {
     toast("Added to your pipeline.");
   },
   openCvBuilder: function(){ if(!isVip()){ STUI.openVip(); return; } if(isMarketerDemo() && !state.profile.isVip){ toast("Templates are not part of marketer demo access."); return; } state.view = "cvbuilder"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
-  openInterviewPrep: function(){ if(!isVip()){ STUI.openVip(); return; } state.view = "interviewprep"; state.detail = null; state.upDetail = null; state.interviewSlug = null; state.interviewFrom = null; render(); window.scrollTo(0,0); },
-  openInterviewPrepFor: function(key, fromId){ if(!isVip()){ STUI.openVip(); return; } state.view = "interviewprep"; state.detail = null; state.upDetail = null; state.interviewSlug = String(key || ""); state.interviewFrom = fromId || null; render(); window.scrollTo(0,0); },
+  openInterviewPrep: function(){ if(!isVip()){ STUI.openVip(); return; } state.view = "interviewprep"; state.detail = null; state.upDetail = null; state.interviewSlug = null; state.interviewFrom = null; state.interviewRooms = false; state.irSearch = ""; render(); window.scrollTo(0,0); },
+  openInterviewRooms: function(){ if(!isVip()){ STUI.openVip(); return; } state.view = "interviewprep"; state.detail = null; state.upDetail = null; state.interviewSlug = null; state.interviewFrom = null; state.interviewRooms = true; state.irSearch = ""; render(); window.scrollTo(0,0); },
+  irSearchInput: function(v){ state.irSearch = String(v || ""); var el = document.getElementById("irRoomsList"); if(el) el.innerHTML = interviewRoomsListHTML(state.irSearch); },
+  openInterviewPrepFor: function(key, fromId){ if(!isVip()){ STUI.openVip(); return; } state.view = "interviewprep"; state.detail = null; state.upDetail = null; state.interviewSlug = String(key || ""); state.interviewFrom = fromId || null; state.interviewRooms = false; render(); window.scrollTo(0,0); },
   /* VIP comparison (live 1.25, 2026-12-10, Wisdom): strict VIP
      gating on every entry point. Free and Premium only users
      see the VIP screen, never the picker or the table. */
@@ -11160,6 +11162,55 @@ function interviewRoomEntryHTML(key){
     '<button class="ir-btn ir-gold" onclick="IR.open(\'' + key + '\')">Enter Interview Room</button>' +
     '<p class="ir-entry-note">' + irEsc(d.note) + '</p></section>';
 }
+/* Interview Rooms page (LIVE 1.30, 2026-12-11, Wisdom): one
+   button inside Interview Prep opens this page. The individual
+   rooms are not listed in Interview Prep. Search filters the
+   scholarships that have an Interview Room by name as he types.
+   The list is built from IR_INTERVIEWS, so a future set appears
+   here automatically when it is added. */
+function interviewRoomsButtonHTML(){
+  return '<section class="ir-entry"><div class="ir-entry-eyebrow">Vela VIP</div>' +
+    '<h3 class="ir-entry-title">Interview Rooms</h3>' +
+    '<p class="ir-entry-sub">Practise with Sarah Jenkins in a mock interview room for your scholarship. Search for your scholarship by name and enter its room.</p>' +
+    '<div class="ir-chips"><span class="ir-chip">6 questions</span><span class="ir-chip">2 minutes each</span><span class="ir-chip">Instant feedback</span></div>' +
+    '<button class="ir-btn ir-gold" onclick="STUI.openInterviewRooms()">Open Interview Rooms</button></section>';
+}
+function interviewRoomsListHTML(query){
+  var q = String(query || "").trim().toLowerCase();
+  var h = "";
+  var shown = 0;
+  for(var key in IR_INTERVIEWS){
+    if(!Object.prototype.hasOwnProperty.call(IR_INTERVIEWS, key)) continue;
+    var d = IR_INTERVIEWS[key];
+    var hay = (d.name + " " + (d.short || "") + " " + (d.subtitle || "")).toLowerCase();
+    if(q && hay.indexOf(q) === -1) continue;
+    shown++;
+    h += '<section class="ir-entry"><div class="ir-entry-eyebrow">Vela VIP</div>' +
+      '<h3 class="ir-entry-title">' + irEsc(d.name) + '</h3>' +
+      '<p class="ir-entry-sub">' + irEsc(d.subtitle) + '. Watch each question, type your answer, and receive a clear score with guidance.</p>' +
+      '<div class="ir-chips"><span class="ir-chip">6 questions</span><span class="ir-chip">2 minutes each</span><span class="ir-chip">Instant feedback</span></div>' +
+      '<button class="ir-btn ir-gold" onclick="IR.open(\'' + key + '\')">Enter Interview Room</button>' +
+      '<p class="ir-entry-note">' + irEsc(d.note) + '</p></section>';
+  }
+  if(!shown){
+    h += '<div class="ir-nomatch"><h3>No interview room found</h3>' +
+      '<p>No interview room matches your search. Check the spelling or try another scholarship name.</p></div>';
+  }
+  return h;
+}
+function renderInterviewRooms(){
+  if(!isVip()) return renderVip();
+  irInjectCSS();
+  var h = "";
+  h += '<button class="backbtn detailback" onclick="STUI.openInterviewPrep()">\u2190 Interview Prep</button>';
+  h += '<div class="backdiv"></div>';
+  h += '<h2 class="sectiontitle">Interview Rooms</h2>';
+  h += '<p class="helptext">Search for your scholarship by name, then enter its interview room to practise with Sarah Jenkins.</p>';
+  h += '<div class="ir-searchwrap"><label class="ir-searchlabel" for="irSearchBox">Search by scholarship name</label>' +
+    '<input id="irSearchBox" class="ir-search" type="search" placeholder="Search scholarships" autocomplete="off" value="' + esc(state.irSearch || "") + '" oninput="STUI.irSearchInput(this.value)"></div>';
+  h += '<div id="irRoomsList">' + interviewRoomsListHTML(state.irSearch || "") + '</div>';
+  return h;
+}
 function irInjectCSS(){
   if(document.getElementById("ir-style")) return;
   var st = document.createElement("style");
@@ -11232,7 +11283,14 @@ function irInjectCSS(){
   ".ir-tag{display:inline-block;background:#F1EFE9;border:1px solid #E3E0D8;border-radius:999px;padding:5px 9px;margin:3px 3px 0 0;font-size:13px;color:#4B5563}" +
   ".ir-tag.hit{background:#EAF4EC;color:#14532D;border-color:#B9D8C2}" +
   ".ir-tag.miss{background:#FFF8E1;color:#7A5A00;border-color:#E7C65A}" +
-  ".ir-small{font-size:13px;color:#6B7280;line-height:1.5}";
+  ".ir-small{font-size:13px;color:#6B7280;line-height:1.5}" +
+  ".ir-searchwrap{margin:14px 0 4px}" +
+  ".ir-searchlabel{display:block;font-weight:800;color:#14532D;margin:0 0 8px;font-size:15px}" +
+  ".ir-search{width:100%;box-sizing:border-box;border:2px solid #D8D5CC;border-radius:14px;padding:15px 16px;font:inherit;font-size:17px;background:#fff;outline:none;color:#1F2937}" +
+  ".ir-search:focus{border-color:#C9A227;box-shadow:0 0 0 4px rgba(201,162,39,.18)}" +
+  ".ir-nomatch{background:#fff;border:1px solid #EAE7DE;border-radius:18px;padding:22px 18px;margin:14px 0;text-align:center;box-shadow:0 5px 18px rgba(20,40,25,.07)}" +
+  ".ir-nomatch h3{color:#14532D;margin:0 0 8px;font-size:20px}" +
+  ".ir-nomatch p{color:#4B5563;line-height:1.55;margin:0}";
   document.head.appendChild(st);
 }
 function irResolveBase(done){
