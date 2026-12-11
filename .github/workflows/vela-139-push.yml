@@ -1,0 +1,31 @@
+name: Vela 1.39 dark mode contrast one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-139-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/1106398569097293/1nj1131a6aik7sy1tsf9zmlu/vela-1.39-push-bundle.zip"
+          echo "6c4502ff9ff2fdae50b84b58d11833ae5a1a63835e25b249d11b9c9cb390d4fa  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+          echo "63e6dc14b034bb91e16b8d2f0d1a3693815e6476684879daff0a0fc34bf0a70b  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.39"' public/vela-app/index.html
+          grep -q '"versionCode": 40' public/downloads/vela-version.json
+          grep -q 'Chat customer care' public/vela-app/index.html
+          grep -q 'Dark contrast fix' public/vela-app/index.html
+      - name: Commit Vela 1.39 and remove workflow
+        run: |
+          rm .github/workflows/vela-139-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/downloads/vela.apk public/downloads/vela-version.json .github/workflows/vela-139-push.yml
+          git status --short
+          git commit -m "Vela 1.39: dark mode white text, Saved overlap fix"
+          git push
