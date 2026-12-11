@@ -1,0 +1,26 @@
+name: Vela 1.36 one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-136-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/1162956332983260/uz4yqzrt142f5rmedlfm50xa/vela-1.36-push-bundle.zip"
+          echo "90b86e7bf8f2b3701d31006e4882fe9cb91581c3c2d93bcc782e69a75f7e3e20  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+      - name: Commit Vela 1.36 and remove workflow
+        run: |
+          rm .github/workflows/vela-136-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/downloads/vela.apk public/downloads/vela-version.json public/vela-app/mock-interview/erasmus-mundus .github/workflows/vela-136-push.yml
+          git status --short
+          git commit -m "Vela 1.36: Erasmus Mundus Interview Room"
+          git push
