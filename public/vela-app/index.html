@@ -704,8 +704,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.39";
-var APP_VERSION_CODE = 40;
+var APP_VERSION = "1.40";
+var APP_VERSION_CODE = 41;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -12957,14 +12957,28 @@ function irInjectCSS(){
   document.head.appendChild(st);
 }
 function irResolveBase(done){
-  if(irState.base){ done(irState.base); return; }
-  if(window.__IR_VIDEO_BASE){ irState.base = window.__IR_VIDEO_BASE; done(irState.base); return; }
+  if(irState.base){ if(done) done(irState.base); return; }
+  if(window.__IR_VIDEO_BASE){ irState.base = window.__IR_VIDEO_BASE; if(done) done(irState.base); return; }
+  /* White flash fix (Wisdom 2026-12-12): the probe runs in the
+     background while the welcome screen is already showing.
+     Callers that need the base queue here and share one probe. */
+  irState.baseWaiters = irState.baseWaiters || [];
+  if(done) irState.baseWaiters.push(done);
+  if(irState.baseProbing) return;
+  irState.baseProbing = true;
   var candidates = ["mock-interview/", "assets/mock-interview/", "https://www.scippra.com/vela-app/mock-interview/"];
   var i = 0;
+  function finish(base){
+    irState.base = base;
+    irState.baseProbing = false;
+    var waiters = irState.baseWaiters || [];
+    irState.baseWaiters = [];
+    waiters.forEach(function(cb){ cb(base); });
+  }
   function probe(){
-    if(i >= candidates.length){ irState.base = candidates[0]; done(irState.base); return; }
+    if(i >= candidates.length){ finish(candidates[0]); return; }
     var img = new Image();
-    img.onload = function(){ irState.base = candidates[i]; done(irState.base); };
+    img.onload = function(){ finish(candidates[i]); };
     img.onerror = function(){ i++; probe(); };
     img.src = candidates[i] + "chevening/q1-v3.jpg";
   }
@@ -13117,9 +13131,17 @@ window.IR = {
       ov.id = "irOverlay";
       document.body.appendChild(ov);
     }
+    /* White flash fix (Wisdom 2026-12-12): paint the overlay in
+       the current theme and draw the welcome screen at once.
+       The video base probe runs behind it, so there is never a
+       blank white screen while it finishes. */
+    var dark = document.documentElement.classList.contains("theme-dark");
+    ov.style.background = dark ? "#0A1510" : "#FFFFFF";
+    ov.style.color = dark ? "#FFFFFF" : "#1F2937";
     ov.style.display = "block";
     document.body.style.overflow = "hidden";
-    irResolveBase(function(){ irWelcome(); });
+    irWelcome();
+    irResolveBase(null);
   },
   close: function(){
     irStopTimer();
@@ -13128,7 +13150,14 @@ window.IR = {
     document.body.style.overflow = "";
   },
   welcome: function(){ irWelcome(); },
-  start: function(){ irState.idx = 0; irState.answers = []; irQuestion(); },
+  start: function(){
+    irState.idx = 0; irState.answers = [];
+    if(irState.base){ irQuestion(); return; }
+    irResolveBase(function(){
+      var ov = document.getElementById("irOverlay");
+      if(ov && ov.style.display !== "none") irQuestion();
+    });
+  },
   submit: function(auto){
     if(irState.submitted) return;
     var ta = document.getElementById("irAnswer");
