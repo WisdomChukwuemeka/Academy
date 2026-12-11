@@ -538,8 +538,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.32";
-var APP_VERSION_CODE = 33;
+var APP_VERSION = "1.33";
+var APP_VERSION_CODE = 34;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -3578,15 +3578,37 @@ function isAdmin(){ return !!(state.signedIn && state.profile && state.profile.e
    count this account as free, and it unlocks nothing behind the
    scenes, admin stays keyed on isAdmin() alone. */
 function isMarketerDemo(){ return !!(state.profile && state.profile.isMarketerDemo); }
-function isPremium(){ return !!(state.profile && (state.profile.isPremium || state.profile.isMarketerDemo)) || isAdmin(); }
-function isVip(){ return !!(state.profile && (state.profile.isVip || state.profile.isMarketerDemo)) || isAdmin(); }
+/* Manager Premium and VIP access (Vela 1.33, Wisdom 2026-12-11):
+   an approved manager automatically has Premium and VIP access.
+   Wisdom can lock only Premium, only VIP, or both from his admin
+   dashboard without removing the manager. The wallet reply carries
+   manager_premium_access and manager_vip_access, already worked
+   out on the server from the lock columns. Paid plans stay
+   separate: locking manager access never removes a plan she paid
+   for herself, and her manager dashboard, support and mark paid
+   keep working with one or both locked. */
+function isManagerPremium(){ return !!(state.profile && state.profile.isManager && state.profile.managerPremiumAccess); }
+function isManagerVip(){ return !!(state.profile && state.profile.isManager && state.profile.managerVipAccess); }
+/* Marketer Premium and VIP access (Vela 1.33, Wisdom
+   2026-12-11): just like the manager, an approved marketer
+   has demo Premium and VIP access by default, and Wisdom
+   can lock only Premium, only VIP, or both from admin,
+   without removing marketer status, code, wallet or sales
+   target. The wallet reply carries marketer_premium_access
+   and marketer_vip_access. Paid personal plans stay
+   separate. Templates stay excluded from marketer demo
+   access exactly as before. */
+function isMarketerPremium(){ return !!(state.profile && state.profile.isMarketerDemo && state.profile.marketerPremiumAccess); }
+function isMarketerVip(){ return !!(state.profile && state.profile.isMarketerDemo && state.profile.marketerVipAccess); }
+function isPremium(){ return !!(state.profile && (state.profile.isPremium || isMarketerPremium() || isManagerPremium())) || isAdmin(); }
+function isVip(){ return !!(state.profile && (state.profile.isVip || isMarketerVip() || isManagerVip())) || isAdmin(); }
 /* Paid only (LIVE 1.27, 2026-12-10, Wisdom): templates are EXCLUDED
    from marketer demo access. A marketer never sees a template, so
    the template gates below check the paid flag, never the demo flag.
    Admin keeps access through isAdmin(), as always. */
 function isPremiumPaid(){ return !!(state.profile && state.profile.isPremium) || isAdmin(); }
 function isVipPaid(){ return !!(state.profile && state.profile.isVip) || isAdmin(); }
-function canSeeTemplates(){ return isPremiumPaid(); }
+function canSeeTemplates(){ return isPremiumPaid() || isManagerPremium(); }
 function sbOn(){ return SB_URL.indexOf("https://") === 0 && SB_KEY && SB_KEY.indexOf("__VELA") !== 0 && SB_KEY.length > 20; }
 
 /* SUPERSEDED by the Email CODES comment below (Vela 1.11,
@@ -3867,6 +3889,10 @@ var state = {
 };
 (function(){ var d = LS.get("vela_device_v1"); if(!d){ d = "d" + Math.random().toString(16).slice(2,10) + Date.now().toString(16).slice(-6); LS.set("vela_device_v1", d); } state.deviceId = d; })();
 if(state.profile && typeof state.profile.isManager !== "boolean") state.profile.isManager = false;
+if(state.profile && typeof state.profile.managerPremiumAccess !== "boolean") state.profile.managerPremiumAccess = false;
+if(state.profile && typeof state.profile.managerVipAccess !== "boolean") state.profile.managerVipAccess = false;
+if(state.profile && typeof state.profile.marketerPremiumAccess !== "boolean") state.profile.marketerPremiumAccess = !!state.profile.isMarketerDemo;
+if(state.profile && typeof state.profile.marketerVipAccess !== "boolean") state.profile.marketerVipAccess = !!state.profile.isMarketerDemo;
 /* First screen on a fresh install is Register. After Register comes
    Enter your code (type the 6 digit code from the email), then
    Sign in. A signed out person who already registered goes straight
@@ -5920,7 +5946,11 @@ function fetchWallet(){
       /* Marketer demo (LIVE 1.27): the wallet reply is the source of
          the demo flag, so opening the wallet syncs it too. */
       if(state.profile) state.profile.isMarketerDemo = !!j.is_marketer;
+      if(state.profile) state.profile.marketerPremiumAccess = !!j.marketer_premium_access;
+      if(state.profile) state.profile.marketerVipAccess = !!j.marketer_vip_access;
       if(state.profile) state.profile.isManager = !!j.is_manager;
+      if(state.profile) state.profile.managerPremiumAccess = !!j.manager_premium_access;
+      if(state.profile) state.profile.managerVipAccess = !!j.manager_vip_access;
     }
     else state.walletState = "error";
     /* Marketer (Vela 1.18): the wallet reply says whether this
@@ -6119,6 +6149,11 @@ function mgrMarketersHTML(d){
     h += mgrKV("Commission owed", mgrMoney(m.commission_owed_kobo));
     h += mgrKV("Wallet balance", mgrMoney(m.wallet_balance_kobo));
     if(+m.pending_withdrawal_kobo > 0) h += mgrKV("Withdrawal waiting", mgrMoney(m.pending_withdrawal_kobo));
+    if(m.marketer_target && m.marketer_target.enabled){
+      var mt = m.marketer_target;
+      h += mgrKV("Sales target", (+mt.progress || 0) + " of " + (+mt.target || 0) + (mt.period === "week" ? " this week" : " this month"));
+      h += mgrKV("Withdrawals", mt.locked ? ("Locked, needs " + (+mt.unlock_needed || 0) + " more sales") : "Open");
+    }
     h += "</div>";
   }
   return h;
@@ -7291,12 +7326,16 @@ function walletHTML(){
   }
   var w = state.wallet;
   var bal = walletBalanceNaira(w);
+  var targetLocked = !!(w.is_marketer && w.marketer_target && w.marketer_target.locked);
   h += '<p class="refbalance">' + fmtNaira(bal) + "</p>";
   if(w.pending_withdrawal){
     var pw2 = w.pending_withdrawal;
     var pamt = (typeof pw2.amount_naira === "number") ? pw2.amount_naira : ((typeof pw2.amount_kobo === "number") ? pw2.amount_kobo / 100 : 0);
     h += '<button class="btn apply block" disabled>Withdraw</button>';
     h += '<p class="helptext">Withdrawal requested: ' + fmtNaira(pamt) + (pw2.bank_name ? " to " + esc(pw2.bank_name) : "") + ". Status: waiting. Request sent. The admin will credit your account.</p>";
+  } else if(targetLocked){
+    h += '<button class="btn apply block" disabled>Withdraw</button>';
+    h += '<p class="helptext">Withdrawals are locked. You missed your sales target. Make ' + (+w.marketer_target.unlock_needed || 0) + ((+w.marketer_target.unlock_needed === 1) ? " more sale" : " more sales") + ' to unlock withdrawals.</p>';
   } else if(bal >= walletMinNaira()){
     h += '<button class="btn apply block" onclick="STUI.openWithdraw()">Withdraw</button>';
   } else {
@@ -7309,6 +7348,30 @@ function walletHTML(){
    only here, reached from the Wallet row above Settings on the
    Profile screen. The amount card, the referral code (just the
    code and Copy) and the withdrawal PIN setup. */
+
+/* Marketer sales target (Vela 1.33, Wisdom 2026-12-11): the
+   wallet shows the target Wisdom set, progress in the
+   current week or month, when the period ends, and the
+   locked message when a missed target locks withdrawals.
+   Nothing shows when no target is set. */
+function marketerTargetHTML(){
+  var w = state.wallet || {};
+  var t = w.marketer_target;
+  if(!w.is_marketer || !t || !t.enabled) return "";
+  var periodWord = t.period === "week" ? "this week" : "this month";
+  var h = '<div class="card" data-target="1" style="cursor:default">';
+  h += "<h2>Sales target</h2>";
+  if(t.locked){
+    h += '<p class="uni">Withdrawals are locked. You missed your sales target.</p>';
+    h += '<p class="helptext">Make ' + (+t.unlock_needed || 0) + ((+t.unlock_needed === 1) ? " more sale" : " more sales") + ' to unlock withdrawals. New sales first count toward the missed target, then toward ' + periodWord + '.</p>';
+  } else {
+    h += '<p class="uni">' + (+t.progress || 0) + " of " + (+t.target || 0) + " sales " + periodWord + "</p>";
+    if(+t.remaining > 0) h += '<p class="helptext">' + (+t.remaining) + ((+t.remaining === 1) ? " more sale" : " more sales") + ' to reach your target.</p>';
+    else h += '<p class="helptext">Target reached. Well done.</p>';
+  }
+  if(t.period_end) h += '<p class="helptext">This period ends ' + esc(fmtDate(String(t.period_end).slice(0, 10))) + '.</p>';
+  return h + "</div>";
+}
 function renderWallet(){
   var h = "";
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 Wallet</button>';
@@ -7349,6 +7412,7 @@ function renderWallet(){
       h += '<div class="rowbtns"><button class="btn apply" onclick="STUI.copyMktCode()">Copy code</button></div>';
     }
     h += "</div>";
+    h += marketerTargetHTML();
     h += mktDashHTML();
   }
   h += pinSetupHTML();
@@ -7551,7 +7615,12 @@ function renderProfile(){
     if(state.profile.isManager) h += '<p><span class="fundbadge"><span class="star">\u2726</span>Manager</span></p>';
     /* Marketer demo (LIVE 1.27): say so plainly on the profile, so
        a demo account is never mistaken for a paying VIP account. */
-    if(!isAdmin() && state.profile.isMarketerDemo && !state.profile.isPremium && !state.profile.isVip) h += '<p class="helptext">Marketer demo access: all Premium and VIP features except templates are unlocked for selling Vela. This account has not paid for Premium or VIP.</p>';
+    if(!isAdmin() && state.profile.isMarketerDemo && !state.profile.isPremium && !state.profile.isVip){
+      var demoParts = [];
+      if(isMarketerPremium()) demoParts.push("Premium");
+      if(isMarketerVip()) demoParts.push("VIP");
+      if(demoParts.length) h += '<p class="helptext">Marketer demo access: ' + demoParts.join(" and ") + ' features except templates are unlocked for selling Vela. This account has not paid for Premium or VIP.</p>';
+    }
   }
   h += "</div>";
   /* 1.16 (Wisdom 2026-12-07 ~21:44 WAT): the Go Premium benefits
@@ -8311,14 +8380,22 @@ function syncMarketerDemo(){
   if(!state.signedIn || !state.profile || !state.profile.email) return Promise.resolve(false);
   if(!sbOn() || !isOnline()) return Promise.resolve(false);
   return callReferralAuthed({action: "wallet"}).then(function(j){
-    var demo = !!(j && j.ok && j.is_marketer);
-    if(!state.profile) return false;
-    if(j && j.ok && state.profile && !!state.profile.isManager !== !!j.is_manager){
-      state.profile.isManager = !!j.is_manager;
-      saveState(); render();
-    }
-    if(!!state.profile.isMarketerDemo === demo) return demo;
+    if(!j || !j.ok || !state.profile) return false;
+    var demo = !!j.is_marketer;
+    var changed =
+      !!state.profile.isMarketerDemo !== demo ||
+      !!state.profile.marketerPremiumAccess !== !!j.marketer_premium_access ||
+      !!state.profile.marketerVipAccess !== !!j.marketer_vip_access ||
+      !!state.profile.isManager !== !!j.is_manager ||
+      !!state.profile.managerPremiumAccess !== !!j.manager_premium_access ||
+      !!state.profile.managerVipAccess !== !!j.manager_vip_access;
+    if(!changed) return demo;
     state.profile.isMarketerDemo = demo;
+    state.profile.marketerPremiumAccess = !!j.marketer_premium_access;
+    state.profile.marketerVipAccess = !!j.marketer_vip_access;
+    state.profile.isManager = !!j.is_manager;
+    state.profile.managerPremiumAccess = !!j.manager_premium_access;
+    state.profile.managerVipAccess = !!j.manager_vip_access;
     saveState(); render();
     return demo;
   }).catch(function(){ return false; });
@@ -8586,7 +8663,7 @@ function renderVip(){
   h += vipCardHTML();
   h += '<p class="helptext">VIP opens everything Premium opens, plus the seven extras above. Pay once, keep it.</p>';
   if(isVip()){
-    h += '<p class="helptext">' + (isAdmin() ? "Admin access: all VIP features unlocked." : (isMarketerDemo() && !state.profile.isVip ? "Marketer demo access: VIP features except templates unlocked for selling Vela." : "You have Vela VIP. Thank you.")) + '</p>';
+    h += '<p class="helptext">' + (isAdmin() ? "Admin access: all VIP features unlocked." : (isManagerVip() && !state.profile.isVip ? "Manager access: VIP features unlocked." : (isMarketerVip() && !state.profile.isVip ? "Marketer demo access: VIP features except templates unlocked for selling Vela." : "You have Vela VIP. Thank you."))) + '</p>';
     if(state.profile && state.profile.vipPaidAt) h += '<p class="helptext">Paid on ' + esc(fmtDate(String(state.profile.vipPaidAt).slice(0, 10))) + '.</p>';
     h += '<p class="helptext">Pay once, keep it.</p>';
     var star2 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.7l5.9-.9z"/></svg>';
@@ -8680,7 +8757,7 @@ function renderCvBuilder(){
   /* Templates excluded from marketer demo access (LIVE 1.27,
      2026-12-10, Wisdom): the builder hands out the CV and statement
      templates, so a demo account never opens it. */
-  if(isMarketerDemo() && !state.profile.isVip) return renderVip();
+  if(isMarketerDemo() && !state.profile.isVip && !isManagerVip() && !isManagerPremium()) return renderVip();
   var d = state.cvDraft || {};
   var step = d.step || 1;
   var h = "";
@@ -9008,7 +9085,7 @@ function renderPremium(){
   }
   if(isPremium()){
     h += premCardHTML();
-    h += '<p class="helptext">' + (isMarketerDemo() && !state.profile.isPremium ? "Marketer demo access: Premium features except templates unlocked for selling Vela." : "You have Vela Premium. Thank you.") + '</p>';
+    h += '<p class="helptext">' + (isManagerPremium() && !state.profile.isPremium ? "Manager access: Premium features and templates unlocked." : (isMarketerPremium() && !state.profile.isPremium ? "Marketer demo access: Premium features except templates unlocked for selling Vela." : "You have Vela Premium. Thank you.")) + '</p>';
     /* Vela 1.18: the payment result message shows here too, so a
        person who just paid sees "Payment successful, Premium
        activated" on this screen, not only in the toast. The
@@ -9236,7 +9313,7 @@ window.STUI = {
     callPipelineAuthed({action: "upsert", scholarship_id: id, scholarship_name: s.name, status: "started"});
     toast("Added to your pipeline.");
   },
-  openCvBuilder: function(){ if(!isVip()){ STUI.openVip(); return; } if(isMarketerDemo() && !state.profile.isVip){ toast("Templates are not part of marketer demo access."); return; } state.view = "cvbuilder"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
+  openCvBuilder: function(){ if(!isVip()){ STUI.openVip(); return; } if(isMarketerDemo() && !state.profile.isVip && !isManagerVip() && !isManagerPremium()){ toast("Templates are not part of marketer demo access."); return; } state.view = "cvbuilder"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
   openInterviewPrep: function(){ if(!isVip()){ STUI.openVip(); return; } state.view = "interviewprep"; state.detail = null; state.upDetail = null; state.interviewSlug = null; state.interviewFrom = null; state.interviewRooms = false; state.irSearch = ""; render(); window.scrollTo(0,0); },
   openInterviewRooms: function(){ if(!isVip()){ STUI.openVip(); return; } state.view = "interviewprep"; state.detail = null; state.upDetail = null; state.interviewSlug = null; state.interviewFrom = null; state.interviewRooms = true; state.irSearch = ""; render(); window.scrollTo(0,0); },
   irSearchInput: function(v){ state.irSearch = String(v || ""); var el = document.getElementById("irRoomsList"); if(el) el.innerHTML = interviewRoomsListHTML(state.irSearch); },
