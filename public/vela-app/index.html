@@ -546,6 +546,8 @@ video::-webkit-media-controls-overflow-button{display:none}
   .ir-entry-title{color:#0B3D22!important}
   .ir-entry-sub{color:#4B5563!important}
   .ir-entry-note{color:#4B5563!important}
+  .ir-entry .ir-chip{color:#000000!important}
+  html.theme-dark .ir-entry .ir-chip{color:#FFF3C4!important}
   .ir-topbar{background:#0B3D22!important;border-bottom:4px solid #C9A227!important}
   .ir-hero,.ir-scorehero{background:#0B3D22!important;border-bottom:4px solid #C9A227!important}
 
@@ -630,7 +632,7 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.36";
+var APP_VERSION = "1.37";
 var APP_VERSION_CODE = 37;
 var SEED = {
   "updated": "2026-12-07",
@@ -12898,7 +12900,7 @@ function irQuestion(){
     '<p class="ir-question">' + irEsc(q.q) + '</p>' +
     '<div class="ir-timerrow"><span class="ir-timer" id="irTimer">2:00</span><span class="ir-words" id="irWords">0 words</span></div>' +
     '<textarea class="ir-answer" id="irAnswer" placeholder="Type your answer here in your own words."></textarea>' +
-    '<button class="ir-btn" id="irSubmitBtn" onclick="IR.submit(false)">Submit answer</button><div id="irAfter"></div>'
+    '<button class="ir-btn" id="irSubmitBtn" disabled onclick="IR.submit(false)">Submit answer</button><div id="irAfter"></div>'
   );
   var ta = document.getElementById("irAnswer");
   var qv = document.getElementById("irVideo");
@@ -12928,6 +12930,8 @@ function irQuestion(){
       var v = ta.value.trim();
       var w = document.getElementById("irWords");
       if(w) w.textContent = (v ? v.split(/\s+/).length : 0) + " words";
+      var sb = document.getElementById("irSubmitBtn");
+      if(sb) sb.disabled = !v || irState.submitted;
     });
   }
   irState.timer = setInterval(irTick, 1000);
@@ -13006,10 +13010,16 @@ window.IR = {
   start: function(){ irState.idx = 0; irState.answers = []; irQuestion(); },
   submit: function(auto){
     if(irState.submitted) return;
-    irState.submitted = true;
-    irStopTimer();
     var ta = document.getElementById("irAnswer");
     var v = ta ? ta.value.trim() : "";
+    if(!v){
+      var gate = document.getElementById("irAfter");
+      if(gate) gate.innerHTML = '<div class="ir-notice"><b>Please type your answer first.</b> Fill in this question and tap Submit answer before you can go to the next question.</div>';
+      if(ta) ta.focus();
+      return;
+    }
+    irState.submitted = true;
+    irStopTimer();
     irState.answers[irState.idx] = v;
     if(ta) ta.disabled = true;
     var btn = document.getElementById("irSubmitBtn");
@@ -13024,8 +13034,19 @@ window.IR = {
       after.scrollIntoView({behavior: "smooth", block: "center"});
     }
   },
-  next: function(){ irState.idx++; irQuestion(); },
-  summary: function(){ irSummary(); }
+  next: function(){
+    var d = irData();
+    if(!irState.submitted || !String(irState.answers[irState.idx] || "").trim()) return;
+    if(irState.idx >= d.questions.length - 1) return;
+    irState.idx++; irQuestion();
+  },
+  summary: function(){
+    var d = irData();
+    for(var i = 0; i < d.questions.length; i++){
+      if(!String(irState.answers[i] || "").trim()) return;
+    }
+    irSummary();
+  }
 };
 irInjectCSS();
 
