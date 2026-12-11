@@ -70,6 +70,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;-moz-user-selec
 img,video{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 video::-webkit-media-controls-download-button{display:none}
 video::-webkit-media-controls-overflow-button{display:none}
+
 </style>
 
 <style>
@@ -593,6 +594,24 @@ video::-webkit-media-controls-overflow-button{display:none}
   html.theme-dark .ir-card,html.theme-dark .ir-feedback{background:#12241B!important;border-color:#2A4536!important;color:#E8EDE9!important}
   html.theme-dark .ir-small{color:#B7C4BB!important}
   html.theme-dark .ir-tag.miss{background:#3A2F10!important;color:#F3D27A!important}
+
+  /* Help chat WhatsApp format preview (Wisdom 2026-12-11) */
+  .chatbox,.mgrmsgs{background:#ECE5DD;border:1px solid #DDD3C5;border-radius:16px;padding:14px 12px;max-height:420px;overflow-y:auto}
+  .mgrmsgs{margin:10px 0}
+  .chatmsg,.mgrmsg{max-width:82%;width:fit-content;padding:9px 12px 7px;border-radius:12px;margin:7px 0;font-size:15px;line-height:1.5;word-wrap:break-word;color:#111B21;box-shadow:0 1px 1px rgba(0,0,0,.12);border:none}
+  .chatmsg.bot,.mgrmsg{background:#FFFFFF;margin-right:auto;border-top-left-radius:2px}
+  .chatmsg.user,.mgrmsg.mine{background:#DCF8C6;color:#111B21;margin-left:auto;margin-right:0;border-top-right-radius:2px}
+  .mgrmsg .who{display:block;font-size:12px;font-weight:700;margin:0 0 3px;color:#075E54}
+  .mgrmsg.mine .who{color:#075E54}
+  .mgrmsg .when{display:block;font-size:11px;margin-top:4px;text-align:right;color:#667781;opacity:1}
+  .chatrow{display:flex;gap:8px;margin:10px 0;align-items:flex-end}
+  .chatrow input,.chatrow textarea{flex:1;min-width:0;border:1px solid #DDD3C5;border-radius:24px;padding:12px 16px;font-size:15px;box-sizing:border-box;background:#FFFFFF;color:#111B21;font-family:inherit;resize:none}
+  .chatrow .btn{border-radius:24px;padding:12px 20px;flex:none}
+  html.theme-dark .chatbox,html.theme-dark .mgrmsgs{background:#0B141A;border-color:#2A4536}
+  html.theme-dark .chatmsg.bot,html.theme-dark .mgrmsg{background:#1F2C34;color:#E9EDEF}
+  html.theme-dark .chatmsg.user,html.theme-dark .mgrmsg.mine{background:#005C4B;color:#E9EDEF}
+  html.theme-dark .mgrmsg .who,html.theme-dark .mgrmsg.mine .who{color:#53BDEB}
+  html.theme-dark .mgrmsg .when{color:#8696A0}
 </style>
 </head>
 <body>
@@ -632,8 +651,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.37";
-var APP_VERSION_CODE = 37;
+var APP_VERSION = "1.38";
+var APP_VERSION_CODE = 39;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -6310,6 +6329,14 @@ function supportSenderIsCare(role){
   var r = String(role || "").toLowerCase();
   return r === "manager" || r === "support" || r === "admin" || r === "agent" || r === "care";
 }
+function supportTime(iso){
+  if(!iso) return "";
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return mgrDate(iso);
+  try{
+    return new Intl.DateTimeFormat("en-GB", {hour:"numeric", minute:"2-digit", hour12:true, timeZone:"Africa/Lagos"}).format(d).toUpperCase();
+  }catch(e){ return mgrDate(iso); }
+}
 function supportMessagesHTML(thread, mineIsCare, customerName){
   var msgs = (thread && thread.messages) || [];
   if(!msgs.length) return '<p class="helptext">No message yet.</p>';
@@ -6318,9 +6345,13 @@ function supportMessagesHTML(thread, mineIsCare, customerName){
     var m = msgs[i] || {};
     var care = supportSenderIsCare(m.sender_role);
     var mine = mineIsCare ? care : !care;
-    var who = care ? "Customer care" : (mineIsCare ? (customerName || "Customer") : "You");
+    /* Exact same template both sides: own messages right and
+       labelled You, other side left. Customer sees care replies
+       labelled Customer care, never a manager label. Manager
+       sees the customer name on customer messages. */
+    var who = mine ? "You" : (mineIsCare ? (customerName || "Customer") : "Customer care");
     h += '<div class="mgrmsg' + (mine ? " mine" : "") + '"><span class="who">' + esc(who) + "</span>" + esc(m.body || "");
-    if(mgrDate(m.created_at)) h += '<span class="when">' + esc(mgrDate(m.created_at)) + "</span>";
+    if(supportTime(m.created_at)) h += '<span class="when">' + esc(supportTime(m.created_at)) + "</span>";
     h += "</div>";
   }
   return h + "</div>";
@@ -6342,19 +6373,26 @@ function mgrSupportHTML(){
   for(var i=0;i<list.length;i++){
     var t = list[i] || {};
     var open = String(state.mgrSupportOpen) === String(t.id);
-    h += '<div class="card" style="cursor:default">';
-    h += "<h2>" + esc(t.customer_name || "Customer") + "</h2>";
-    h += '<p class="uni">' + esc(t.customer_email || "") + "</p>";
-    h += '<p><span class="mgrpill' + (String(t.status || "").toLowerCase() === "open" ? " gold" : "") + '">' + esc(mgrWords(t.status) || "Open") + "</span></p>";
-    if(!open && supportLastMessage(t)) h += '<p class="uni">' + esc(supportLastMessage(t)) + "</p>";
-    if(mgrDate(t.updated_at || t.created_at)) h += mgrKV("Last update", mgrDate(t.updated_at || t.created_at));
-    h += '<div class="rowbtns"><button class="btn ' + (open ? "ghost" : "apply") + '" onclick="STUI.mgrOpenThread(\'' + escJS(t.id) + '\')">' + (open ? "Close" : "Open") + "</button></div>";
     if(open){
+      /* Manager side, exact same simple template as customer
+         Chat customer care: customer name, chat bubbles, one
+         rounded input and Send. Nothing crowded. */
+      h += '<h2 class="sectiontitle">' + esc(t.customer_name || "Customer") + "</h2>";
+      if(t.customer_email) h += '<p class="uni">' + esc(t.customer_email) + "</p>";
       h += supportMessagesHTML(t, true, t.customer_name);
-      h += '<div class="field"><label for="mgrReplyBox">Your reply</label><textarea class="mgrtextarea" id="mgrReplyBox" rows="3" maxlength="1000" placeholder="Type your reply here" oninput="STUI.mgrReplyInput(this.value)">' + esc(state.mgrReplyDraft || "") + "</textarea></div>";
-      h += '<button class="btn apply block" ' + (state.mgrReplySaving ? "disabled" : "") + ' onclick="STUI.sendMgrReply(\'' + escJS(t.id) + '\')">' + (state.mgrReplySaving ? "Sending..." : "Send reply") + "</button>";
+      h += '<div class="chatrow"><textarea id="mgrReplyBox" rows="1" maxlength="1000" placeholder="Type a message" aria-label="Type a message" oninput="STUI.mgrReplyInput(this.value)">' + esc(state.mgrReplyDraft || "") + "</textarea>";
+      h += '<button class="btn apply" ' + (state.mgrReplySaving ? "disabled" : "") + ' onclick="STUI.sendMgrReply(\'' + escJS(t.id) + '\')">' + (state.mgrReplySaving ? "Sending..." : "Send") + "</button></div>";
+      h += '<div class="rowbtns"><button class="btn ghost" onclick="STUI.mgrOpenThread(\'' + escJS(t.id) + '\')">Close</button></div>';
+    } else {
+      h += '<div class="card" style="cursor:default">';
+      h += "<h2>" + esc(t.customer_name || "Customer") + "</h2>";
+      h += '<p class="uni">' + esc(t.customer_email || "") + "</p>";
+      h += '<p><span class="mgrpill' + (String(t.status || "").toLowerCase() === "open" ? " gold" : "") + '">' + esc(mgrWords(t.status) || "Open") + "</span></p>";
+      if(supportLastMessage(t)) h += '<p class="uni">' + esc(supportLastMessage(t)) + "</p>";
+      if(mgrDate(t.updated_at || t.created_at)) h += mgrKV("Last update", mgrDate(t.updated_at || t.created_at));
+      h += '<div class="rowbtns"><button class="btn apply" onclick="STUI.mgrOpenThread(\'' + escJS(t.id) + '\')">Open</button></div>';
+      h += "</div>";
     }
-    h += "</div>";
   }
   return h;
 }
@@ -6439,9 +6477,9 @@ function supportCareHTML(){
   if(state.supportOffer){
     h += '<p class="helptext">The helper could not answer that one. Send it to customer care below and a person will reply here.</p>';
   }
-  h += '<div class="field"><label for="supportBox">Your question</label><textarea class="mgrtextarea" id="supportBox" rows="3" maxlength="1000" placeholder="Type your question here" oninput="STUI.supportDraftInput(this.value)">' + esc(state.supportDraft || "") + "</textarea></div>";
+  h += '<div class="chatrow"><textarea id="supportBox" rows="1" maxlength="1000" placeholder="Type a message" aria-label="Type a message" oninput="STUI.supportDraftInput(this.value)">' + esc(state.supportDraft || "") + "</textarea>";
+  h += '<button class="btn apply" ' + (state.supportSending ? "disabled" : "") + ' onclick="STUI.sendSupport()">' + (state.supportSending ? "Sending..." : "Send") + "</button></div>";
   if(state.supportError) h += '<p class="autherr">' + esc(state.supportError) + "</p>";
-  h += '<button class="btn apply block" ' + (state.supportSending ? "disabled" : "") + ' onclick="STUI.sendSupport()">' + (state.supportSending ? "Sending..." : "Send to customer care") + "</button>";
   h += "</div>";
   h += '<h2 class="sectiontitle">Your questions</h2>';
   if(state.supportState === "loading" || !state.supportThreads){
@@ -6469,8 +6507,8 @@ function supportCareHTML(){
     }
     if(open){
       h += supportMessagesHTML(t, false, "");
-      h += '<div class="field"><label for="supportReplyBox">Add a message</label><textarea class="mgrtextarea" id="supportReplyBox" rows="2" maxlength="1000" placeholder="Type your message here" oninput="STUI.supportReplyInput(this.value)">' + esc(state.supportReplyDraft || "") + "</textarea></div>";
-      h += '<button class="btn apply block" ' + (state.supportSending ? "disabled" : "") + ' onclick="STUI.sendSupportReply(\'' + escJS(t.id) + '\')">' + (state.supportSending ? "Sending..." : "Send") + "</button>";
+      h += '<div class="chatrow"><textarea id="supportReplyBox" rows="1" maxlength="1000" placeholder="Type a message" aria-label="Type a message" oninput="STUI.supportReplyInput(this.value)">' + esc(state.supportReplyDraft || "") + "</textarea>";
+      h += '<button class="btn apply" ' + (state.supportSending ? "disabled" : "") + ' onclick="STUI.sendSupportReply(\'' + escJS(t.id) + '\')">' + (state.supportSending ? "Sending..." : "Send") + "</button></div>";
     }
     h += "</div>";
   }
@@ -7775,7 +7813,7 @@ function renderProfile(){
   if(signedIn){
     h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
   }
-  h += '<p class="verline">Vela version 1.31</p>';
+  h += '<p class="verline">Vela version 1.38</p>';
   return h;
 }
 /* SETTINGS screen, locked 2026-12-05 ~11:57 WAT (reference
@@ -8060,12 +8098,20 @@ function helpAnswer(q){
 }
 function askHelpGo(q){
   if(!state.helpMsgs) state.helpMsgs = [];
-  q = String(q || "").slice(0, 500);
+  q = String(q || "").trim().slice(0, 500);
+  if(!q) return;
   state.helpMsgs.push({from:"user", text: q});
-  state.helpMsgs.push({from:"bot", text: helpAnswer(q)});
-  if(state.helpMsgs[state.helpMsgs.length - 1].text === HELP_FALLBACK){
-    state.supportDraft = q;
-    state.supportOffer = true;
+  var ans = helpAnswer(q);
+  if(ans === HELP_FALLBACK){
+    state.helpMsgs.push({from:"bot", text: "I have sent this to customer care. A real person will reply here in this same chat."});
+    var tid = state.supportOpen || ((state.supportThreads && state.supportThreads[0]) ? state.supportThreads[0].id : "");
+    sendSupportAsk(q, tid, function(ok){
+      if(ok && !state.demoMode) fetchSupportThreads();
+      if(!ok) state.helpMsgs.push({from:"bot", text: "Your message could not be sent. Turn your data on and try again."});
+      render();
+    });
+  } else {
+    state.helpMsgs.push({from:"bot", text: ans});
   }
   /* The chat lives in memory only, so cap it: an unbounded list
      grows with every question typed. Oldest messages drop off. */
@@ -8078,24 +8124,41 @@ function renderHelp(){
   var h = "";
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 Help and support</button>';
   h += '<div class="backdiv"></div>';
-  h += '<div class="card" style="cursor:default"><h2>Customer care</h2><p class="uni">Talk to a real person. The reply comes here in the app.</p><button class="btn apply block" onclick="STUI.askCustomerCare()">Ask customer care</button></div>';
-  /* The short guide stays on this screen, above the chat, for
-     people who do not want to type. */
-  h += '<p class="helptext">Tap any scholarship card to see its details, its courses, what it covers and its deadline.</p>';
-  h += '<p class="helptext">Tap the bookmark on a card to save it. Saved scholarships live on the Saved page.</p>';
-  h += '<p class="helptext">Tap Start application when you begin, then Apply on official page. The timer keeps counting until you tap I have submitted.</p>';
-  h += '<p class="helptext">Tick the documents you have once on the My Documents page. They count for every scholarship that needs them.</p>';
-  h += '<p class="helptext">Every scholarship fact is checked against its official page. Vela fetches the latest verified list automatically.</p>';
-  /* The chatbot (Wisdom, 2026-12-06): built-in and offline, it
-     answers only from the knowledge base in this app. */
-  if(!state.helpMsgs || !state.helpMsgs.length){
-    state.helpMsgs = [{from:"bot", text:"Hello. I am the Vela helper. Ask me anything about Vela, or tap a suggestion below."}];
+  /* Merged Chat customer care (Wisdom 2026-12-11): helper topics
+     and customer care in ONE thread. No separate sections, no
+     guide write up, never given a manager label to the customer. */
+  if(!state.demoMode && state.signedIn && state.supportState !== "loading" &&
+     (state.supportState === "idle" || Date.now() - (state.supportFetchedAt || 0) > 3000)){
+    state.supportFetchedAt = Date.now();
+    setTimeout(fetchSupportThreads, 0);
   }
-  h += '<h2 class="sectiontitle">Ask the Vela helper</h2>';
+  if(!state.helpMsgs || !state.helpMsgs.length){
+    state.helpMsgs = [{from:"bot", text:"Hello. Ask me anything about Vela, or tap a topic below. If I cannot answer, customer care will reply here in this same chat."}];
+  }
+  h += '<h2 class="sectiontitle">Chat customer care</h2>';
   h += '<div class="chatbox" id="helpChat">';
+  var userTexts = {};
   for(var i=0;i<state.helpMsgs.length;i++){
     var m = state.helpMsgs[i];
+    if(m.from === "user") userTexts[m.text] = true;
     h += '<div class="chatmsg ' + (m.from === "user" ? "user" : "bot") + '">' + esc(m.text) + "</div>";
+  }
+  var thread = null;
+  if(state.supportThreads && state.supportThreads.length){
+    thread = state.supportThreads[0];
+    for(var t=0;t<state.supportThreads.length;t++){
+      if(String(state.supportOpen) === String(state.supportThreads[t].id)) thread = state.supportThreads[t];
+    }
+  }
+  if(thread && thread.messages){
+    for(var j=0;j<thread.messages.length;j++){
+      var sm = thread.messages[j] || {};
+      var care = supportSenderIsCare(sm.sender_role);
+      if(!care && userTexts[String(sm.body || "")]) continue;
+      h += '<div class="mgrmsg' + (care ? "" : " mine") + '"><span class="who">' + (care ? "Customer care" : "You") + "</span>" + esc(sm.body || "");
+      if(supportTime(sm.created_at)) h += '<span class="when">' + esc(supportTime(sm.created_at)) + "</span>";
+      h += "</div>";
+    }
   }
   h += "</div>";
   h += '<div class="chiprow">';
@@ -8103,8 +8166,7 @@ function renderHelp(){
     h += '<button class="chip" onclick="STUI.askHelpChip(' + c + ')">' + HELP_CHIPS[c] + "</button>";
   }
   h += "</div>";
-  h += '<div class="chatrow"><input id="helpInput" type="text" maxlength="500" placeholder="Type your question here" aria-label="Type your question"><button class="btn apply" onclick="STUI.askHelp()">Send</button></div>';
-  h += supportCareHTML();
+  h += '<div class="chatrow"><input id="helpInput" type="text" maxlength="500" placeholder="Type a message" aria-label="Type a message"><button class="btn apply" onclick="STUI.askHelp()">Send</button></div>';
   return h;
 }
 function renderAbout(){
@@ -8112,7 +8174,7 @@ function renderAbout(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 About Vela</button>';
   h += '<div class="backdiv"></div>';
   h += '<img class="authmark" src="' + VELA_WORDMARK + '" alt="Vela">';
-  h += '<p class="helptext">Vela version 1.31</p>';
+  h += '<p class="helptext">Vela version 1.38</p>';
   h += '<p class="helptext">Vela means sail in Latin. Your journey to study abroad.</p>';
   h += '<p class="helptext">Vela lists fully funded and partially funded masters scholarships that Nigerians can apply for.</p>';
   h += '<p class="helptext">Every scholarship fact is checked against its official page.</p>';
@@ -9532,31 +9594,37 @@ window.STUI = {
        (Vela 1.23) opens the VIP screen. The kind is read
        BEFORE the dismiss below removes the notice, or the
        target would be lost with it. */
-    var kind = "";
-    for(var i=0;i<state.refNotices.length;i++){ if(String(state.refNotices[i].id) === String(id)){ kind = state.refNotices[i].kind || ""; break; } }
+    var kind = "", notice = null;
+    for(var i=0;i<state.refNotices.length;i++){ if(String(state.refNotices[i].id) === String(id)){ notice = state.refNotices[i]; kind = notice.kind || ""; break; } }
+    var threadId = notice ? (notice.thread_id || notice.threadId || notice.support_thread_id || "") : "";
     dismissRefNotice(id);
-    if(kind === "vip"){
+    /* Notification tap routing (Wisdom 2026-12-11): every tap
+       lands on the right page for that person. These branches
+       were nested inside the VIP branch, so withdrawal and
+       support taps fell through to Wallet. Fixed. */
     if(kind === "withdrawal_request"){
-      if(isManagerUser()) STUI.openManager("withdrawals");
+      if(isAdmin()) STUI.openAdmin();
+      else if(isManagerUser()) STUI.openManager("withdrawals");
       else STUI.openWallet();
       return;
     }
-    if(kind === "withdrawal_paid"){
+    if(kind === "withdrawal_paid" || kind === "marketing_paid" || kind.indexOf("target") >= 0){
       STUI.openWallet();
       return;
     }
     if(kind === "support_question"){
-      if(isManagerUser()) STUI.openManager("support");
-      else STUI.openHelp();
+      if(isManagerUser()){ if(threadId) state.mgrSupportOpen = String(threadId); STUI.openManager("support"); }
+      else if(isAdmin()) STUI.openAdmin();
+      else { if(threadId) state.supportOpen = String(threadId); STUI.openHelp(); }
       return;
     }
     if(kind === "support_reply"){
+      if(threadId) state.supportOpen = String(threadId);
+      state.supportState = "idle"; state.supportFetchedAt = 0;
       STUI.openHelp();
       return;
     }
-      /* Vela 1.23: a "VIP activated" notice opens the VIP
-         screen, the same way a Premium notice opens the
-         Premium screen below. */
+    if(kind === "vip"){
       state.view = "vip"; state.detail = null; state.upDetail = null; state.backTo = null; render(); window.scrollTo(0,0);
       return;
     }
@@ -9706,7 +9774,7 @@ window.STUI = {
   askCustomerCare: function(){
     state.supportOffer = true;
     render();
-    var box = $("supportBox");
+    var box = $("helpInput");
     if(box){ box.focus(); box.scrollIntoView(); }
   },
   supportDraftInput: function(v){ state.supportDraft = String(v || "").slice(0, 1000); },
@@ -9724,7 +9792,7 @@ window.STUI = {
   },
   sendSupport: function(){
     if(state.supportSending) return;
-    var box = $("supportBox");
+    var box = $("helpInput");
     var msg = String((box ? box.value : state.supportDraft) || "").replace(/^\s+|\s+$/g, "");
     if(!msg){ state.supportError = "Type your question first."; render(); return; }
     state.supportSending = true;
