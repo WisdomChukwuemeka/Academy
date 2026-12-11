@@ -1,0 +1,31 @@
+name: Vela 1.40 Interview Room white flash fix one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-140-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/1636989257689040/dv89z5zisn0e39fqpic52e9f/vela-1.40-push-bundle.zip"
+          echo "2cb02b6296c96e4bd1c30334715f944ce740f1355b190828940d8b604b9328fd  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+          echo "a440ea5dc55a5b41b0e8104fc23389152c5ecb36fbeb0b06ef2482905478db03  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.40"' public/vela-app/index.html
+          grep -q '"versionCode": 41' public/downloads/vela-version.json
+          grep -q 'White flash fix' public/vela-app/index.html
+          grep -q 'Chat customer care' public/vela-app/index.html
+      - name: Commit Vela 1.40 and remove workflow
+        run: |
+          rm .github/workflows/vela-140-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/downloads/vela.apk public/downloads/vela-version.json .github/workflows/vela-140-push.yml
+          git status --short
+          git commit -m "Vela 1.40: Interview Room white flash fix"
+          git push
