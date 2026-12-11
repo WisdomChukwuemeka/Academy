@@ -612,6 +612,59 @@ video::-webkit-media-controls-overflow-button{display:none}
   html.theme-dark .chatmsg.user,html.theme-dark .mgrmsg.mine{background:#005C4B;color:#E9EDEF}
   html.theme-dark .mgrmsg .who,html.theme-dark .mgrmsg.mine .who{color:#53BDEB}
   html.theme-dark .mgrmsg .when{color:#8696A0}
+
+  /* Dark contrast fix (Wisdom 2026-12-11): white text on dark and
+     green backgrounds, strong secondary tint, gold badges only.
+     Saved empty state sits clear below the Compare button. */
+  .empty.savedempty{margin-top:22px}
+  html.theme-dark body{background:#0A1510;color:#FFFFFF}
+  html.theme-dark .topbar h1{color:#FFFFFF}
+  html.theme-dark .tabs button,html.theme-dark .mgrbar button{color:#D3DED6}
+  html.theme-dark .tabs button.on,html.theme-dark .mgrbar button.on{color:#A7E8BC}
+  html.theme-dark .card,html.theme-dark .premcard,html.theme-dark .pricegrid,html.theme-dark .legend,html.theme-dark .cmptable,html.theme-dark .setrow,html.theme-dark .setrow2,html.theme-dark .confirmcard,html.theme-dark .mgrstat,html.theme-dark .chatbox,html.theme-dark .detailhead,html.theme-dark .progcard,html.theme-dark .watchcard,html.theme-dark .watchrow,html.theme-dark .upcard,html.theme-dark .docrow,html.theme-dark .stage,html.theme-dark .courseitem,html.theme-dark .empty{background:#12241B;border-color:#2A4536;color:#FFFFFF}
+  html.theme-dark .card h2,html.theme-dark .sectiontitle,html.theme-dark .sectiontitle.dark,html.theme-dark .avatarname,html.theme-dark .detailhead.plain .uni,html.theme-dark .detailhead h2,html.theme-dark .helptext,html.theme-dark .confirmcard h2,html.theme-dark .confirmcard p,html.theme-dark .premlock h2,html.theme-dark .premprompt p,html.theme-dark .premcard h2,html.theme-dark .authtitle,html.theme-dark .field label,html.theme-dark .prow2,html.theme-dark .courserow .cuni,html.theme-dark .choices,html.theme-dark .mdocrow .mdocname b,html.theme-dark .tplerow,html.theme-dark .tplzoom .tplzoomval,html.theme-dark .docline,html.theme-dark .progcard .pname,html.theme-dark .daystext,html.theme-dark .progcard .prow,html.theme-dark .upcard h3,html.theme-dark .cname .nm,html.theme-dark .cname .un,html.theme-dark .c3,html.theme-dark .subrec,html.theme-dark .watchcard h2,html.theme-dark .backbtn,html.theme-dark .detailback,html.theme-dark .photolink,html.theme-dark .authlink button,html.theme-dark .authlink a,html.theme-dark .bigcount,html.theme-dark .timer,html.theme-dark .docrow.done b,html.theme-dark .stage.done{color:#FFFFFF}
+  html.theme-dark .funding,html.theme-dark .doccount,html.theme-dark .mktstatus,html.theme-dark .refcode,html.theme-dark .mktcode,html.theme-dark .upcard .when,html.theme-dark .mdocrow .mdocstatus.ready,html.theme-dark .pwstrength .pwcheck li.done{color:#A7E8BC}
+  html.theme-dark .uni,html.theme-dark .hint,html.theme-dark .muted,html.theme-dark .pricecell .muted,html.theme-dark .opened,html.theme-dark .count,html.theme-dark .funding.part,html.theme-dark .setrow p,html.theme-dark .setrow2 .val,html.theme-dark .setrow2 .chev,html.theme-dark .prow2 .arr,html.theme-dark .prow2 .chev,html.theme-dark .avatar-email,html.theme-dark .avatarphone,html.theme-dark .avatarline,html.theme-dark .mgrstat .lbl,html.theme-dark .mgrstat .sub,html.theme-dark .mgrkv span:first-child,html.theme-dark .mktdate,html.theme-dark .legend,html.theme-dark .empty,html.theme-dark .lockline,html.theme-dark .authsub,html.theme-dark .authlink,html.theme-dark .pwstrength .pwtext,html.theme-dark .pwstrength .pwcheck li,html.theme-dark .verline,html.theme-dark .courserow .ccourse,html.theme-dark .infonote,html.theme-dark .mdocrow .mdocneed,html.theme-dark .notreqtxt,html.theme-dark .progcard .puni,html.theme-dark .progcard .picon,html.theme-dark .recordnote,html.theme-dark .source,html.theme-dark .foot,html.theme-dark .watchrow .quiet,html.theme-dark .ccountry,html.theme-dark .ccountryline,html.theme-dark .c3.course,html.theme-dark .docrow p,html.theme-dark .timer.stopped,html.theme-dark .small,html.theme-dark .feebreak .feenote,html.theme-dark .premlock p,html.theme-dark .mgrhead p{color:#D3DED6}
+  html.theme-dark .infonote .info{border-color:#D3DED6;color:#FFFFFF}
+  html.theme-dark .seeall,html.theme-dark .locktag,html.theme-dark .locknote,html.theme-dark .tplerow .tplgo,html.theme-dark .mdocrow .mdocstatus.needed,html.theme-dark .mgrhead .star{color:#A7E8BC}
+  html.theme-dark .searchwrap input{color:#FFFFFF}
+  html.theme-dark .searchwrap input::placeholder,html.theme-dark input::placeholder,html.theme-dark textarea::placeholder{color:#B9C9BE;opacity:1}
+  html.theme-dark .notice{color:#FFFFFF}
+  html.theme-dark .notice button{color:#FFFFFF}
+  html.theme-dark .count.r,html.theme-dark .docrow .still,html.theme-dark .autherr{color:#FFB4A8}
+  html.theme-dark .democode{background:#182E22;border-color:#2A4536;color:#FFFFFF}
+  html.theme-dark .closedpill{background:#2A4536;color:#FFFFFF}
+  html.theme-dark .detailapply.locked{background:#2A4536}
+  html.theme-dark .detailapply.locked a{color:#FFFFFF}
+  html.theme-dark .pwstrength .pwbar,html.theme-dark .progbar{background:#2A4536}
+  html.theme-dark .pwstrength .pwcheck li .tick{background:#2A4536;color:#D3DED6}
+  html.theme-dark .mdocrow .roundtick{background:#12241B;border-color:#5B7A66;color:#FFFFFF}
+  html.theme-dark .mdocrow input:checked + .roundtick{background:#22A35A;border-color:#22A35A;color:#FFFFFF}
+  html.theme-dark .tplpage{background:#12241B;color:#FFFFFF}
+  html.theme-dark .tplpage *{color:#FFFFFF!important}
+  html.theme-dark .tplpage a{color:#A7E8BC!important}
+  html.theme-dark .tplzoom button{background:#12241B;color:#FFFFFF}
+  html.theme-dark .mgrrefresh{background:#14532D;color:#FFFFFF}
+  html.theme-dark .btn:disabled{opacity:.78;color:#FFFFFF}
+  html.theme-dark .openbadge{background:#14703C;color:#FFFFFF}
+  html.theme-dark .star{color:#F3D27A}
+  html.theme-dark .mgrmsg .when{color:#C3D0C8}
+  html.theme-dark .chatmsg .when{color:#C3D0C8}
+  html.theme-dark #irOverlay{background:#0A1510!important;color:#FFFFFF!important}
+  html.theme-dark .ir-back,html.theme-dark .ir-title,html.theme-dark .ir-card h3,html.theme-dark .ir-step b,html.theme-dark .ir-question,html.theme-dark .ir-searchlabel,html.theme-dark .ir-nomatch h3{color:#FFFFFF!important}
+  html.theme-dark .ir-sub,html.theme-dark .ir-card p,html.theme-dark .ir-step span,html.theme-dark .ir-videohint,html.theme-dark .ir-words,html.theme-dark .ir-nomatch p,html.theme-dark .ir-small{color:#D3DED6!important}
+  html.theme-dark .ir-eyebrow{color:#A7E8BC!important}
+  html.theme-dark .ir-card,html.theme-dark .ir-nomatch{background:#12241B!important;border-color:#2A4536!important;color:#FFFFFF!important}
+  html.theme-dark .ir-num{background:#182E22!important;color:#FFFFFF!important}
+  html.theme-dark .ir-progress{background:#2A4536!important}
+  html.theme-dark .ir-qcount{color:#A7E8BC!important}
+  html.theme-dark .ir-rule{background:#2A4536!important}
+  html.theme-dark .ir-answer,html.theme-dark .ir-search{background:#12241B!important;border-color:#2A4536!important;color:#FFFFFF!important}
+  html.theme-dark .ir-btn.ir-ghost{background:#12241B!important;color:#FFFFFF!important;border-color:#A7E8BC!important}
+  html.theme-dark .ir-feedback .ir-score{background:#182E22!important;color:#FFFFFF!important}
+  html.theme-dark .ir-tag{background:#182E22!important;border-color:#2A4536!important;color:#FFFFFF!important}
+  html.theme-dark .ir-tag.hit{background:#14532D!important;color:#FFFFFF!important;border-color:#22A35A!important}
+  html.theme-dark .ir-success{background:#14532D!important;color:#FFFFFF!important}
 </style>
 </head>
 <body>
@@ -651,8 +704,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.38";
-var APP_VERSION_CODE = 39;
+var APP_VERSION = "1.39";
+var APP_VERSION_CODE = 40;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -4893,7 +4946,7 @@ function renderSaved(){
   /* VIP comparison (live 1.25, 2026-12-10, Wisdom): the gold
      Compare button. VIP opens the picker; everyone else sees
      the VIP screen. */
-  h += '<button class="btn gold block" style="margin-top:10px" onclick="STUI.openCompare()">Compare<span class="vipbadge">VIP</span></button>';
+  h += '<button class="btn gold block" style="margin-top:10px;margin-bottom:16px" onclick="STUI.openCompare()">Compare<span class="vipbadge">VIP</span></button>';
   h += icsFallbackHTML();
   /* VIP comparison (live 1.25, 2026-12-10, Wisdom): saved
      comparisons, VIP only. Tapping one opens that table again. */
@@ -4907,7 +4960,7 @@ function renderSaved(){
       h += '</div>';
     }
   }
-  if(!ids.length){ h += '<div class="empty">No saved scholarships yet. Tap the bookmark on any scholarship to save it here.</div>'; return h; }
+  if(!ids.length){ h += '<div class="empty savedempty">No saved scholarships yet. Tap the bookmark on any scholarship to save it here.</div>'; return h; }
   var q = String(state.savedQuery || "").toLowerCase().replace(/^\s+|\s+$/g,"");
   var shown = 0;
   for(var i=0;i<ids.length;i++){
