@@ -1,0 +1,26 @@
+name: Vela 1.34 one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-134-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/1488307063488317/oyuobixe4h713gqpzlym1ckn/vela-1.34-push-bundle.zip"
+          echo "72c63f70212864049fa079d564c0d9262f497a32fad18671895fab9a0fead41e  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+      - name: Commit Vela 1.34 and remove workflow
+        run: |
+          rm .github/workflows/vela-134-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/downloads/vela.apk public/downloads/vela-version.json .github/workflows/vela-134-push.yml
+          git status --short
+          git commit -m "Vela 1.34: colour makeover and appearance themes"
+          git push
