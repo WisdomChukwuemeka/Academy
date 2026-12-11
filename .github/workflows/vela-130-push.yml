@@ -1,0 +1,26 @@
+name: Vela 1.30 push
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and verify bundle
+        run: |
+          curl -L -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/1164967092607628/8lywb5dm5j7m6a1zkalpjb78/vela-1.30-push-bundle.zip"
+          echo "813d9d5673a5c5ce02f2b1e5cc65860ac22cf1a90304f837e099a3118b87ce0d  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+          echo "e41f201c67757e1d7acd3aea089dfe98198c87884790027745fa4a822eb7cf9e  public/downloads/vela.apk" | sha256sum -c -
+      - name: Commit and push
+        run: |
+          rm .github/workflows/vela-130-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/downloads/vela.apk public/downloads/vela-version.json .github/workflows/vela-130-push.yml
+          git status --short
+          git commit -m "Vela 1.30: Interview Rooms button and search page"
+          git push origin main
