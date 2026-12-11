@@ -506,8 +506,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.30";
-var APP_VERSION_CODE = 31;
+var APP_VERSION = "1.31";
+var APP_VERSION_CODE = 32;
 var SEED = {
   "updated": "2026-12-07",
   "scholarships": [
@@ -7142,7 +7142,7 @@ function renderProfile(){
   if(signedIn){
     h += '<button class="btn apply block" onclick="STUI.signOut()">Sign out</button>';
   }
-  h += '<p class="verline">Vela version 1.30</p>';
+  h += '<p class="verline">Vela version 1.31</p>';
   return h;
 }
 /* SETTINGS screen, locked 2026-12-05 ~11:57 WAT (reference
@@ -7462,7 +7462,7 @@ function renderAbout(){
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 About Vela</button>';
   h += '<div class="backdiv"></div>';
   h += '<img class="authmark" src="' + VELA_WORDMARK + '" alt="Vela">';
-  h += '<p class="helptext">Vela version 1.30</p>';
+  h += '<p class="helptext">Vela version 1.31</p>';
   h += '<p class="helptext">Vela means sail in Latin. Your journey to study abroad.</p>';
   h += '<p class="helptext">Vela lists fully funded and partially funded masters scholarships that Nigerians can apply for.</p>';
   h += '<p class="helptext">Every scholarship fact is checked against its official page.</p>';
@@ -8458,8 +8458,8 @@ function detailInterviewPrepHTML(id){
     return '<h2 class="sectiontitle dark">Interview Prep</h2><p class="hint">Interview prep covers the big scholarships. See the full list.</p><button class="btn ghost" onclick="STUI.openInterviewPrep()">See Interview Prep</button>';
   }
   var label = p.kind === "interview" ? "Prepare for the interview" : "Prepare your application";
-  if(IR_INTERVIEWS[p.key]){
-    return '<h2 class="sectiontitle dark">Interview Prep</h2><p class="hint">' + esc(p.blurb) + '</p><button class="btn ghost" onclick="STUI.openInterviewPrepFor(\'' + escJS(p.key) + '\', \'' + escJS(id) + '\')">' + label + '</button>' + interviewRoomEntryHTML(p.key);
+  if(IR_INTERVIEWS[p.key] || irK2){
+    return '<h2 class="sectiontitle dark">Interview Prep</h2><p class="hint">' + esc(p.blurb) + '</p><button class="btn ghost" onclick="STUI.openInterviewPrepFor(\'' + escJS(p.key) + '\', \'' + escJS(id) + '\')">' + label + '</button>' + interviewRoomEntryHTML(irK2 || p.key);
   }
   return '<h2 class="sectiontitle dark">Interview Prep</h2><p class="hint">' + esc(p.blurb) + '</p><button class="btn ghost" onclick="STUI.openInterviewPrepFor(\'' + escJS(p.key) + '\', \'' + escJS(id) + '\')">' + label + '</button>';
 }
@@ -11133,6 +11133,350 @@ var IR_INTERVIEWS = {
    "Career plan",
    "Giving back"
   ]
+ },
+ "gates-cambridge": {
+  "name": "Gates Cambridge Scholarship",
+  "subtitle": "Mock interview practice for Gates Cambridge",
+  "questions": [
+   {
+    "q": "Tell me about an achievement you are most proud of, and explain how it shows your potential to lead and improve the lives of others.",
+    "video": "mock-interview/gates-cambridge/q1-v2.mp4",
+    "points": [
+     {
+      "label": "Clear achievement",
+      "words": [
+       "achieved",
+       "led",
+       "project",
+       "award",
+       "research",
+       "initiative",
+       "result"
+      ]
+     },
+     {
+      "label": "Leadership shown",
+      "words": [
+       "team",
+       "organised",
+       "decision",
+       "responsibility",
+       "inspired",
+       "managed",
+       "vision"
+      ]
+     },
+     {
+      "label": "Lives improved",
+      "words": [
+       "people",
+       "community",
+       "benefited",
+       "access",
+       "support",
+       "changed",
+       "helped"
+      ]
+     },
+     {
+      "label": "Future potential",
+      "words": [
+       "potential",
+       "learned",
+       "grow",
+       "ambition",
+       "continue",
+       "scale",
+       "leadership"
+      ]
+     }
+    ],
+    "strong": "Choose one achievement that proves excellence, leadership, and benefit to others with clear evidence."
+   },
+   {
+    "q": "Why Gates Cambridge, and how do its values of academic excellence and improving lives reflect the person you want to become?",
+    "video": "mock-interview/gates-cambridge/q2-v2.mp4",
+    "points": [
+     {
+      "label": "Academic excellence",
+      "words": [
+       "research",
+       "excellence",
+       "scholarship",
+       "curiosity",
+       "rigour",
+       "achievement",
+       "learning"
+      ]
+     },
+     {
+      "label": "Improving lives",
+      "words": [
+       "others",
+       "community",
+       "service",
+       "impact",
+       "inequality",
+       "access",
+       "change"
+      ]
+     },
+     {
+      "label": "Scholar community",
+      "words": [
+       "scholars",
+       "network",
+       "global",
+       "collaboration",
+       "diverse",
+       "learn",
+       "contribute"
+      ]
+     },
+     {
+      "label": "Personal fit",
+      "words": [
+       "values",
+       "committed",
+       "purpose",
+       "leadership",
+       "future",
+       "responsibility",
+       "vision"
+      ]
+     }
+    ],
+    "strong": "Show a genuine match between your values, your record, and a global community of scholars serving others."
+   },
+   {
+    "q": "Why Cambridge and the United Kingdom for your studies, and why is now the right time for you to begin this next chapter?",
+    "video": "mock-interview/gates-cambridge/q3-v2.mp4",
+    "points": [
+     {
+      "label": "Why Cambridge",
+      "words": [
+       "cambridge",
+       "department",
+       "supervisor",
+       "research",
+       "colleges",
+       "resources",
+       "scholars"
+      ]
+     },
+     {
+      "label": "Why the UK",
+      "words": [
+       "united kingdom",
+       "expertise",
+       "networks",
+       "libraries",
+       "seminars",
+       "collaboration",
+       "quality"
+      ]
+     },
+     {
+      "label": "Why now",
+      "words": [
+       "ready",
+       "prepared",
+       "experience",
+       "questions",
+       "timing",
+       "career",
+       "foundation"
+      ]
+     },
+     {
+      "label": "Contribution there",
+      "words": [
+       "contribute",
+       "community",
+       "perspective",
+       "share",
+       "events",
+       "mentor",
+       "engage"
+      ]
+     }
+    ],
+    "strong": "Name specific Cambridge people and resources and explain why your preparation makes now the right moment."
+   },
+   {
+    "q": "Tell me about your proposed course or research, and explain why Cambridge is the best place in the world for you to pursue it.",
+    "video": "mock-interview/gates-cambridge/q4-v2.mp4",
+    "points": [
+     {
+      "label": "Research question",
+      "words": [
+       "research",
+       "question",
+       "study",
+       "investigate",
+       "problem",
+       "evidence",
+       "methods"
+      ]
+     },
+     {
+      "label": "Cambridge fit",
+      "words": [
+       "supervisor",
+       "department",
+       "group",
+       "facilities",
+       "expertise",
+       "programme",
+       "resources"
+      ]
+     },
+     {
+      "label": "Your preparation",
+      "words": [
+       "degree",
+       "skills",
+       "experience",
+       "publications",
+       "training",
+       "knowledge",
+       "projects"
+      ]
+     },
+     {
+      "label": "Wider importance",
+      "words": [
+       "impact",
+       "society",
+       "policy",
+       "practice",
+       "knowledge",
+       "future",
+       "benefit"
+      ]
+     }
+    ],
+    "strong": "State a sharp research question and prove Cambridge offers the people and tools to answer it."
+   },
+   {
+    "q": "What do you hope to do after Cambridge, and how will this scholarship help you reach a position where you can lead real change?",
+    "video": "mock-interview/gates-cambridge/q5-v2.mp4",
+    "points": [
+     {
+      "label": "Career direction",
+      "words": [
+       "career",
+       "role",
+       "sector",
+       "organisation",
+       "research",
+       "policy",
+       "leadership"
+      ]
+     },
+     {
+      "label": "Skills gained",
+      "words": [
+       "expertise",
+       "network",
+       "confidence",
+       "methods",
+       "credentials",
+       "experience",
+       "knowledge"
+      ]
+     },
+     {
+      "label": "Steps planned",
+      "words": [
+       "first",
+       "then",
+       "timeline",
+       "apply",
+       "build",
+       "join",
+       "found"
+      ]
+     },
+     {
+      "label": "Change led",
+      "words": [
+       "change",
+       "reform",
+       "improve",
+       "influence",
+       "decisions",
+       "community",
+       "impact"
+      ]
+     }
+    ],
+    "strong": "Map a credible path from Cambridge to a leadership role where your expertise changes outcomes."
+   },
+   {
+    "q": "How will you use your education to improve the lives of others, and who exactly do you hope will benefit from your work?",
+    "video": "mock-interview/gates-cambridge/q6-v2.mp4",
+    "points": [
+     {
+      "label": "Who benefits",
+      "words": [
+       "people",
+       "community",
+       "students",
+       "patients",
+       "families",
+       "young people",
+       "region"
+      ]
+     },
+     {
+      "label": "How you help",
+      "words": [
+       "train",
+       "mentor",
+       "research",
+       "policy",
+       "access",
+       "services",
+       "opportunities"
+      ]
+     },
+     {
+      "label": "Lasting impact",
+      "words": [
+       "lasting",
+       "sustainable",
+       "system",
+       "scale",
+       "generations",
+       "change",
+       "evidence"
+      ]
+     },
+     {
+      "label": "Commitment shown",
+      "words": [
+       "volunteer",
+       "serve",
+       "already",
+       "committed",
+       "continue",
+       "example",
+       "responsibility"
+      ]
+     }
+    ],
+    "strong": "Name the people who benefit, the mechanism of change, and evidence this commitment already guides you."
+   }
+  ],
+  "short": "Gates Cambridge",
+  "note": "Practice questions only. They are based on the qualities Gates Cambridge says it values, and no score can guarantee selection.",
+  "chips": [
+   "Leadership",
+   "Excellence",
+   "Career plan",
+   "Improving lives"
+  ]
  }
 };
 var irState = {key: null, idx: 0, answers: [], submitted: false, seconds: 120, timer: null, base: null};
@@ -11143,12 +11487,14 @@ function irKeyFor(id){
   if(s.indexOf("chevening") !== -1) return "chevening";
   if(s.indexOf("commonwealth-shared") !== -1) return "commonwealth-shared";
   if(s.indexOf("mastercard") !== -1 || s.indexOf("up-mc-") === 0) return "mastercard";
+  if(s.indexOf("gates-cambridge") !== -1 || s.indexOf("gates cambridge") !== -1) return "gates-cambridge";
   var sch = (typeof schById === "function") ? schById(id) : null;
   if(sch && sch.name){
     var n = String(sch.name).toLowerCase();
     if(n.indexOf("chevening") !== -1) return "chevening";
     if(n.indexOf("commonwealth shared") !== -1) return "commonwealth-shared";
     if(n.indexOf("mastercard") !== -1) return "mastercard";
+    if(n.indexOf("gates cambridge") !== -1) return "gates-cambridge";
   }
   return null;
 }
