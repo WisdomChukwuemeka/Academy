@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-12",
-  "lastChecked": "12 December 2026",
+  "updated": "2026-12-13",
+  "lastChecked": "13 December 2026",
   "scholarships": [
     {
       "id": "commonwealth-shared",
@@ -1765,6 +1765,52 @@
         "english-test"
       ],
       "fit": "A strong data and AI route in Africa with full tuition, travel and basic living covered. Admission comes first and does not guarantee the scholarship. After you submit, complete the financial aid assessment form on your status page and take the one hour online technical test in analytical, quantitative and programming logic skills. English scores recommended: TOEFL 81, IELTS 6.5 or Duolingo 120."
+    },
+    {
+      "id": "stipendium-hungaricum",
+      "name": "Stipendium Hungaricum Scholarship 2027/28, Hungary",
+      "body": "Government of Hungary, coordinated by Tempus Public Foundation",
+      "uni": "Hungarian universities, eligible programmes only",
+      "uniShort": "Hungarian universities",
+      "country": "Hungary",
+      "tags": [
+        "Nigeria"
+      ],
+      "scope": "Nigerian citizens, nomination required",
+      "funding": "part",
+      "covers": "Tuition free education, monthly stipend of 43700 Hungarian forints for masters students for 12 months a year, free dormitory place depending on capacity or 40000 forints a month towards accommodation, and medical cover. Flights are NOT included and the official call says the provisions are only a contribution to living costs, so this is not listed as fully funded here.",
+      "coverBits": {
+        "tuition": true,
+        "living": true,
+        "flights": false,
+        "home": true
+      },
+      "eligibility": "Nigeria is an eligible Sending Partner country. You must apply online and also be nominated by Nigeria's Sending Partner, the Department of Scholarship Awards in Abuja. Applying online alone is not enough. Masters fields open to Nigerians include Computer Science and Information Technology, Agricultural Science, Engineering Science, Medical and Health Science and Natural Science. No university offer letter is required before applying, proof of funds is not in the official document list, a copy of your identification document such as your passport personal data page is required, and employment history evidence is not required as a standalone document.",
+      "courses": [
+        "Data Science MSc (Obuda University)",
+        "Data Science MSc (Eotvos Lorand University, ELTE)",
+        "Data Science MSc (University of Debrecen)",
+        "Computer Science MSc (University of Szeged)",
+        "Computer Science MSc (Eotvos Lorand University, ELTE)"
+      ],
+      "courseNote": "The 2027/28 Call for Applications is now published on the official site. Programmes were still marked not available for applying at the moment in the online system when checked on 13 December 2026, so prepare your documents now and confirm your exact programme in the system when submission opens.",
+      "deadlineDate": "2027-01-15",
+      "deadlineLabel": "15 January 2027, 2pm CET, 2pm in Nigeria",
+      "openedDate": "2026-12-13",
+      "openedKind": "added",
+      "isNew": true,
+      "applyUrl": "https://stipendiumhungaricum.hu/apply/",
+      "sourceName": "Stipendium Hungaricum, Tempus Public Foundation",
+      "applyLabel": "Apply on the Stipendium Hungaricum official page",
+      "docs": [
+        "passport",
+        "transcripts",
+        "degree-cert",
+        "personal-statement",
+        "cv",
+        "english-test"
+      ],
+      "fit": "A real route for Nigerians with Data Science masters visible for Nigerian applicants, but plan your own money for flights and for living costs above the stipend and housing contribution. Start the Sending Partner nomination early, because without nomination the online application does not proceed."
     }
   ],
   "documents": [
