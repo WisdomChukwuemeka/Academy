@@ -2170,6 +2170,294 @@
    "sourceName": "University of Manchester",
    "applyLabel": "Apply on the Manchester official page",
    "fit": "Urgent. This round closes soon and projects are supervisor led."
+  },
+  {
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "full",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": false
+   },
+   "openedDate": "2026-12-13",
+   "openedKind": "added",
+   "isNew": true,
+   "docs": [
+    "references",
+    "transcripts",
+    "degree-cert",
+    "cv"
+   ],
+   "levels": [
+    "PhD"
+   ],
+   "id": "imprs-idi-berlin-phd",
+   "name": "IMPRS IDI PhD Positions, Berlin, Germany",
+   "body": "International Max Planck Research School for Infectious Diseases and Immunology",
+   "uni": "Max Planck Institute for Infection Biology, Berlin",
+   "uniShort": "IMPRS IDI Berlin",
+   "country": "Germany",
+   "covers": "Five fully funded PhD positions. Full time paid employment under the German public tariff, about 2100 euros net a month on the official FAQ, including health insurance and social security. No tuition fee. The university semester fee of about 150 euros a term plus transport is not confirmed as paid by the programme. Interview travel to Berlin for finalists is covered. Relocation and home flights are not stated on the official site.",
+   "eligibility": "English test: Not required. A certificate is not mandatory. English at B2 minimum is expected and C1 is an advantage. A letter confirming study in English can be provided. Open to applicants from all countries and nationalities, so Nigerians can apply. You need a masters degree or equivalent in biology, biochemistry, molecular medicine, immunology or a related life science, with relevant practical research experience. Two referees must submit by 21 December 2026.",
+   "courses": [
+    "Immunology",
+    "Infection biology",
+    "Parasitology and malaria research",
+    "Microbiology",
+    "Molecular and cell biology",
+    "Bioinformatics"
+   ],
+   "courseNote": "Five projects for a 2027 start, earliest May 2027, in the Diefenbach, Hornung, Levashina, Romagnani and Weiss labs. Apply only through the official portal. Email and post applications are not considered.",
+   "deadlineDate": "2026-12-18",
+   "deadlineLabel": "18 December 2026, 11.59pm CET",
+   "applyUrl": "https://www.imprs-idi.org/home/application/",
+   "sourceName": "IMPRS IDI Berlin",
+   "applyLabel": "Apply on the IMPRS IDI official page",
+   "fit": "Urgent. Five fully funded places and the deadline is very close. Start now and warn your two referees today."
+  },
+  {
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "full",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": false
+   },
+   "openedDate": "2026-12-13",
+   "openedKind": "added",
+   "isNew": true,
+   "docs": [
+    "references",
+    "transcripts",
+    "degree-cert",
+    "cv"
+   ],
+   "levels": [
+    "PhD"
+   ],
+   "id": "wageningen-crispr-phd",
+   "name": "PhD in CRISPR Cas Biophysics, Wageningen University, Netherlands",
+   "body": "Wageningen University and Research, Laboratory of Biophysics",
+   "uni": "Wageningen University and Research",
+   "uniShort": "Wageningen University",
+   "country": "Netherlands",
+   "covers": "Fully funded salaried PhD position. Gross salary 3204 euros a month in year one rising to 4051 euros a month in year four, plus an 8.3 percent year end bonus and pension. Employed PhD candidates at Wageningen pay no tuition fee. Flights and housing are not stated on the official vacancy. Visa procedure help is offered for international staff.",
+   "eligibility": "English test: Required unless exempt. English at C1 level is expected and a recognised certificate may be required. Wageningen exempts applicants whose masters was fully taught in English. No nationality restriction is stated, so Nigerians can apply. You need a completed MSc in biophysics, biotechnology, life sciences or a closely related field, with experience in fluorescence imaging, microfluidics, or hardware and software development.",
+   "courses": [
+    "Biophysics",
+    "Biotechnology",
+    "Life sciences",
+    "Microbiology",
+    "CRISPR Cas research"
+   ],
+   "courseNote": "Project title: Real Time Tracking of Type III CRISPR Cas in Living Cells, with Dr Johannes Hohlbein and Dr Emilie Wientjes. Confirm the live apply route on the Wageningen vacancies page before applying, as the vacancy text says apply via the Wageningen website.",
+   "deadlineDate": "2026-12-21",
+   "deadlineLabel": "21 December 2026",
+   "applyUrl": "https://www.academictransfer.com/en/jobs/365969/",
+   "sourceName": "Wageningen University vacancy",
+   "applyLabel": "See the Wageningen vacancy page",
+   "fit": "Urgent and salaried. Best for a biophysics or biotechnology masters holder with imaging or microfluidics experience."
+  },
+  {
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "full",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": false
+   },
+   "openedDate": "2026-12-13",
+   "openedKind": "added",
+   "isNew": true,
+   "docs": [
+    "references",
+    "transcripts",
+    "degree-cert",
+    "cv"
+   ],
+   "levels": [
+    "PhD"
+   ],
+   "id": "chalmers-vehicle-energy-phd",
+   "name": "Doctoral Students in Vehicle Energy Estimation, Chalmers, Sweden",
+   "body": "Chalmers University of Technology",
+   "uni": "Chalmers University of Technology",
+   "uniShort": "Chalmers",
+   "country": "Sweden",
+   "covers": "Two doctoral student positions. Doctoral students at Chalmers are employees with a monthly salary and employee benefits, and doctoral programmes incur no fees. The exact salary amount is not stated on the official advert. Flights, housing and relocation support are not stated on the official site.",
+   "eligibility": "English test: Not stated on the official site. The advert requires good spoken and written English and names no IELTS or TOEFL certificate. How a Nigerian degree proves the English level is not confirmed on the official pages, so check with Chalmers. No nationality restriction is stated and applicants from abroad are welcomed, so Nigerians can apply. You need a masters degree in mechanical, electrical or vehicle engineering, engineering physics, applied mathematics or a related field, with strong maths and modelling skills.",
+   "courses": [
+    "Mechanical engineering",
+    "Electrical engineering",
+    "Vehicle engineering",
+    "Engineering physics",
+    "Applied mathematics",
+    "Data science and estimation"
+   ],
+   "courseNote": "Two positions, one in mechatronics and one in vehicle dynamics, modelling and predicting vehicle energy use. You may apply for one or both and must state your choice in the cover letter. The advert says apply no later than 31 December. The year is not printed on the advert, so treat 31 December 2026 as the working deadline and apply early.",
+   "deadlineDate": "2026-12-31",
+   "deadlineLabel": "31 December 2026. The advert does not print the year, so apply early",
+   "applyUrl": "https://web103.reachmee.com/ext/I003/304/job?site=2&lang=EN&validator=a88010a77db86763b030e23bda1bd2ba&job_id=15092",
+   "sourceName": "Chalmers University of Technology",
+   "applyLabel": "Apply on the Chalmers official page",
+   "fit": "Salaried doctoral employment in Sweden for engineers who love modelling, estimation and vehicle energy."
+  },
+  {
+   "tags": [
+    "Africa"
+   ],
+   "scope": "African countries except Egypt",
+   "funding": "full",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": true,
+    "home": true
+   },
+   "openedDate": "2026-12-13",
+   "openedKind": "added",
+   "isNew": true,
+   "docs": [
+    "references",
+    "transcripts",
+    "degree-cert",
+    "cv"
+   ],
+   "levels": [
+    "PhD"
+   ],
+   "id": "ejust-ticad9-phd",
+   "name": "E JUST TICAD9 African Scholarship, PhD, Egypt",
+   "body": "Egypt Japan University of Science and Technology",
+   "uni": "Egypt Japan University of Science and Technology",
+   "uniShort": "E JUST Egypt",
+   "country": "Egypt",
+   "covers": "22 PhD places for Fall 2027. Tuition fees, a monthly stipend, single accommodation in the university dormitory, medical care, and an international round trip flight from and to your home country. A research visit to Japan for up to six months is possible if programme conditions are met. The stipend amount is not stated on the official site. Selection stage costs, including visa application, are at your own expense. Funding runs for three years plus up to six months of preparatory courses if needed.",
+   "eligibility": "English test: Required unless exempt. Academic IELTS 6.5 is the stated level. Applicants from countries where English is an official language are exempt on the official wording, which covers Nigeria, but confirm the waiver with E JUST before relying on it. For African nationals living in an African country except Egypt, so a Nigerian living in Nigeria can apply. You need a thesis based MSc in a related field with a distinguished undergraduate record, and you must pass the interview and oral examination.",
+   "courses": [
+    "Computer science and artificial intelligence",
+    "Data science and cybersecurity",
+    "Engineering",
+    "Biotechnology and nanoscience",
+    "Applied and computational mathematics",
+    "Business and management",
+    "Heritage science"
+   ],
+   "courseNote": "Fields span engineering, computer science and information technology, basic and applied sciences, international business and humanities, and heritage science. Lectures start 19 September 2027.",
+   "deadlineDate": "2027-01-10",
+   "deadlineLabel": "10 January 2027",
+   "applyUrl": "https://www.ejust.edu.eg/international-pg",
+   "sourceName": "E JUST Egypt",
+   "applyLabel": "Apply on the E JUST official page",
+   "fit": "Made for Africans, with flights and accommodation included. One of the strongest PhD routes here for Nigerians."
+  },
+  {
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "full",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": false
+   },
+   "openedDate": "2026-12-13",
+   "openedKind": "added",
+   "isNew": true,
+   "docs": [
+    "references",
+    "transcripts",
+    "degree-cert",
+    "cv"
+   ],
+   "levels": [
+    "PhD"
+   ],
+   "id": "discovernet-msca-phd",
+   "name": "dIscOverNET MSCA Doctoral Network, PhD, Europe",
+   "country": "EU",
+   "body": "dIscOverNET Doctoral Network, coordinated by the University of Antwerp",
+   "uni": "European host institutions in the dIscOverNET network",
+   "uniShort": "dIscOverNET Europe",
+   "covers": "15 doctoral projects. A 36 month full time employment contract with full social security. Salary includes living and mobility allowances, with a family allowance if applicable. Tuition, registration, supervision, examination, visa and residence permit fees are covered. Two funded secondments and network training travel are included. The exact salary depends on the host country and is not stated on the official site. A home country flight is not stated.",
+   "eligibility": "English test: Optional at application stage. A test certificate, a medium of instruction certificate, or a signed self declaration is sufficient at the first stage. The host may ask for more proof later. Open to applicants of any nationality, so Nigerians can apply. You must not already hold a PhD and must hold a masters degree by the start date. You must not have lived or worked in the host country for more than 12 months in the three years before recruitment.",
+   "courses": [
+    "Cancer immunotherapy",
+    "Immunology",
+    "Biomedical science",
+    "Cell therapy",
+    "Bioinformatics and neoantigen research"
+   ],
+   "courseNote": "All 15 projects are in preclinical immunotherapy for neuroendocrine tumours across European hosts. Apply for up to three projects only, ranked, with a separate email for each. Project DC11 application details were still to follow when checked, so check its form before choosing it.",
+   "deadlineDate": "2027-01-17",
+   "deadlineLabel": "17 January 2027, 11.59pm CET",
+   "applyUrl": "https://www.uantwerpen.be/en/projects/discovernet/apply-now/",
+   "sourceName": "University of Antwerp, dIscOverNET",
+   "applyLabel": "Apply on the dIscOverNET official page",
+   "fit": "Salaried European doctoral network with secondments. Strong for immunology and biomedical science masters holders."
+  },
+  {
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "full",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": false
+   },
+   "openedDate": "2026-12-13",
+   "openedKind": "added",
+   "isNew": true,
+   "docs": [
+    "references",
+    "transcripts",
+    "degree-cert",
+    "cv"
+   ],
+   "levels": [
+    "PhD"
+   ],
+   "id": "edinburgh-ai4bi-phd",
+   "name": "AI4BI CDT Fully Funded PhD Studentships, University of Edinburgh, UK",
+   "body": "University of Edinburgh, Centre for Doctoral Training in Artificial Intelligence for Biomedical Innovation",
+   "uni": "University of Edinburgh",
+   "uniShort": "University of Edinburgh",
+   "country": "UK",
+   "covers": "At least 12 fully funded four year studentships. Tuition fees at UK and overseas rates, a stipend of 21805 pounds in 2026 to 2027, and an individual budget for travel and research costs. The 2027 to 2028 stipend amount is not stated yet. Visa fees and the Immigration Health Surcharge are paid by the student. Home flights are not stated as covered. There is no application fee.",
+   "eligibility": "English test: Required unless exempt. English evidence is needed at the university offer stage, not with the first application. IELTS Academic 6.5 overall with at least 6.0 in each part is accepted. A Nigerian degree does not automatically give a waiver, so check the Edinburgh approved universities list or plan a test. Funding is open regardless of nationality and domicile, so Nigerians can apply. Fujifilm funded projects are for UK home fee status only, so use the general call. You need a UK 2:1 degree or international equivalent in a related area. A masters degree is not stated as required.",
+   "courses": [
+    "Artificial intelligence",
+    "Data science",
+    "Computer science",
+    "Biomedical science",
+    "Genomic medicine",
+    "Biomedical imaging",
+    "Health informatics"
+   ],
+   "courseNote": "Four themes: AI for genomic medicine, biomedical imaging, cellular and molecular systems medicine, and biomedical and health informatics. Do not pick a project or approach supervisors before applying, except for Fujifilm projects.",
+   "deadlineDate": "2027-01-20",
+   "deadlineLabel": "20 January 2027, 1pm UK time",
+   "applyUrl": "https://ai4bi-cdt.ed.ac.uk/join-our-cdt/how-to-apply",
+   "sourceName": "University of Edinburgh AI4BI CDT",
+   "applyLabel": "Apply on the Edinburgh AI4BI official page",
+   "fit": "Fully funded UK PhD open to Nigerians, ideal where data science meets biomedical research."
   }
  ],
  "documents": [
