@@ -1,0 +1,32 @@
+name: Vela 1.44 PhD filter one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-144-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/1446338847276387/6dnutsln2j7smmp8208mxfi8/vela-1.44-push-bundle.zip"
+          echo "9cce8941ea3a67f6327e88a3a2f539fc8ad8f502226d5b81375e8ed8a24fec5c  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+          echo "970f6b2fabb8e343929174fe7438818eaca42c2f5167d1390b130198ecd531c4  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.44"' public/vela-app/index.html
+          grep -q '"versionCode": 45' public/downloads/vela-version.json
+          grep -q 'levelfilter' public/vela-app/index.html
+          grep -q 'Per university. Check your target university.' public/downloads/scholarships.json
+          grep -q 'imperial-presidents-phd' public/downloads/scholarships.json
+      - name: Commit Vela 1.44 and remove workflow
+        run: |
+          rm .github/workflows/vela-144-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/downloads/vela.apk public/downloads/vela-version.json public/downloads/scholarships.json .github/workflows/vela-144-push.yml
+          git status --short
+          git commit -m "Vela 1.44: PhD filter and verified PhD scholarships"
+          git push
