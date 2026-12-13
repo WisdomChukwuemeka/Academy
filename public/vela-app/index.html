@@ -706,8 +706,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.48";
-var APP_VERSION_CODE = 49;
+var APP_VERSION = "1.49";
+var APP_VERSION_CODE = 50;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -5991,30 +5991,53 @@ function vipCalendarHTML(s, fav){
    data already in the app. 3 points for a scope match, 3 for a
    course match, 1 for full funding, 1 for a deadline more than 30
    days away. */
+/* Matches fix 2026-12-13: broad fields matched against the
+   listed course names, and country eligibility read from tags via
+   eligibleFor, so scopes like International students and Selected
+   countries that include the person are no longer scored zero.
+   The old exact programme dropdown put 148 closed Commonwealth
+   Shared courses first, so picking one changed nothing. */
+var ELIG_FIELDS = {
+  "Data Science": ["data science", "data intensive", "machine learning", "artificial intelligence", "statistics"],
+  "Computer Science": ["computer", "computing", "software", "cyber", "information technology"],
+  "Engineering": ["engineering", "engineer"],
+  "Law": ["law", "llm", "legal", "human rights"],
+  "Business and Management": ["business", "management", "mba", "entrepreneurship", "marketing", "finance"],
+  "Agriculture and Food": ["agricultur", "food", "crop", "agro", "aquatic", "fisher"],
+  "Health and Medicine": ["health", "medicine", "medical", "pharma", "biomedical", "epidemiology"],
+  "Environment and Water": ["environment", "water", "climate", "sustainab", "conservation", "energy"],
+  "Social Sciences": ["social", "development studies", "sociology", "politic", "international relations"],
+  "Education": ["education"],
+  "Economics": ["economics", "economic"],
+  "Public Policy": ["public policy", "policy"]
+};
+function eligCourseMatch(s, field){
+  var keys = ELIG_FIELDS[field] || [String(field || "").toLowerCase()];
+  var courses = s.courses || [];
+  for(var i=0;i<courses.length;i++){
+    var c = String(courses[i]).toLowerCase();
+    for(var j=0;j<keys.length;j++){ if(c.indexOf(keys[j]) >= 0) return courses[i]; }
+  }
+  return "";
+}
 function eligScore(s, field){
   var country = (state.profile && state.profile.country) || "";
-  var tags = countryTags(country);
   var score = 0; var reasons = [];
-  var scope = s.scope || "";
-  if(scope === "All nationalities"){ score += 3; reasons.push("Open to all nationalities"); }
-  else if(scope === "Nigerian citizens" && country === "Nigeria"){ score += 3; reasons.push("Open to Nigerians"); }
-  else if(scope === "Commonwealth countries" && tags.indexOf("Commonwealth") >= 0){ score += 3; reasons.push("Open to Commonwealth citizens"); }
-  else if(scope === "African countries" && tags.indexOf("Africa") >= 0){ score += 3; reasons.push("Open to African countries"); }
-  if(field && field !== "Any field" && (s.courses || []).indexOf(field) >= 0){ score += 3; reasons.push("Covers " + field); }
+  if(s.scope === "All nationalities"){ score += 3; reasons.push("Open to all nationalities"); }
+  else if(country && eligibleFor(s, country)){ score += 3; reasons.push("Open to " + country); }
+  var matched = "";
+  if(field && field !== "Any field"){
+    matched = eligCourseMatch(s, field);
+    if(matched){ score += 3; reasons.push("Covers " + field + ": " + matched); }
+  }
   if(s.funding === "full"){ score += 1; reasons.push("Fully funded"); }
   var dl = daysLeft(s.deadlineDate);
   if(dl !== null && dl > 30){ score += 1; reasons.push("More than 30 days left"); }
-  return {score: score, reasons: reasons};
+  return {score: score, reasons: reasons, courseMatch: !!matched};
 }
 function eligLabel(score){ return score >= 7 ? "Strong match" : (score >= 4 ? "Good match" : "Possible match"); }
 function eligFields(){
-  var seen = {}; var out = ["Any field"];
-  var list = state.data ? state.data.scholarships : [];
-  for(var i=0;i<list.length;i++){
-    var cs = list[i].courses || [];
-    for(var j=0;j<cs.length;j++){ if(!seen[cs[j]]){ seen[cs[j]] = true; out.push(cs[j]); } }
-  }
-  return out;
+  return ["Any field"].concat(Object.keys(ELIG_FIELDS));
 }
 /* Application pipeline (Vela VIP, 1.20): the server list is read
    when online; the local cache is what renders when offline or
@@ -9675,9 +9698,17 @@ function renderEligibility(){
   var list = openList();
   for(var j=0;j<list.length;j++){
     var r = eligScore(list[j], state.eligField);
-    if(r.score > 0) scored.push({s: list[j], score: r.score, reasons: r.reasons});
+    if(r.score > 0) scored.push({s: list[j], score: r.score, reasons: r.reasons, courseMatch: r.courseMatch});
   }
-  scored.sort(function(a, b){ return b.score - a.score; });
+  scored.sort(function(a, b){
+    if(a.courseMatch !== b.courseMatch) return a.courseMatch ? -1 : 1;
+    return b.score - a.score;
+  });
+  if(state.eligField && state.eligField !== "Any field"){
+    var matchCount = 0;
+    for(var m=0;m<scored.length;m++){ if(scored[m].courseMatch) matchCount++; }
+    h += '<p class="kv">' + matchCount + (matchCount === 1 ? " scholarship covers " : " scholarships cover ") + esc(state.eligField) + '. Strong matches are shown first.</p>';
+  }
   if(!scored.length){ h += '<div class="empty">No matches yet. Try another field.</div>'; return h; }
   for(var k=0;k<scored.length;k++){
     var x = scored[k];
