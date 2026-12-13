@@ -21,7 +21,7 @@
     "flights": true,
     "home": true
    },
-   "eligibility": "Citizen of an eligible Commonwealth country and permanently resident there. Nigeria is eligible. First degree of at least 2:1, or 2:2 plus a relevant postgraduate qualification, held by September 2027. You must not have studied or worked for more than one academic year in a high income country, and must be unable to afford UK study without the scholarship. A 2:1 qualifies.",
+   "eligibility": "English test: Not required. Citizen of an eligible Commonwealth country and permanently resident there. Nigeria is eligible. First degree of at least 2:1, or 2:2 plus a relevant postgraduate qualification, held by September 2027. You must not have studied or worked for more than one academic year in a high income country, and must be unable to afford UK study without the scholarship. A 2:1 qualifies.",
    "courses": [
     "MSc Data Science (University of Surrey)",
     "MSc Data Science and AI (Sheffield Hallam University)",
@@ -207,7 +207,7 @@
     "flights": true,
     "home": true
    },
-   "eligibility": "Citizen of any country outside the UK, applying for an eligible full time postgraduate course. Cambridge minimum is a UK 2:1 or international equivalent. Selection is on intellectual ability, choice of course, commitment to improving the lives of others, and leadership. No test for the scholarship. Cambridge course sets it, usually IELTS 7.0 or 7.5. Four Gates answers and a Gates reference are required.",
+   "eligibility": "English test: Not required. Citizen of any country outside the UK, applying for an eligible full time postgraduate course. Cambridge minimum is a UK 2:1 or international equivalent. Selection is on intellectual ability, choice of course, commitment to improving the lives of others, and leadership. No test for the scholarship. Cambridge course sets it, usually IELTS 7.0 or 7.5. Four Gates answers and a Gates reference are required.",
    "courses": [
     "MPhil in Machine Learning and Machine Intelligence",
     "MPhil in Data Intensive Science",
@@ -275,7 +275,7 @@
     "flights": true,
     "home": true
    },
-   "eligibility": "Citizen of an African country and resident in Africa. Nigeria is eligible. Eligible full time one year masters courses only. MBA, MCL, MFin and MAcc are excluded. No separate scholarship form. Apply for the course through the Cambridge portal and select the Mastercard Foundation Scholars Program in the funding section. Selection also considers economic marginalisation, and a climate statement is required. The Nigeria fee waiver form deadline of 20 November 2026 has passed. No test to apply. Cambridge course sets it, usually IELTS 7.0 or 7.5.",
+   "eligibility": "English test: Not required. Citizen of an African country and resident in Africa. Nigeria is eligible. Eligible full time one year masters courses only. MBA, MCL, MFin and MAcc are excluded. No separate scholarship form. Apply for the course through the Cambridge portal and select the Mastercard Foundation Scholars Program in the funding section. Selection also considers economic marginalisation, and a climate statement is required. The Nigeria fee waiver form deadline of 20 November 2026 has passed. No test to apply. Cambridge course sets it, usually IELTS 7.0 or 7.5.",
    "courses": [
     "MPhil in Machine Learning and Machine Intelligence",
     "MPhil in Data Intensive Science",
@@ -343,7 +343,7 @@
     "flights": true,
     "home": true
    },
-   "eligibility": "Citizen of an African country. Nigeria is explicitly listed among the alumni countries. Masters of two years or less only. PhD and undergraduate do not qualify at Berkeley. Apply to the eligible masters first. The programme nominates you, and only Round 1 applicants can be considered. Applicants who also hold citizenship of the United States, Canada, the United Kingdom, or a European Union country are not eligible. Nigerian degree holders are exempt from the English test. Other applicants need IELTS 7.0.",
+   "eligibility": "English test: Not required for Nigerians. Citizen of an African country. Nigeria is explicitly listed among the alumni countries. Masters of two years or less only. PhD and undergraduate do not qualify at Berkeley. Apply to the eligible masters first. The programme nominates you, and only Round 1 applicants can be considered. Applicants who also hold citizenship of the United States, Canada, the United Kingdom, or a European Union country are not eligible. Nigerian degree holders are exempt from the English test. Other applicants need IELTS 7.0.",
    "courses": [
     "Electrical Engineering and Computer Science",
     "Information Management and Systems",
@@ -382,8 +382,7 @@
     "transcripts",
     "degree-cert",
     "references",
-    "personal-statement",
-    "english-test"
+    "personal-statement"
    ],
    "fit": "Each programme sets its own Round 1 deadline, so check the date for your exact programme first. The Master of Development Practice priority deadline was 1 December 2026 and the final deadline, 23 February 2027, does not qualify for funding. The Master of Public Policy deadline was 1 December 2026. The Haas MBA Round 1 deadline was 10 September 2026 and has passed. Interviews are held online in March through the Scholars Program. They are not run by the academic department."
   },
@@ -406,7 +405,7 @@
     "flights": false,
     "home": false
    },
-   "eligibility": "Classed as an overseas student for fee purposes, applied for an eligible full time in person course starting September 2027. You do not need an offer to submit the scholarship application, but an offer must be in place by 8 April 2027 or the application is withdrawn. A Nigerian degree or school qualification usually gives an English exemption. The course sets the level.",
+   "eligibility": "English test: Required. Classed as an overseas student for fee purposes, applied for an eligible full time in person course starting September 2027. You do not need an offer to submit the scholarship application, but an offer must be in place by 8 April 2027 or the application is withdrawn. A Nigerian degree or school qualification usually gives an English exemption. The course sets the level.",
    "courses": [],
    "courseNote": "Open to any eligible masters course. Check the Bristol course list for your exact course before applying. Applications opened 27 October 2026. Outcomes are expected in early May 2027.",
    "deadlineDate": "2027-03-19",
@@ -450,7 +449,7 @@
     "flights": false,
     "home": false
    },
-   "eligibility": "Nigerian, also Ghanaian, Kenyan, Pakistani, Thai, Turkish, passport holder and resident, assessed as an overseas fee payer, starting September 2027. You must have received a conditional offer and accepted it before the deadline. The course sets the English level, IELTS 6.0 to 7.0. WAEC English may be accepted.",
+   "eligibility": "English test: Required. Nigerian, also Ghanaian, Kenyan, Pakistani, Thai, Turkish, passport holder and resident, assessed as an overseas fee payer, starting September 2027. You must have received a conditional offer and accepted it before the deadline. The course sets the English level, IELTS 6.0 to 7.0. WAEC English may be accepted.",
    "courses": [],
    "courseNote": "Open to any eligible masters course. Check the Kent eligible course list for your exact course before applying.",
    "deadlineDate": "2027-04-23",
@@ -492,7 +491,7 @@
     "flights": false,
     "home": false
    },
-   "eligibility": "Resident and passport holder of Nigeria, Germany or Greece. For the Nigerian award, your bachelor degree must have been completed within Africa. Decided on academic merit and the quality of your scholarship application. You must hold a conditional or unconditional offer for a full time on campus course by 4 May 2027. Offer holders are emailed the application form between December 2026 and the deadline. Successful applicants are told by 9 June 2027. Exclusions apply. A deposit deadline of 2 July 2027 applies. The course sets the English level. A Nigerian degree taught in English can be waived.",
+   "eligibility": "English test: Required. Resident and passport holder of Nigeria, Germany or Greece. For the Nigerian award, your bachelor degree must have been completed within Africa. Decided on academic merit and the quality of your scholarship application. You must hold a conditional or unconditional offer for a full time on campus course by 4 May 2027. Offer holders are emailed the application form between December 2026 and the deadline. Successful applicants are told by 9 June 2027. Exclusions apply. A deposit deadline of 2 July 2027 applies. The course sets the English level. A Nigerian degree taught in English can be waived.",
    "courses": [],
    "courseNote": "Open to any eligible taught masters course. There is no plain MSc Data Science for 2027 entry. The Data Science pathways are titled Data Science and AI and ask for a high 2:1. Check the Manchester eligible course list for your exact course before applying.",
    "deadlineDate": "2027-05-04",
@@ -534,7 +533,7 @@
     "flights": false,
     "home": false
    },
-   "eligibility": "Nigerian passport holder and resident, overseas fee rate, full time masters starting 2027/28. You must hold an offer by the closing date. Application instructions are published on the UCL page in January 2027. The course sets the English level, IELTS 6.5 to 8.0 by level.",
+   "eligibility": "English test: Required. Nigerian passport holder and resident, overseas fee rate, full time masters starting 2027/28. You must hold an offer by the closing date. Application instructions are published on the UCL page in January 2027. The course sets the English level, IELTS 6.5 to 8.0 by level.",
    "courses": [],
    "courseNote": "Open to any eligible masters course. Check the UCL eligible course list for your exact course before applying.",
    "deadlineDate": "2027-05-06",
@@ -572,7 +571,7 @@
     "flights": false,
     "home": false
    },
-   "eligibility": "Any country outside the UK, overseas fee rate, from a lower income background as defined in UCL guidance, with a complete admission application including references for a full time masters studied in person at UCL. You must hold an offer by 22 May 2027. The course sets the English level, IELTS 6.5 to 8.0 by level.",
+   "eligibility": "English test: Required. Any country outside the UK, overseas fee rate, from a lower income background as defined in UCL guidance, with a complete admission application including references for a full time masters studied in person at UCL. You must hold an offer by 22 May 2027. The course sets the English level, IELTS 6.5 to 8.0 by level.",
    "courses": [],
    "courseNote": "Open to any eligible masters course. Check the UCL eligible course list for your exact course before applying. You must hold an offer by 22 May 2027.",
    "deadlineDate": "2027-05-06",
@@ -611,7 +610,7 @@
     "flights": false,
     "home": false
    },
-   "eligibility": "No nationality restriction stated. Funds the Oxford 1+1 MBA, a partner masters followed by the Oxford MBA. Up to 5 awards. English is required by Oxford, IELTS 7.0 or 7.5 by course. The MBA level is 7.5.",
+   "eligibility": "English test: Required. No nationality restriction stated. Funds the Oxford 1+1 MBA, a partner masters followed by the Oxford MBA. Up to 5 awards. English is required by Oxford, IELTS 7.0 or 7.5 by course. The MBA level is 7.5.",
    "courses": [
     "1+1 MBA"
    ],
@@ -653,7 +652,7 @@
     "flights": false,
     "home": false
    },
-   "eligibility": "Nigeria is listed as eligible in secondary sources quoting the Oxford list. That list was not confirmed on the official page fetched in the recheck, so check the official Oxford page before applying. English is required by Oxford, IELTS 7.0 or 7.5 by course.",
+   "eligibility": "English test: Required. Nigeria is listed as eligible in secondary sources quoting the Oxford list. That list was not confirmed on the official page fetched in the recheck, so check the official Oxford page before applying. English is required by Oxford, IELTS 7.0 or 7.5 by course.",
    "courses": [
     "MBA",
     "MPP",
@@ -722,7 +721,7 @@
     "flights": false,
     "home": false
    },
-   "eligibility": "Nigerians are eligible. Full time and part time DPhil and masters courses are eligible, including the MBA. English is required by Oxford, IELTS 7.0 or 7.5 by course.",
+   "eligibility": "English test: Required. Nigerians are eligible. Full time and part time DPhil and masters courses are eligible, including the MBA. English is required by Oxford, IELTS 7.0 or 7.5 by course.",
    "courses": [
     "MBA",
     "BCL",
@@ -768,7 +767,7 @@
     "flights": false,
     "home": false
    },
-   "eligibility": "Oxford MBA only, full time, one year. Up to 4 awards. Covers only the MBA year of the 1+1. No nationality restriction is stated on the official page. Nigeria inclusion was not confirmed on the official page in the recheck. Oxford MBA English is IELTS 7.5 or TOEFL 110.",
+   "eligibility": "English test: Required. Oxford MBA only, full time, one year. Up to 4 awards. Covers only the MBA year of the 1+1. No nationality restriction is stated on the official page. Nigeria inclusion was not confirmed on the official page in the recheck. Oxford MBA English is IELTS 7.5 or TOEFL 110.",
    "courses": [
     "Oxford MBA"
    ],
@@ -810,7 +809,7 @@
     "flights": false,
     "home": true
    },
-   "eligibility": "Nigeria is named in the 34 country list. Full time 1 or 2 year English taught masters only in 4 fields: Governance, Public Health, Entrepreneurship and Innovation, STEM. At least 3000 hours work experience before February 2027 plus demonstrated leadership. Must be liable for tuition fees and admitted to an eligible programme. A Nigerian degree or WAEC English is accepted, so no IELTS is needed.",
+   "eligibility": "English test: Not required for Nigerians. Nigeria is named in the 34 country list. Full time 1 or 2 year English taught masters only in 4 fields: Governance, Public Health, Entrepreneurship and Innovation, STEM. At least 3000 hours work experience before February 2027 plus demonstrated leadership. Must be liable for tuition fees and admitted to an eligible programme. A Nigerian degree or WAEC English is accepted, so no IELTS is needed.",
    "courses": [
     "Governance",
     "Public Health",
@@ -843,8 +842,7 @@
     "transcripts",
     "degree-cert",
     "references",
-    "employment",
-    "english-test"
+    "employment"
    ],
    "fit": "Fully funded, but only 4 fields and only eligible programmes. You must apply to the university first, by 15 January 2027, then to the SI portal. The travel grant is a single payment, not a return flight ticket."
   },
@@ -867,7 +865,7 @@
     "flights": false,
     "home": true
    },
-   "eligibility": "Women only. Nigeria is one of 10 eligible countries. Full time 1 or 2 year STEM masters at Swedish universities. At least 3000 hours work experience before February 2027 plus leadership experience. A Nigerian degree or WAEC English is accepted, so no IELTS is needed.",
+   "eligibility": "English test: Not required for Nigerians. Women only. Nigeria is one of 10 eligible countries. Full time 1 or 2 year STEM masters at Swedish universities. At least 3000 hours work experience before February 2027 plus leadership experience. A Nigerian degree or WAEC English is accepted, so no IELTS is needed.",
    "courses": [
     "STEM",
     "Biology (University of Gothenburg)",
@@ -890,8 +888,7 @@
     "transcripts",
     "degree-cert",
     "references",
-    "employment",
-    "english-test"
+    "employment"
    ],
    "fit": "Women only, STEM only, same fully funded package as SI Global Professionals."
   },
@@ -914,7 +911,7 @@
     "flights": false,
     "home": true
    },
-   "eligibility": "No nationality restriction. A bachelor degree or final year of study is required. Each programme has its own catalogue entry, deadline and rules. Some listed programmes offer no Erasmus Mundus scholarship, so verify per programme. English is required by the programme. Check your programme for the level.",
+   "eligibility": "English test: Required. No nationality restriction. A bachelor degree or final year of study is required. Each programme has its own catalogue entry, deadline and rules. Some listed programmes offer no Erasmus Mundus scholarship, so verify per programme. English is required by the programme. Check your programme for the level.",
    "courses": [
     "PlantHealth",
     "EMABG",
@@ -1004,7 +1001,7 @@
     "flights": false,
     "home": false
    },
-   "eligibility": "Nigeria is on the DAAD eligible country list. Graduates from development and newly industrialised countries with at least 2 years professional experience after a bachelor degree, degree normally less than 6 years old. Only the postgraduate courses on the DAAD list for 2027/28 qualify, not all masters courses. English is IELTS or TOEFL, with the score set by your course.",
+   "eligibility": "English test: Required. Nigeria is on the DAAD eligible country list. Graduates from development and newly industrialised countries with at least 2 years professional experience after a bachelor degree, degree normally less than 6 years old. Only the postgraduate courses on the DAAD list for 2027/28 qualify, not all masters courses. English is IELTS or TOEFL, with the score set by your course.",
    "courses": [
     "MSc Agricultural Economics (University of Hohenheim)",
     "MSc Natural Resources Management and Development (TH Köln)",
@@ -1064,7 +1061,7 @@
     "flights": true,
     "home": true
    },
-   "eligibility": "Open to international students of MEXT designated nationalities. No Nigeria exclusion found. You apply to the university, not to MEXT. You may receive University Recommendation from one university only. You must have been born on or after 2 April 1992. English is IELTS 5.5 or TOEFL 72, or a degree taught in English.",
+   "eligibility": "English test: Required. Open to international students of MEXT designated nationalities. No Nigeria exclusion found. You apply to the university, not to MEXT. You may receive University Recommendation from one university only. You must have been born on or after 2 April 1992. English is IELTS 5.5 or TOEFL 72, or a degree taught in English.",
    "courses": [
     "Civil Engineering (Yokohama National University)",
     "Information and Computer Science (Tokai University)"
@@ -1106,7 +1103,7 @@
     "flights": false,
     "home": false
    },
-   "eligibility": "Any EPFL masters programme. Apply to the EPFL masters first. The fellowship is awarded on admission. No English test is required.",
+   "eligibility": "English test: Not required. Any EPFL masters programme. Apply to the EPFL masters first. The fellowship is awarded on admission. No English test is required.",
    "courses": [],
    "courseNote": "Any EPFL masters programme. Apply to the EPFL masters first; the fellowship is awarded on admission.",
    "deadlineDate": "2026-12-15",
@@ -1145,7 +1142,7 @@
     "flights": false,
     "home": true
    },
-   "eligibility": "Non Chinese citizens in good health. Masters applicants must hold a bachelor degree and be under 35. Apply through the Chinese Embassy in Abuja for Type A, or directly to the university for Type B, via Campus China. English is required by your host university. Supervisor consent, a research proposal, a video introduction, a medical form and a non criminal record certificate may also be required, so check your target university document list.",
+   "eligibility": "English test: Required. Non Chinese citizens in good health. Masters applicants must hold a bachelor degree and be under 35. Apply through the Chinese Embassy in Abuja for Type A, or directly to the university for Type B, via Campus China. English is required by your host university. Supervisor consent, a research proposal, a video introduction, a medical form and a non criminal record certificate may also be required, so check your target university document list.",
    "courses": [],
    "courseNote": "Masters courses at designated universities. Which levels each route covers varies by university and embassy, so check your target university before applying. There is no single deadline. Each university and embassy sets its own. The exact 2027 Nigeria embassy deadline is Not stated on the official site. Flights are Not stated on the official site.",
    "deadlineDate": null,
@@ -1185,7 +1182,7 @@
     "flights": false,
     "home": true
    },
-   "eligibility": "Non Chinese citizen. Masters applicants need a bachelor degree, no more than 30 years old, GPA above 3.0, IELTS 6.0 or TOEFL iBT 80 for English taught programmes. Supervisor consent, a research proposal, a video introduction, a medical form and a non criminal record certificate are also required.",
+   "eligibility": "English test: Required. Non Chinese citizen. Masters applicants need a bachelor degree, no more than 30 years old, GPA above 3.0, IELTS 6.0 or TOEFL iBT 80 for English taught programmes. Supervisor consent, a research proposal, a video introduction, a medical form and a non criminal record certificate are also required.",
    "courses": [
     "Aquaculture",
     "Biology",
@@ -1235,7 +1232,7 @@
     "flights": false,
     "home": false
    },
-   "eligibility": "Full scholarships are for citizens of non western countries only. A full law degree is required. Whether Nigeria is included was not confirmed in the recheck, so check the official site before applying. English is C1. A degree taught in English gives an exemption.",
+   "eligibility": "English test: Required. Full scholarships are for citizens of non western countries only. A full law degree is required. Whether Nigeria is included was not confirmed in the recheck, so check the official site before applying. English is C1. A degree taught in English gives an exemption.",
    "courses": [
     "LLM in International Humanitarian Law and Human Rights",
     "LLM MAS in International Crimes, Justice and Human Rights"
@@ -1278,7 +1275,7 @@
     "flights": false,
     "home": true
    },
-   "eligibility": "African citizens only, under 35, with no prior masters. Nigeria is eligible. All masters programmes are eligible except dual degree programmes, one year programmes and journalism. Reference institution, bridge programme and refugee routes apply, and financial need is assessed. English is C1 for admission. A degree taught in English may give an exemption.",
+   "eligibility": "English test: Required. African citizens only, under 35, with no prior masters. Nigeria is eligible. All masters programmes are eligible except dual degree programmes, one year programmes and journalism. Reference institution, bridge programme and refugee routes apply, and financial need is assessed. English is C1 for admission. A degree taught in English may give an exemption.",
    "courses": [],
    "courseNote": "All Sciences Po masters programmes are eligible except dual degree programmes, one year programmes and journalism. Check the Sciences Po page for your exact programme before applying.",
    "deadlineDate": "2026-12-14",
@@ -1318,7 +1315,7 @@
     "flights": true,
     "home": true
    },
-   "eligibility": "Nigeria is an AfDB regional member country. Fields are Energy, Agriculture, Health, Environmental Sustainability and Engineering. Age limits, any return home condition and health conditions were not verified in the recheck, because the official AfDB page could not be fetched. Those points are Not stated on the official site as checked here, so confirm them with the partner university before applying. English is TOEFL or TOEIC, set by the partner university.",
+   "eligibility": "English test: Required. Nigeria is an AfDB regional member country. Fields are Energy, Agriculture, Health, Environmental Sustainability and Engineering. Age limits, any return home condition and health conditions were not verified in the recheck, because the official AfDB page could not be fetched. Those points are Not stated on the official site as checked here, so confirm them with the partner university before applying. English is TOEFL or TOEIC, set by the partner university.",
    "courses": [],
    "courseNote": "Partner universities are Tokyo, Kyoto, Sophia, Hiroshima, Kogakuin and Ritsumeikan APU. You apply through the partner university, not through AfDB. Details were not confirmed on the official AfDB page in the recheck, so verify them on the partner university page before applying.",
    "deadlineDate": null,
@@ -1367,10 +1364,9 @@
     "passport",
     "transcripts",
     "degree-cert",
-    "references",
-    "english-test"
+    "references"
    ],
-   "eligibility": "No nationality restriction. You need a degree in a STEM field such as computer science, electrical engineering, computer engineering, mathematics or physics, with a minimum CGPA of 3.0 or 3.5 on a 4.0 scale depending on the programme, plus IELTS 6.5 or TOEFL iBT 90. Nigerian degree holders are exempt from the English test.",
+   "eligibility": "English test: Not required for Nigerians. No nationality restriction. You need a degree in a STEM field such as computer science, electrical engineering, computer engineering, mathematics or physics, with a minimum CGPA of 3.0 or 3.5 on a 4.0 scale depending on the programme, plus IELTS 6.5 or TOEFL iBT 90. Nigerian degree holders are exempt from the English test.",
    "fit": "Most urgent deadline in the app, 15 December 2026. Funding is awarded on merit, not automatically to every admitted student. The Master in Applied Artificial Intelligence is fee paying and is not covered. A screening exam is part of selection. Nigerian degree holders are exempt from the English test.",
    "funding": "full",
    "id": "mbzuai",
@@ -1429,7 +1425,7 @@
     "english-test",
     "cv"
    ],
-   "eligibility": "Open to all nationalities. You need a bachelor degree in a relevant STEM field for the MS, and the Fellowship is automatic when you are admitted. MS, MS/PhD and PhD routes are offered across 17 STEM disciplines. English is IELTS 7.0 or TOEFL 5.0 on the new scale. There is no Nigerian waiver.",
+   "eligibility": "English test: No waiver accepted. Open to all nationalities. You need a bachelor degree in a relevant STEM field for the MS, and the Fellowship is automatic when you are admitted. MS, MS/PhD and PhD routes are offered across 17 STEM disciplines. English is IELTS 7.0 or TOEFL 5.0 on the new scale. There is no Nigerian waiver.",
    "fit": "A genuinely fully funded route with no application fee. Fall 2027 Round 2 closes 3 January 2027. Dates are tentative per KAUST, so check the official timeline before you apply.",
    "funding": "full",
    "id": "kaust-fellowship",
@@ -1468,7 +1464,7 @@
     "references",
     "english-test"
    ],
-   "eligibility": "Open to citizens outside the EU and EEA, including Nigerians. Switzerland is excluded. Only a limited set of programmes chosen each year is eligible, and selection is competitive. You apply for admission to a programme and the scholarship is considered automatically. There is no separate form. English is IELTS 6.5 or TOEFL 83. No waivers are accepted.",
+   "eligibility": "English test: No waiver accepted. Open to citizens outside the EU and EEA, including Nigerians. Switzerland is excluded. Only a limited set of programmes chosen each year is eligible, and selection is competitive. You apply for admission to a programme and the scholarship is considered automatically. There is no separate form. English is IELTS 6.5 or TOEFL 83. No waivers are accepted.",
    "fit": "Strong funding for tuition and living, but flights are not covered. Only a limited set of programmes chosen each year is eligible, and selection is competitive. The 15 January 2027 deadline is the masters admission deadline.",
    "funding": "part",
    "id": "danish-gov-copenhagen",
@@ -1510,7 +1506,7 @@
     "cv",
     "english-test"
    ],
-   "eligibility": "Open to African citizens ordinarily resident in Africa who have not already taken a master's degree and can show commitment to Africa's development. You apply for the Oxford MBA, Stage 4, and there is no separate scholarship form. GMAT or GRE is required and the MBA application fee is 75 pounds. A deposit of 9800 pounds applies to the MBA. Oxford MBA English is IELTS 7.5 or TOEFL 110. An assessment is part of selection.",
+   "eligibility": "English test: Required. Open to African citizens ordinarily resident in Africa who have not already taken a master's degree and can show commitment to Africa's development. You apply for the Oxford MBA, Stage 4, and there is no separate scholarship form. GMAT or GRE is required and the MBA application fee is 75 pounds. A deposit of 9800 pounds applies to the MBA. Oxford MBA English is IELTS 7.5 or TOEFL 110. An assessment is part of selection.",
    "fit": "A full MBA at Oxford for Africans committed to the development of Africa. Flights and visa costs are stated differently on different official pages, so plan travel costs separately. A deposit of 9800 pounds applies.",
    "funding": "part",
    "id": "afox-oxford-mba",
@@ -1558,7 +1554,7 @@
     "personal-statement",
     "english-test"
    ],
-   "eligibility": "International students are explicitly included, and Qatar University sponsors the student visa. You need final unconditional admission, a programme interview, and full time study. There is no separate scholarship application: departments nominate admitted students, and admission does not guarantee a scholarship. English is IELTS 6.0 or TOEFL 68, or a degree taught in English.",
+   "eligibility": "English test: Required. International students are explicitly included, and Qatar University sponsors the student visa. You need final unconditional admission, a programme interview, and full time study. There is no separate scholarship application: departments nominate admitted students, and admission does not guarantee a scholarship. English is IELTS 6.0 or TOEFL 68, or a degree taught in English.",
    "fit": "Apply for admission to a graduate programme by 28 February 2027 and ask your department about nomination. The application fee is 350 QAR.",
    "funding": "full",
    "id": "qatar-university",
@@ -1597,7 +1593,7 @@
     "references",
     "english-test"
    ],
-   "eligibility": "PhD and postdoctoral research in high technology only. Postdoctoral research lasts 6 to 12 months. Nigeria is an IsDB member country, so Nigerians qualify. PhD applicants must be aged 35 or under. Postdoctoral applicants must be aged 40 or under. Prior admission is mandatory, you must be attached to an institution, and your employing institution must nominate you. The IsDB masters programme is for Least Developed Member Countries only, and Nigeria is not one, so do not apply for IsDB masters funding. Language proof is required, with no published score.",
+   "eligibility": "English test: Required. PhD and postdoctoral research in high technology only. Postdoctoral research lasts 6 to 12 months. Nigeria is an IsDB member country, so Nigerians qualify. PhD applicants must be aged 35 or under. Postdoctoral applicants must be aged 40 or under. Prior admission is mandatory, you must be attached to an institution, and your employing institution must nominate you. The IsDB masters programme is for Least Developed Member Countries only, and Nigeria is not one, so do not apply for IsDB masters funding. Language proof is required, with no published score.",
    "fit": "PhD and postdoctoral research only. Do not apply as a masters student. The deadline is Not stated on the official site, so check the IsDB page for the current call dates. Prior admission and nomination are required before you apply.",
    "funding": "full",
    "id": "isdb-msp",
@@ -1632,7 +1628,7 @@
     "flights": true,
     "home": true
    },
-   "eligibility": "Citizenship and home country conditions were not confirmed in the recheck, so check the official ACU page before applying. Nigeria is listed as eligible in Vela, and that listing should be confirmed on the official page. You must have at least a 2:1 undergraduate degree or equivalent. You apply for university admission as well as for the scholarship, and you do not need an offer in hand to submit the QECS application. No minimum work experience is required, though the form asks for your academic and employment record. No English test is stated by the scholarship. The host university may ask for one.",
+   "eligibility": "English test: Not stated on the official site. Citizenship and home country conditions were not confirmed in the recheck, so check the official ACU page before applying. Nigeria is listed as eligible in Vela, and that listing should be confirmed on the official page. You must have at least a 2:1 undergraduate degree or equivalent. You apply for university admission as well as for the scholarship, and you do not need an offer in hand to submit the QECS application. No minimum work experience is required, though the form asks for your academic and employment record. No English test is stated by the scholarship. The host university may ask for one.",
    "courses": [
     "MSc Agricultural and Applied Economics (University of Eswatini)",
     "MSc Conservation Ecology (University of Eswatini)",
@@ -1691,7 +1687,7 @@
     "flights": false,
     "home": false
    },
-   "eligibility": "Nigerian citizen only. You must hold a university degree with at least Second Class Upper, obtained no earlier than five years ago, and you must have completed the mandatory National Youth Service Corps (NYSC) scheme. You apply for the scholarship on the portal and separately for admission to a French university; the portal does not ask for an offer letter to submit the scholarship application. No work experience or proof of funds is required. No English test is stated.",
+   "eligibility": "English test: Not stated on the official site. Nigerian citizen only. You must hold a university degree with at least Second Class Upper, obtained no earlier than five years ago, and you must have completed the mandatory National Youth Service Corps (NYSC) scheme. You apply for the scholarship on the portal and separately for admission to a French university; the portal does not ask for an offer letter to submit the scholarship application. No work experience or proof of funds is required. No English test is stated.",
    "courses": [
     "Management Science (universities in France)",
     "Engineering (universities in France)",
@@ -1731,7 +1727,7 @@
     "flights": false,
     "home": true
    },
-   "eligibility": "Only admitted applicants of African nationality are eligible for financial aid, so Nigerians can apply. You must first be admitted to one of CMU Africa degree programmes, then complete a separate financial aid assessment form after submitting your application. Scholars face social and economic barriers and show academic talent, commitment to giving back and potential to lead. Programmes are tailored for candidates with a strong background in computer science or engineering. No minimum GPA cutoff, though most students have a GPA of 3.0 or above. No minimum work experience is stated; your CV should show your professional experience. The official pages do not list proof of funds or an international passport as application documents. A route for final year applicants exists. Its exact conditions are Not stated on the official site as checked in the recheck, so confirm them before applying. A video essay is required. English scores recommended are IELTS 6.5, TOEFL 81 or Duolingo 120.",
+   "eligibility": "English test: Optional. Only admitted applicants of African nationality are eligible for financial aid, so Nigerians can apply. You must first be admitted to one of CMU Africa degree programmes, then complete a separate financial aid assessment form after submitting your application. Scholars face social and economic barriers and show academic talent, commitment to giving back and potential to lead. Programmes are tailored for candidates with a strong background in computer science or engineering. No minimum GPA cutoff, though most students have a GPA of 3.0 or above. No minimum work experience is stated; your CV should show your professional experience. The official pages do not list proof of funds or an international passport as application documents. A route for final year applicants exists. Its exact conditions are Not stated on the official site as checked in the recheck, so confirm them before applying. A video essay is required. English scores recommended are IELTS 6.5, TOEFL 81 or Duolingo 120.",
    "courses": [
     "MS in Information Technology",
     "MS in Electrical and Computer Engineering",
@@ -1751,8 +1747,7 @@
     "degree-cert",
     "references",
     "cv",
-    "personal-statement",
-    "english-test"
+    "personal-statement"
    ],
    "fit": "A strong data and AI route in Africa with full tuition, travel and basic living covered. Admission comes first and does not guarantee the scholarship. After you submit, complete the financial aid assessment form on your status page and take the one hour online technical test in analytical, quantitative and programming logic skills. English scores recommended: TOEFL 81, IELTS 6.5 or Duolingo 120."
   },
@@ -1775,7 +1770,7 @@
     "flights": false,
     "home": true
    },
-   "eligibility": "Nigeria is an eligible Sending Partner country. You must apply online and also be nominated by Nigeria's Sending Partner, the Department of Scholarship Awards in Abuja. Applying online alone is not enough. Masters fields open to Nigerians include Computer Science and Information Technology, Agricultural Science, Engineering Science, Medical and Health Science and Natural Science. No university offer letter is required before applying, proof of funds is not in the official document list, a copy of your identification document such as your passport personal data page is required, and employment history evidence is not required as a standalone document. The host university sets the English level, usually B2. A degree taught in English is accepted.",
+   "eligibility": "English test: Required. Nigeria is an eligible Sending Partner country. You must apply online and also be nominated by Nigeria's Sending Partner, the Department of Scholarship Awards in Abuja. Applying online alone is not enough. Masters fields open to Nigerians include Computer Science and Information Technology, Agricultural Science, Engineering Science, Medical and Health Science and Natural Science. No university offer letter is required before applying, proof of funds is not in the official document list, a copy of your identification document such as your passport personal data page is required, and employment history evidence is not required as a standalone document. The host university sets the English level, usually B2. A degree taught in English is accepted.",
    "courses": [
     "Data Science MSc (Obuda University)",
     "Data Science MSc (Eotvos Lorand University, ELTE)",
@@ -1840,8 +1835,8 @@
   },
   {
    "id": "english-test",
-   "title": "English language test, IELTS Academic or TOEFL iBT",
-   "detail": "Only if the university asks for it. The typical UK MSc Data Science ask is IELTS 6.5 to 7.0 overall. Check each course page. Do not assume an exemption."
+   "title": "English language test, only if required",
+   "detail": "Check the English test status on each scholarship. Required means you must provide it unless that scholarship gives you an exemption. Optional means it is recommended but not required. Not required and Not required for Nigerians mean do not book a test for that scholarship. No waiver accepted means an exemption will not be accepted."
   },
   {
    "id": "proof-funds",
