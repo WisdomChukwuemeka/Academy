@@ -1,0 +1,34 @@
+name: Vela 1.50 admin and manager revenue one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-150-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/1066715909777597/68capshs3sacdv7tgyw3mlsl/vela-1.50-push-bundle.zip"
+          echo "b67b6f0ecc6c3e48dbc5c688e26a891189262bb919dacf5220a4a70390e40a87  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+          echo "bbdcbbb97a5ad5fe332879d2eafe284b40db58a817cd49d09c8e2a46b98ee391  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.50"' public/vela-app/index.html
+          grep -q '"versionCode": 51' public/downloads/vela-version.json
+          grep -q 'mgrMoneyShort' public/vela-app/index.html
+          grep -q 'ELIG_FIELDS' public/vela-app/index.html
+          grep -q 'vela_pending_payments_v1' public/vela-app/index.html
+          grep -q 'I have sent the money' public/vela-app/index.html
+          ! grep -q 'keep sharing to reach the withdrawal amount' public/vela-app/index.html
+      - name: Commit Vela 1.50 and remove workflow
+        run: |
+          rm .github/workflows/vela-150-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/downloads/vela.apk public/downloads/vela-version.json public/downloads/scholarships.json .github/workflows/vela-150-push.yml
+          git status --short
+          git commit -m "Vela 1.50: admin and manager revenue figures"
+          git push
