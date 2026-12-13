@@ -705,8 +705,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.42";
-var APP_VERSION_CODE = 43;
+var APP_VERSION = "1.43";
+var APP_VERSION_CODE = 44;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -4486,7 +4486,7 @@ function renderOpen(){
     if(names.length) h += '<div class="notice"><button onclick="STUI.dismissNew()" aria-label="Dismiss">×</button><b>New scholarships arrived:</b> ' + esc(names.join(", ")) + ". See them in the open list below.</div>";
   }
   h += '<div class="filters">';
-  var countries = ["All","UK","US","Canada"];
+  var countries = ["All","UK","US","Canada","Germany","France","Sweden","Switzerland","Denmark","Hungary","Japan","China"];
   for(var c=0;c<countries.length;c++){
     h += '<button class="' + (state.country === countries[c] ? "on" : "") + '" onclick="STUI.setCountry(\'' + escJS(countries[c]) + '\')">' + esc(countries[c]) + "</button>";
   }
@@ -4527,7 +4527,7 @@ function renderSearch(){
   h += '<h2 class="sectiontitle">Search courses</h2>';
   h += '<div class="searchwrap"><svg class="mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><input id="courseSearch" type="search" maxlength="120" placeholder="Type a course, for example Data Science" value="' + esc(q) + '" oninput="STUI.setQuery(this.value)" aria-label="Type a course"></div>';
   h += '<div class="suggest"><button onclick="STUI.setQuery(\'Data Science\')">Data Science</button><button onclick="STUI.setQuery(\'Machine Learning\')">Machine Learning</button><button onclick="STUI.setQuery(\'Economics and Data Science\')">Economics and Data Science</button></div>';
-  h += '<p class="hint">' + (q ? results.length + " scholarship" + (results.length === 1 ? "" : "s") + " offering " + esc(q) + ". Showing your country first." : "Showing your country first. Type a course to filter the list.") + "</p>";
+  if(q) h += '<p class="hint">' + results.length + " scholarship" + (results.length === 1 ? "" : "s") + " offering " + esc(q) + ".</p>";
   if(!results.length){
     if(q && !isPremium()){
       h += '<div class="premlock" data-home-search-lock="1"><h2>Search is Premium</h2><p>The scholarship you are looking for is available with Vela Premium. Go Premium to see it.</p><button class="btn apply block" onclick="STUI.openPremium()">Go Premium</button></div>';
