@@ -1,0 +1,33 @@
+name: Vela 1.46 Australia Awards Interview Room one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-146-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/1163702859705054/zgd24l5a3ih60qbxgnk8s02k/vela-1.46-push-bundle.zip"
+          echo "abcc0900b55bbea4c8880d9630e4487133becd05f8f725973b56ce96516e9575  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+          echo "1fa4131b0d5e1a1d8cde4dde1b81bbd3544f648d6c1a6e6c982a4d51324d028f  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.46"' public/vela-app/index.html
+          grep -q '"versionCode": 47' public/downloads/vela-version.json
+          grep -q 'australia-awards' public/vela-app/index.html
+          grep -q 'q6-suit-v1.mp4' public/vela-app/index.html
+          test -f public/vela-app/mock-interview/australia-awards/q6-suit-v1.mp4
+          test -f public/vela-app/mock-interview/australia-awards/q1-suit-v1.jpg
+      - name: Commit Vela 1.46 and remove workflow
+        run: |
+          rm .github/workflows/vela-146-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/vela-app/mock-interview/australia-awards public/downloads/vela.apk public/downloads/vela-version.json public/downloads/scholarships.json .github/workflows/vela-146-push.yml
+          git status --short
+          git commit -m "Vela 1.46: Australia Awards Interview Room"
+          git push
