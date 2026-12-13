@@ -138,6 +138,7 @@ video::-webkit-media-controls-overflow-button{display:none}
   .refrow span:last-child{font-weight:700;white-space:nowrap}
   .btn:disabled{opacity:.5;cursor:default}
   .hint{font-size:13px;color:#4B5563;margin:8px 2px 12px}
+  .levelfilter{display:flex;gap:6px;margin:0 0 10px}.levelfilter button{flex:1;padding:9px 6px;border-radius:10px;border:1px solid #E5E7EB;background:#fff;font-size:14px;color:#1F2937;cursor:pointer}.levelfilter button.on{background:#14532D;color:#fff;border-color:#14532D;font-weight:700}html.theme-dark .levelfilter button{background:#12241B;border-color:#2A4536;color:#E8EDE9}html.theme-dark .levelfilter button.on{background:#14532D;color:#FFFFFF}
   .filters{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
   .filters button{border:1px solid #E5E7EB;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;color:#4B5563;cursor:pointer}
   .filters button.on{background:#14532D;border-color:#14532D;color:#fff;font-weight:700}
@@ -705,14 +706,15 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.43";
-var APP_VERSION_CODE = 44;
+var APP_VERSION = "1.44";
+var APP_VERSION_CODE = 45;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
  "scholarships": [
   {
    "id": "commonwealth-shared",
+   "levels": ["Masters"],
    "name": "Commonwealth Shared Scholarships 2027/28",
    "body": "Commonwealth Scholarship Commission in the UK, funded by the UK government",
    "uni": "47 participating UK universities, approved taught masters courses only",
@@ -899,6 +901,7 @@ var SEED = {
   },
   {
    "id": "gates-cambridge",
+   "levels": ["Masters", "PhD"],
    "name": "Gates Cambridge Scholarship",
    "body": "Gates Cambridge Trust",
    "uni": "University of Cambridge",
@@ -949,7 +952,7 @@ var SEED = {
    ],
    "courseNote": "One combined application through the Cambridge Graduate Application Portal. No separate Gates form. No research proposal needed for a masters. Check your exact course before applying. If your course had an 8 December 2026 funding deadline, that course is closed for this cycle.",
    "deadlineDate": "2027-01-06",
-   "deadlineLabel": "6 January 2027 for courses with a January funding deadline. Courses with an 8 December 2026 funding deadline are now closed.",
+   "deadlineLabel": "6 January 2027 for January funding courses.",
    "openedDate": "2026-09-09",
    "openedKind": "added",
    "isNew": false,
@@ -967,6 +970,7 @@ var SEED = {
   },
   {
    "id": "mastercard-cambridge",
+   "levels": ["Masters"],
    "name": "Mastercard Foundation Scholars Program, University of Cambridge",
    "body": "Mastercard Foundation, via the University of Cambridge",
    "uni": "University of Cambridge",
@@ -1017,7 +1021,7 @@ var SEED = {
    ],
    "courseNote": "Check your exact course before applying. If your course had an 8 December 2026 funding deadline, that course is closed for this cycle. Data Science is also listed among the eligible fields.",
    "deadlineDate": "2027-01-06",
-   "deadlineLabel": "6 January 2027 for courses with a January funding deadline. Courses with an 8 December 2026 funding deadline are now closed.",
+   "deadlineLabel": "6 January 2027 for January funding courses.",
    "openedDate": "2026-09-11",
    "openedKind": "added",
    "isNew": false,
@@ -1035,6 +1039,7 @@ var SEED = {
   },
   {
    "id": "mastercard-berkeley",
+   "levels": ["Masters"],
    "name": "Mastercard Foundation Scholars Program, UC Berkeley, USA",
    "body": "Mastercard Foundation, via the UC Berkeley Center for African Studies",
    "uni": "University of California, Berkeley",
@@ -1080,7 +1085,7 @@ var SEED = {
    ],
    "courseNote": "Data Science is not on the official eligible programme list, so it has been removed here. Check the current eligible programme list for your exact masters before applying. Not every Berkeley programme qualifies. No general agriculture, agronomy or animal science MSc. No pure Economics, Sociology, Political Science, International Relations, Anthropology or Geography. No pure Biology, Chemistry, Physics, Mathematics or Statistics.",
    "deadlineDate": "2027-01-06",
-   "deadlineLabel": "By programme. Most Round 1 deadlines fall in December 2026 to early January 2027. For example 6 January 2027, Master of Information Management and Systems.",
+   "deadlineLabel": "By programme. Check your programme Round 1 deadline.",
    "openedDate": "2026-12-04",
    "openedKind": "added",
    "isNew": true,
@@ -1097,6 +1102,7 @@ var SEED = {
   },
   {
    "id": "bristol-think-big",
+   "levels": ["Masters"],
    "name": "Think Big Scholarships, University of Bristol",
    "body": "University of Bristol",
    "uni": "University of Bristol",
@@ -1136,6 +1142,7 @@ var SEED = {
   },
   {
    "id": "great-kent",
+   "levels": ["Masters"],
    "name": "GREAT Scholarship, University of Kent",
    "body": "British Council GREAT Britain Campaign, with the University of Kent",
    "uni": "University of Kent",
@@ -1181,6 +1188,7 @@ var SEED = {
   },
   {
    "id": "great-manchester",
+   "levels": ["Masters"],
    "name": "GREAT Scholarship, University of Manchester, Nigeria award",
    "body": "British Council GREAT Britain Campaign, with the University of Manchester",
    "uni": "University of Manchester",
@@ -1222,6 +1230,7 @@ var SEED = {
   },
   {
    "id": "great-ucl",
+   "levels": ["Masters"],
    "name": "GREAT Scholarship, University College London, UCL",
    "body": "British Council GREAT Britain Campaign, with UCL",
    "uni": "University College London",
@@ -1263,6 +1272,7 @@ var SEED = {
   },
   {
    "id": "ucl-global",
+   "levels": ["Masters"],
    "name": "UCL Global Masters Scholarship",
    "body": "University College London",
    "uni": "University College London",
@@ -1302,6 +1312,7 @@ var SEED = {
   },
   {
    "id": "oxford-pershing",
+   "levels": ["Masters"],
    "name": "Oxford Pershing Square Graduate Scholarships, 1+1 MBA",
    "body": "Oxford Pershing Square Foundation, via Oxford Saïd Business School",
    "uni": "University of Oxford",
@@ -1325,7 +1336,7 @@ var SEED = {
    ],
    "courseNote": "Funds the Oxford 1+1 MBA: a partner masters followed by the Oxford MBA. Up to 5 awards. Some partner masters course deadlines in December 2026 have already passed. Check your partner course deadline before applying.",
    "deadlineDate": "2027-01-06",
-   "deadlineLabel": "6 January 2027 for the MBA stage. Some partner masters course deadlines in December 2026 have already passed, so check your partner course deadline before applying.",
+   "deadlineLabel": "6 January 2027 for the MBA stage.",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -1344,6 +1355,7 @@ var SEED = {
   },
   {
    "id": "oxford-weidenfeld",
+   "levels": ["Masters"],
    "name": "Weidenfeld Hoffmann Scholarships, University of Oxford",
    "body": "Weidenfeld Hoffmann Trust, via the University of Oxford",
    "uni": "University of Oxford",
@@ -1394,7 +1406,7 @@ var SEED = {
    ],
    "courseNote": "Course list from secondary sources quoting the Oxford eligible course list. The Oxford Weidenfeld page fetched on 5 December 2026 showed only application instructions and no course list, so this list is not confirmed on the fetched official page. The official eligible list has 40 courses. The 28 courses shown here are not the full list. The MBA and most courses close 6 January 2027. BCL and MJur close 27 January 2027. The MPP deadline of 2 December 2026 has passed, and courses with a 1 December 2026 deadline have also passed.",
    "deadlineDate": "2027-01-06",
-   "deadlineLabel": "6 January 2027 for the MBA and most courses. BCL and MJur close 27 January 2027. The MPP deadline of 2 December 2026 and the 1 December 2026 course deadlines have passed.",
+   "deadlineLabel": "6 January 2027 for the MBA and most courses.",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -1413,6 +1425,7 @@ var SEED = {
   },
   {
    "id": "oxford-clarendon",
+   "levels": ["Masters", "PhD"],
    "name": "Clarendon Fund Scholarships, University of Oxford",
    "body": "Clarendon Fund, University of Oxford",
    "uni": "University of Oxford",
@@ -1440,7 +1453,7 @@ var SEED = {
    ],
    "courseNote": "All eligible Oxford masters courses qualify by rule. The courses listed are examples only. Some courses had December 2026 deadlines that have now passed. BCL and MJur close 27 January 2027. Check your exact course deadline before applying.",
    "deadlineDate": "2027-01-06",
-   "deadlineLabel": "6 January 2027 for the Oxford MBA and most courses. BCL and MJur close 27 January 2027. Courses with December 2026 deadlines have already closed.",
+   "deadlineLabel": "6 January 2027 for the Oxford MBA and most courses.",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -1459,6 +1472,7 @@ var SEED = {
   },
   {
    "id": "oxford-skoll",
+   "levels": ["Masters"],
    "name": "Skoll Scholarship, Oxford Saïd Business School",
    "body": "Skoll Centre for Social Entrepreneurship, Oxford Saïd Business School",
    "uni": "University of Oxford",
@@ -1501,6 +1515,7 @@ var SEED = {
   },
   {
    "id": "si-sweden",
+   "levels": ["Masters"],
    "name": "SI Scholarship for Global Professionals, Sweden",
    "body": "Swedish Institute",
    "uni": "Swedish universities, eligible programmes only",
@@ -1557,6 +1572,7 @@ var SEED = {
   },
   {
    "id": "si-women-stem",
+   "levels": ["Masters"],
    "name": "SI Scholarship for Pioneering Women in STEM, Sweden",
    "body": "Swedish Institute",
    "uni": "Swedish universities, STEM programmes only",
@@ -1603,6 +1619,7 @@ var SEED = {
   },
   {
    "id": "erasmus-mundus",
+   "levels": ["Masters"],
    "name": "Erasmus Mundus Joint Masters, European Union",
    "body": "European Union, Erasmus Plus",
    "uni": "Joint masters across 3 or more European universities",
@@ -1674,7 +1691,7 @@ var SEED = {
    ],
    "courseNote": "The programme list shown here was not verified programme by programme in the recheck. One umbrella entry. Each joint masters programme has its own deadline and rules, so check the programme page before applying. Agriculture: PlantHealth 31 Dec 2026, EMABG 15 Jan 2027, European Forestry 13 Jan 2027, BIOCEB 19 Jan 2027, FIPDes 25 Jan 2027, IMSOGLO 28 Feb 2027, AFEPA 12 Feb 2027 limited scholarships not confirmed, Danube AgriFood Master date not confirmed. Social sciences: GLODEP 31 Jan 2027, EMMIR 20 Dec 2026, NOHA 15 Dec 2026, Euroculture 15 Jan 2027, GLOCAL 14 Jan 2027, Human Response 7 Jan 2027, IMRD deadline not confirmed. Sciences: CYBERSURE 4 Jan 2027, DEAI 11 Jan 2027, EDISS 12 Jan 2027, IMIM 4 Jan 2027, and the rest per programme. Law: EMLE 31 Dec 2026 for non EU students and 15 Jan 2027 for EU students, ILSPSD 4 Jan 2027, EMILDAI 17 Jan 2027, MIPDaL 15 Jan 2027, IMARC 15 Mar 2027 secondary only, LAWGID deadline not confirmed. Some listed programmes offer no Erasmus Mundus scholarship. The travel contribution is not confirmed for every programme.",
    "deadlineDate": null,
-   "deadlineLabel": "Per programme, December 2026 to March 2027. Check the programme page for your exact deadline.",
+   "deadlineLabel": "Per programme, December 2026 to March 2027.",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -1693,6 +1710,7 @@ var SEED = {
   },
   {
    "id": "daad-epos",
+   "levels": ["Masters"],
    "name": "DAAD EPOS, Development Related Postgraduate Courses, Germany",
    "body": "DAAD, funded by the German Federal Ministry for Economic Cooperation and Development",
    "uni": "German universities, listed courses only",
@@ -1734,7 +1752,7 @@ var SEED = {
    ],
    "courseNote": "Only the listed development courses qualify. Individual course deadlines are not confirmed officially. Hohenheim Agricultural Economics is reported to close 15 December 2026. Check the DAAD course list for your programme deadline. DAAD does not pay tuition, so check that your course is tuition free. Development Management at Ruhr University Bochum is not open for 2027/28 entry. Its next intake is 2028, so it has been removed from the list here. The course list was not verified course by course in the recheck.",
    "deadlineDate": null,
-   "deadlineLabel": "Per chosen programme. Hohenheim Agricultural Economics reported to close 15 December 2026. Check the DAAD course list for your programme deadline.",
+   "deadlineLabel": "Per chosen programme. Check the DAAD course list.",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -1753,6 +1771,7 @@ var SEED = {
   },
   {
    "id": "mext-uni",
+   "levels": ["Masters"],
    "name": "MEXT Scholarship, University Recommendation, Japan",
    "body": "MEXT, Japan, via the nominating university",
    "uni": "Japanese universities, per university windows only",
@@ -1777,7 +1796,7 @@ var SEED = {
    ],
    "courseNote": "No single MEXT deadline. Each university sets its own window, roughly October 2026 to January 2027 for October 2027 entry. Yokohama National University Civil Engineering closed on 10 December 2026. Tokai University Information and Computer Science runs to 18 December 2026, but Nigerian eligibility for that Tokai programme was not established in the recheck, so confirm eligibility with the university before applying. Hokkaido University e3 closed 29 October 2026 and Ritsumeikan APU closed 5 November 2026. Secondary sources report the University Recommendation route is expected to be discontinued from 2027 onward, not confirmed, so treat this cycle as possibly the last and verify on each university page.",
    "deadlineDate": null,
-   "deadlineLabel": "Per university. Check your target university. Yokohama National University closed on 10 December 2026. Tokai University closes 18 December 2026, and Nigerian eligibility for that programme was not established in the recheck.",
+   "deadlineLabel": "Per university. Check your target university.",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -1795,6 +1814,7 @@ var SEED = {
   },
   {
    "id": "epfl",
+   "levels": ["Masters"],
    "name": "EPFL Master Excellence Fellowships, Switzerland",
    "body": "EPFL, Switzerland",
    "uni": "EPFL, Switzerland",
@@ -1834,6 +1854,7 @@ var SEED = {
   },
   {
    "id": "csc-china",
+   "levels": ["Masters", "PhD"],
    "name": "Chinese Government Scholarship, CSC, China",
    "body": "China Scholarship Council, Ministry of Education of China",
    "uni": "270 plus designated Chinese universities",
@@ -1855,7 +1876,7 @@ var SEED = {
    "courses": [],
    "courseNote": "Masters courses at designated universities. Which levels each route covers varies by university and embassy, so check your target university before applying. There is no single deadline. Each university and embassy sets its own. The exact 2027 Nigeria embassy deadline is Not stated on the official site. Flights are Not stated on the official site.",
    "deadlineDate": null,
-   "deadlineLabel": "Per university or embassy. Check your target university. Shanghai Ocean University Type B closes 1 February 2027.",
+   "deadlineLabel": "Per university or embassy. Check your target university.",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -1874,6 +1895,7 @@ var SEED = {
   },
   {
    "id": "csc-shou",
+   "levels": ["Masters"],
    "name": "Chinese Government Scholarship, Type B, Shanghai Ocean University",
    "body": "China Scholarship Council, via Shanghai Ocean University",
    "uni": "Shanghai Ocean University",
@@ -1924,6 +1946,7 @@ var SEED = {
   },
   {
    "id": "geneva-academy",
+   "levels": ["Masters"],
    "name": "Geneva Academy LLM MAS Scholarships, Switzerland",
    "body": "Geneva Academy of International Humanitarian Law and Human Rights",
    "uni": "Geneva Academy",
@@ -1967,6 +1990,7 @@ var SEED = {
   },
   {
    "id": "mastercard-sciencespo",
+   "levels": ["Masters"],
    "name": "Mastercard Foundation Scholars Program, Sciences Po, France",
    "body": "Mastercard Foundation, via Sciences Po",
    "uni": "Sciences Po",
@@ -2007,6 +2031,7 @@ var SEED = {
   },
   {
    "id": "jads",
+   "levels": ["Masters"],
    "name": "AfDB Japan Africa Dream Scholarship, JADS",
    "body": "African Development Bank and the Government of Japan",
    "uni": "Partner universities in Japan",
@@ -2079,6 +2104,7 @@ var SEED = {
    "fit": "Most urgent deadline in the app, 15 December 2026. Funding is awarded on merit, not automatically to every admitted student. The Master in Applied Artificial Intelligence is fee paying and is not covered. A screening exam is part of selection. Nigerian degree holders are exempt from the English test.",
    "funding": "full",
    "id": "mbzuai",
+   "levels": ["Masters"],
    "isNew": true,
    "name": "MBZUAI Graduate Scholarships, UAE",
    "openedDate": "2026-12-07",
@@ -2138,6 +2164,7 @@ var SEED = {
    "fit": "A genuinely fully funded route with no application fee. Fall 2027 Round 2 closes 3 January 2027. Dates are tentative per KAUST, so check the official timeline before you apply.",
    "funding": "full",
    "id": "kaust-fellowship",
+   "levels": ["Masters", "PhD"],
    "isNew": true,
    "name": "KAUST Fellowship, Saudi Arabia",
    "openedDate": "2026-12-07",
@@ -2177,6 +2204,7 @@ var SEED = {
    "fit": "Strong funding for tuition and living, but flights are not covered. Only a limited set of programmes chosen each year is eligible, and selection is competitive. The 15 January 2027 deadline is the masters admission deadline.",
    "funding": "part",
    "id": "danish-gov-copenhagen",
+   "levels": ["Masters"],
    "isNew": true,
    "name": "Danish Government Scholarship, University of Copenhagen",
    "openedDate": "2026-12-07",
@@ -2219,6 +2247,7 @@ var SEED = {
    "fit": "A full MBA at Oxford for Africans committed to the development of Africa. Flights and visa costs are stated differently on different official pages, so plan travel costs separately. A deposit of 9800 pounds applies.",
    "funding": "part",
    "id": "afox-oxford-mba",
+   "levels": ["Masters"],
    "isNew": true,
    "name": "AfOx Graduate Scholarships, Oxford MBA",
    "openedDate": "2026-12-07",
@@ -2267,6 +2296,7 @@ var SEED = {
    "fit": "Apply for admission to a graduate programme by 28 February 2027 and ask your department about nomination. The application fee is 350 QAR.",
    "funding": "full",
    "id": "qatar-university",
+   "levels": ["Masters", "PhD"],
    "isNew": true,
    "name": "Qatar University Graduate Scholarships, Fall 2027",
    "openedDate": "2026-12-07",
@@ -2294,7 +2324,7 @@ var SEED = {
    },
    "covers": "A full grant covering tuition, a monthly stipend, medical support and a travel allowance. IsDB publishes no monetary amounts on its official pages.",
    "deadlineDate": null,
-   "deadlineLabel": "Not stated on the official site. Check the IsDB page for the current call dates before applying.",
+   "deadlineLabel": "Not stated on the official site. Check the IsDB page.",
    "docs": [
     "passport",
     "transcripts",
@@ -2306,6 +2336,7 @@ var SEED = {
    "fit": "PhD and postdoctoral research only. Do not apply as a masters student. The deadline is Not stated on the official site, so check the IsDB page for the current call dates. Prior admission and nomination are required before you apply.",
    "funding": "full",
    "id": "isdb-msp",
+   "levels": ["PhD"],
    "isNew": true,
    "name": "IsDB Merit Scholarship Programme, PhD and Postdoctoral Research",
    "openedDate": "2026-12-07",
@@ -2320,6 +2351,7 @@ var SEED = {
   },
   {
    "id": "qecs",
+   "levels": ["Masters"],
    "name": "Queen Elizabeth Commonwealth Scholarships 2027/28, Cycle 1",
    "body": "Association of Commonwealth Universities, funded by the Commonwealth Scholarship and Fellowship Plan endowment fund",
    "uni": "7 host universities in Eswatini, Ghana, Jamaica, Kenya, Lesotho, Sri Lanka and Uganda",
@@ -2379,6 +2411,7 @@ var SEED = {
   },
   {
    "id": "nnpc-totalenergies-tis",
+   "levels": ["Masters"],
    "name": "NNPC / TotalEnergies International Scholarship, France",
    "body": "NNPC Limited, TotalEnergies and its corporate partners",
    "uni": "Universities in France, Management Science, Engineering and Geosciences",
@@ -2419,6 +2452,7 @@ var SEED = {
   },
   {
    "id": "mastercard-cmu-africa",
+   "levels": ["Masters"],
    "name": "Mastercard Foundation Scholars Program, Carnegie Mellon University Africa, Rwanda",
    "body": "Mastercard Foundation, via Carnegie Mellon University Africa",
    "uni": "Carnegie Mellon University Africa, Kigali, Rwanda",
@@ -2462,6 +2496,7 @@ var SEED = {
   },
   {
    "id": "stipendium-hungaricum",
+   "levels": ["Masters", "PhD"],
    "name": "Stipendium Hungaricum Scholarship 2027/28, Hungary",
    "body": "Government of Hungary, coordinated by Tempus Public Foundation",
    "uni": "Hungarian universities, eligible programmes only",
@@ -4130,6 +4165,7 @@ var state = {
      They are not saved, so opening Help again starts fresh. */
   helpMsgs: [],
   country: "All",
+  level: "All levels",
   query: "",
   lastRefresh: +(LS.get("vela_lastrefresh_v1") || 0),
   deviceId: null,
@@ -4473,10 +4509,15 @@ function renderTabs(){
 }
 function renderOpen(){
   var h = "";
-  h += '<h2 class="sectiontitle">Open scholarships</h2>';
+  h += '<h2 class="sectiontitle">' + (state.level === "PhD" ? "PhD scholarships" : "Open scholarships") + '</h2>';
   h += '<div class="searchwrap"><svg class="mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><input id="homeSearch" type="search" maxlength="120" placeholder="Search scholarships, universities or courses" value="' + esc(state.homeQuery) + '" oninput="STUI.setHomeQuery(this.value)" aria-label="Search scholarships, universities or courses"></div>';
+  h += '<div class="levelfilter">';
+  var levels = ["All levels","Masters","PhD"];
+  for(var lv=0;lv<levels.length;lv++){ h += '<button class="' + (state.level === levels[lv] ? "on" : "") + '" onclick="STUI.setLevel(\'' + levels[lv] + '\')">' + levels[lv] + "</button>"; }
+  h += "</div>";
   if(state.homeQuery) return h + renderUpcomingSearch(state.homeQuery, true);
   var list = openList();
+  if(state.level !== "All levels") list = list.filter(function(s){ return (s.levels || []).indexOf(state.level) >= 0; });
   if(state.country !== "All") list = list.filter(function(s){ return s.country === state.country; });
   var homeTotal = list.length;
   if(!isPremium()) list = list.slice(0, FREE_HOME_LIMIT);
@@ -4690,6 +4731,7 @@ function upcomingCardHTML(u){
    homeOnly is true only from Home. */
 function homeFive(){
   var list = openList();
+  if(state.level !== "All levels") list = list.filter(function(s){ return (s.levels || []).indexOf(state.level) >= 0; });
   if(state.country !== "All") list = list.filter(function(s){ return s.country === state.country; });
   return list.slice(0, FREE_HOME_LIMIT);
 }
@@ -4730,6 +4772,8 @@ function renderUpcomingSearch(q, homeOnly){
     return h;
   }
   var res = searchAll(q);
+  if(homeOnly && state.level !== "All levels") res.open = res.open.filter(function(s){ return (s.levels || []).indexOf(state.level) >= 0; });
+  if(homeOnly && state.country !== "All") res.open = res.open.filter(function(s){ return s.country === state.country; });
   if(!res.open.length && !res.upcoming.length){
     h += '<div class="empty">No scholarship with that name yet. Check back soon.</div>';
     return h;
@@ -10642,6 +10686,7 @@ window.STUI = {
   helpAnswer: helpAnswer,
   toggleNotices: function(on){ state.noticesOn = !!on; saveState(); pushProfile(); render(); },
   setCountry: function(c){ state.country = c; render(); },
+  setLevel: function(l){ state.level = l; render(); },
   setQuery: function(q){ state.query = String(q || "").slice(0, 120); var w = $("wrap"); if(state.tab !== "search") return; var pos = null; var inp = $("courseSearch"); if(inp) pos = inp.selectionStart; render(); },
   toggleDoc: function(id, on){
     /* Free users tick only 3 documents in total (Vela Premium lock,

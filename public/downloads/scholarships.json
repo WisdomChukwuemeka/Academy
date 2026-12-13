@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-13",
- "lastChecked": "13 December 2026",
+ "lastChecked": "2026-12-13",
  "scholarships": [
   {
    "id": "commonwealth-shared",
@@ -172,9 +172,9 @@
     "LLM Artificial Intelligence, Law and Technology (Brunel University)",
     "LLM Human Rights (University of Hertfordshire)"
    ],
-   "courseNote": "The list shown has 148 approved courses across the participating UK universities. It was not verified course by course in the recheck, so check the CSC eligible course list for the exact university and course before applying. covering Data Science, Business Management, Agriculture and Food, Social Sciences, Sciences, Law and Aquatic and Water courses. Check the CSC eligible course list for the exact university and course before applying. Nottingham LLM Human Rights Law is not on the 2027 list.",
+   "courseNote": "The list shown has 148 approved courses across the participating UK universities. It was not verified course by course in the recheck, so check the CSC eligible course list for the exact university and course before applying. covering Data Science, Business Management, Agriculture and Food, Social Sciences, Sciences, Law and Aquatic and Water courses. Check the CSC eligible course list for the exact university and course before applying. Nottingham LLM Human Rights Law is not on the 2027 list. Deadline detail: Closed. The deadline was Thursday 10 December 2026 at 4pm GMT, 5pm in Nigeria.",
    "deadlineDate": "2026-12-10",
-   "deadlineLabel": "Closed. The deadline was Thursday 10 December 2026 at 4pm GMT, 5pm in Nigeria.",
+   "deadlineLabel": "Closed 10 December 2026",
    "openedDate": "2026-11-10",
    "openedKind": "added",
    "isNew": false,
@@ -186,7 +186,10 @@
     "transcripts",
     "references"
    ],
-   "fit": "Closed for this cycle. A genuinely fully funded route and a strong fit. You must also apply separately for admission to an approved masters course, and the university nominates candidates in March 2027. References also had to reach the CSC by the deadline. No English test is required for the scholarship itself. Your UK university may ask for one. Paid work is prohibited without CSC approval."
+   "fit": "Closed for this cycle. A genuinely fully funded route and a strong fit. You must also apply separately for admission to an approved masters course, and the university nominates candidates in March 2027. References also had to reach the CSC by the deadline. No English test is required for the scholarship itself. Your UK university may ask for one. Paid work is prohibited without CSC approval.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "gates-cambridge",
@@ -238,9 +241,9 @@
     "LLM",
     "MPhil Criminology"
    ],
-   "courseNote": "One combined application through the Cambridge Graduate Application Portal. No separate Gates form. No research proposal needed for a masters. Check your exact course before applying. If your course had an 8 December 2026 funding deadline, that course is closed for this cycle.",
+   "courseNote": "One combined application through the Cambridge Graduate Application Portal. No separate Gates form. No research proposal needed for a masters. Check your exact course before applying. If your course had an 8 December 2026 funding deadline, that course is closed for this cycle. Deadline detail: 6 January 2027 for courses with a January funding deadline. Courses with an 8 December 2026 funding deadline are now closed.",
    "deadlineDate": "2027-01-06",
-   "deadlineLabel": "6 January 2027 for courses with a January funding deadline. Courses with an 8 December 2026 funding deadline are now closed.",
+   "deadlineLabel": "6 January 2027",
    "openedDate": "2026-09-09",
    "openedKind": "added",
    "isNew": false,
@@ -254,7 +257,11 @@
     "cv",
     "english-test"
    ],
-   "fit": "Extremely competitive, about 1.4 percent success. A 2:1 meets the minimum. An Animal Science background must show strong maths and computing preparation. The four Gates answers and the Gates reference matter as much as grades. Check your course in the Cambridge Course Directory, the deadline is set by your course. The LLM had an 8 December 2026 deadline and is closed for this cycle. MBA, MFin, PGCE and MASt are not funded."
+   "fit": "Extremely competitive, about 1.4 percent success. A 2:1 meets the minimum. An Animal Science background must show strong maths and computing preparation. The four Gates answers and the Gates reference matter as much as grades. Check your course in the Cambridge Course Directory, the deadline is set by your course. The LLM had an 8 December 2026 deadline and is closed for this cycle. MBA, MFin, PGCE and MASt are not funded.",
+   "levels": [
+    "Masters",
+    "PhD"
+   ]
   },
   {
    "id": "mastercard-cambridge",
@@ -306,9 +313,9 @@
     "LLM",
     "MPhil Criminology"
    ],
-   "courseNote": "Check your exact course before applying. If your course had an 8 December 2026 funding deadline, that course is closed for this cycle. Data Science is also listed among the eligible fields.",
+   "courseNote": "Check your exact course before applying. If your course had an 8 December 2026 funding deadline, that course is closed for this cycle. Data Science is also listed among the eligible fields. Deadline detail: 6 January 2027 for courses with a January funding deadline. Courses with an 8 December 2026 funding deadline are now closed.",
    "deadlineDate": "2027-01-06",
-   "deadlineLabel": "6 January 2027 for courses with a January funding deadline. Courses with an 8 December 2026 funding deadline are now closed.",
+   "deadlineLabel": "6 January 2027",
    "openedDate": "2026-09-11",
    "openedKind": "added",
    "isNew": false,
@@ -322,7 +329,10 @@
     "cv",
     "english-test"
    ],
-   "fit": "Treat the course funding deadline as the real deadline. Courses with an 8 December 2026 funding deadline are closed. Only courses with a 6 January 2027 funding deadline remain open. The Nigeria fee waiver form deadline of 20 November 2026 has passed."
+   "fit": "Treat the course funding deadline as the real deadline. Courses with an 8 December 2026 funding deadline are closed. Only courses with a 6 January 2027 funding deadline remain open. The Nigeria fee waiver form deadline of 20 November 2026 has passed.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "mastercard-berkeley",
@@ -369,9 +379,9 @@
     "Master of Public Health in Infectious Diseases and Vaccinology",
     "Master of Laws (LLM), Traditional Program"
    ],
-   "courseNote": "Data Science is not on the official eligible programme list, so it has been removed here. Check the current eligible programme list for your exact masters before applying. Not every Berkeley programme qualifies. No general agriculture, agronomy or animal science MSc. No pure Economics, Sociology, Political Science, International Relations, Anthropology or Geography. No pure Biology, Chemistry, Physics, Mathematics or Statistics.",
+   "courseNote": "Data Science is not on the official eligible programme list, so it has been removed here. Check the current eligible programme list for your exact masters before applying. Not every Berkeley programme qualifies. No general agriculture, agronomy or animal science MSc. No pure Economics, Sociology, Political Science, International Relations, Anthropology or Geography. No pure Biology, Chemistry, Physics, Mathematics or Statistics. Deadline detail: By programme. Most Round 1 deadlines fall in December 2026 to early January 2027. For example 6 January 2027, Master of Information Management and Systems.",
    "deadlineDate": "2027-01-06",
-   "deadlineLabel": "By programme. Most Round 1 deadlines fall in December 2026 to early January 2027. For example 6 January 2027, Master of Information Management and Systems.",
+   "deadlineLabel": "Per programme. Check your programme.",
    "openedDate": "2026-12-04",
    "openedKind": "added",
    "isNew": true,
@@ -384,7 +394,10 @@
     "references",
     "personal-statement"
    ],
-   "fit": "Each programme sets its own Round 1 deadline, so check the date for your exact programme first. The Master of Development Practice priority deadline was 1 December 2026 and the final deadline, 23 February 2027, does not qualify for funding. The Master of Public Policy deadline was 1 December 2026. The Haas MBA Round 1 deadline was 10 September 2026 and has passed. Interviews are held online in March through the Scholars Program. They are not run by the academic department."
+   "fit": "Each programme sets its own Round 1 deadline, so check the date for your exact programme first. The Master of Development Practice priority deadline was 1 December 2026 and the final deadline, 23 February 2027, does not qualify for funding. The Master of Public Policy deadline was 1 December 2026. The Haas MBA Round 1 deadline was 10 September 2026 and has passed. Interviews are held online in March through the Scholars Program. They are not run by the academic department.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "bristol-think-big",
@@ -423,7 +436,10 @@
     "references",
     "english-test"
    ],
-   "fit": "Bristol MSc Data Science asks for a 2:1 in a relevant or quantitative subject. Check the course page against an Animal Science degree and data analysis experience. Even a large award may leave tuition and all living costs to fund, so treat this as partial funding only. The 26000 pound award is for a Sri Lanka national only."
+   "fit": "Bristol MSc Data Science asks for a 2:1 in a relevant or quantitative subject. Check the course page against an Animal Science degree and data analysis experience. Even a large award may leave tuition and all living costs to fund, so treat this as partial funding only. The 26000 pound award is for a Sri Lanka national only.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "great-kent",
@@ -468,7 +484,10 @@
     "references",
     "english-test"
    ],
-   "fit": "Example course only. Best fit on paper. Kent MSc Data Science is a conversion course, open to a degree in any subject, typical offer 2:2 or above, and it teaches the maths, statistics and programming from the start. A 2:1 in Animal Science plus data analysis work fits. The international fee for 2027/28 is 23950 pounds, so 10000 pounds leaves about 13950 pounds in tuition plus living costs to fund another way."
+   "fit": "Example course only. Best fit on paper. Kent MSc Data Science is a conversion course, open to a degree in any subject, typical offer 2:2 or above, and it teaches the maths, statistics and programming from the start. A 2:1 in Animal Science plus data analysis work fits. The international fee for 2027/28 is 23950 pounds, so 10000 pounds leaves about 13950 pounds in tuition plus living costs to fund another way.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "great-manchester",
@@ -509,7 +528,10 @@
     "degree-cert",
     "english-test"
    ],
-   "fit": "Check the entry requirements for your exact course before applying. If you are looking at Data Science, there is no plain MSc Data Science for 2027 entry. The pathways are titled Data Science and AI and ask for a high 2:1."
+   "fit": "Check the entry requirements for your exact course before applying. If you are looking at Data Science, there is no plain MSc Data Science for 2027 entry. The pathways are titled Data Science and AI and ask for a high 2:1.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "great-ucl",
@@ -550,7 +572,10 @@
     "personal-statement",
     "english-test"
    ],
-   "fit": "Example course only. UCL MSc Data Science entry is strict and expects a quantitative degree with strong maths. An Animal Science degree may not meet it. Check the UCL course entry requirements first, and only apply if your maths and statistics background plus your data work clearly meets them."
+   "fit": "Example course only. UCL MSc Data Science entry is strict and expects a quantitative degree with strong maths. An Animal Science degree may not meet it. Check the UCL course entry requirements first, and only apply if your maths and statistics background plus your data work clearly meets them.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "ucl-global",
@@ -589,7 +614,10 @@
     "personal-statement",
     "english-test"
    ],
-   "fit": "The deadline is 6 May 2027 at 5pm BST. You must hold an offer by 22 May 2027. Shortlisted candidates are contacted for evidence of financial need."
+   "fit": "The deadline is 6 May 2027 at 5pm BST. You must hold an offer by 22 May 2027. Shortlisted candidates are contacted for evidence of financial need.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "oxford-pershing",
@@ -614,9 +642,9 @@
    "courses": [
     "1+1 MBA"
    ],
-   "courseNote": "Funds the Oxford 1+1 MBA: a partner masters followed by the Oxford MBA. Up to 5 awards. Some partner masters course deadlines in December 2026 have already passed. Check your partner course deadline before applying.",
+   "courseNote": "Funds the Oxford 1+1 MBA: a partner masters followed by the Oxford MBA. Up to 5 awards. Some partner masters course deadlines in December 2026 have already passed. Check your partner course deadline before applying. Deadline detail: 6 January 2027 for the MBA stage. Some partner masters course deadlines in December 2026 have already passed, so check your partner course deadline before applying.",
    "deadlineDate": "2027-01-06",
-   "deadlineLabel": "6 January 2027 for the MBA stage. Some partner masters course deadlines in December 2026 have already passed, so check your partner course deadline before applying.",
+   "deadlineLabel": "6 January 2027",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -631,7 +659,10 @@
     "cv",
     "english-test"
    ],
-   "fit": "The 1+1 MBA route. Full fees for both degrees plus living, but flights are not listed, so plan travel costs separately."
+   "fit": "The 1+1 MBA route. Full fees for both degrees plus living, but flights are not listed, so plan travel costs separately.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "oxford-weidenfeld",
@@ -683,9 +714,9 @@
     "MJur",
     "MSc Law and Finance"
    ],
-   "courseNote": "Course list from secondary sources quoting the Oxford eligible course list. The Oxford Weidenfeld page fetched on 5 December 2026 showed only application instructions and no course list, so this list is not confirmed on the fetched official page. The official eligible list has 40 courses. The 28 courses shown here are not the full list. The MBA and most courses close 6 January 2027. BCL and MJur close 27 January 2027. The MPP deadline of 2 December 2026 has passed, and courses with a 1 December 2026 deadline have also passed.",
+   "courseNote": "Course list from secondary sources quoting the Oxford eligible course list. The Oxford Weidenfeld page fetched on 5 December 2026 showed only application instructions and no course list, so this list is not confirmed on the fetched official page. The official eligible list has 40 courses. The 28 courses shown here are not the full list. The MBA and most courses close 6 January 2027. BCL and MJur close 27 January 2027. The MPP deadline of 2 December 2026 has passed, and courses with a 1 December 2026 deadline have also passed. Deadline detail: 6 January 2027 for the MBA and most courses. BCL and MJur close 27 January 2027. The MPP deadline of 2 December 2026 and the 1 December 2026 course deadlines have passed.",
    "deadlineDate": "2027-01-06",
-   "deadlineLabel": "6 January 2027 for the MBA and most courses. BCL and MJur close 27 January 2027. The MPP deadline of 2 December 2026 and the 1 December 2026 course deadlines have passed.",
+   "deadlineLabel": "6 January 2027",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -700,7 +731,10 @@
     "cv",
     "english-test"
    ],
-   "fit": "The official eligible list has 40 courses, and the 28 courses shown here are not the full list. Flights are Not stated on the official site, so plan travel costs separately. Check the Oxford page for your exact course deadline."
+   "fit": "The official eligible list has 40 courses, and the 28 courses shown here are not the full list. Flights are Not stated on the official site, so plan travel costs separately. Check the Oxford page for your exact course deadline.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "oxford-clarendon",
@@ -729,9 +763,9 @@
     "MSc Biodiversity, Conservation and Nature Recovery",
     "MSc Water Science, Policy and Management"
    ],
-   "courseNote": "All eligible Oxford masters courses qualify by rule. The courses listed are examples only. Some courses had December 2026 deadlines that have now passed. BCL and MJur close 27 January 2027. Check your exact course deadline before applying.",
+   "courseNote": "All eligible Oxford masters courses qualify by rule. The courses listed are examples only. Some courses had December 2026 deadlines that have now passed. BCL and MJur close 27 January 2027. Check your exact course deadline before applying. Deadline detail: 6 January 2027 for the Oxford MBA and most courses. BCL and MJur close 27 January 2027. Courses with December 2026 deadlines have already closed.",
    "deadlineDate": "2027-01-06",
-   "deadlineLabel": "6 January 2027 for the Oxford MBA and most courses. BCL and MJur close 27 January 2027. Courses with December 2026 deadlines have already closed.",
+   "deadlineLabel": "6 January 2027",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -746,7 +780,11 @@
     "cv",
     "english-test"
    ],
-   "fit": "Eligible Oxford masters courses qualify, including part time courses. Flights are Not stated on the official site, so plan travel costs separately. Check your exact course deadline, because some December 2026 course deadlines have passed."
+   "fit": "Eligible Oxford masters courses qualify, including part time courses. Flights are Not stated on the official site, so plan travel costs separately. Check your exact course deadline, because some December 2026 course deadlines have passed.",
+   "levels": [
+    "Masters",
+    "PhD"
+   ]
   },
   {
    "id": "oxford-skoll",
@@ -788,7 +826,10 @@
     "cv",
     "english-test"
    ],
-   "fit": "Oxford MBA only. Flights are not listed, so plan travel costs separately."
+   "fit": "Oxford MBA only. Flights are not listed, so plan travel costs separately.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "si-sweden",
@@ -828,9 +869,9 @@
     "Euroforester (Swedish University of Agricultural Sciences)",
     "Landscape Architecture (Swedish University of Agricultural Sciences)"
    ],
-   "courseNote": "Only the 4 fields are eligible, not all masters courses. The agriculture courses are the verified Swedish University of Agricultural Sciences list. Governance and STEM programme names beyond the agriculture list are not confirmed.",
+   "courseNote": "Only the 4 fields are eligible, not all masters courses. The agriculture courses are the verified Swedish University of Agricultural Sciences list. Governance and STEM programme names beyond the agriculture list are not confirmed. Deadline detail: SI portal 8 to 24 February 2027. Apply to the university first, by 15 January 2027.",
    "deadlineDate": "2027-02-24",
-   "deadlineLabel": "SI portal 8 to 24 February 2027. Apply to the university first, by 15 January 2027.",
+   "deadlineLabel": "24 February 2027",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -844,7 +885,10 @@
     "references",
     "employment"
    ],
-   "fit": "Fully funded, but only 4 fields and only eligible programmes. You must apply to the university first, by 15 January 2027, then to the SI portal. The travel grant is a single payment, not a return flight ticket."
+   "fit": "Fully funded, but only 4 fields and only eligible programmes. You must apply to the university first, by 15 January 2027, then to the SI portal. The travel grant is a single payment, not a return flight ticket.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "si-women-stem",
@@ -874,9 +918,9 @@
     "AI Engineering (Jönköping University)",
     "Software Engineering for AI (Jönköping University)"
    ],
-   "courseNote": "STEM masters only. The courses listed are examples from Gothenburg and Jönköping. The full SI list is not confirmed.",
+   "courseNote": "STEM masters only. The courses listed are examples from Gothenburg and Jönköping. The full SI list is not confirmed. Deadline detail: SI portal 8 to 24 February 2027. Apply to the university first, by 15 January 2027.",
    "deadlineDate": "2027-02-24",
-   "deadlineLabel": "SI portal 8 to 24 February 2027. Apply to the university first, by 15 January 2027.",
+   "deadlineLabel": "24 February 2027",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -890,7 +934,10 @@
     "references",
     "employment"
    ],
-   "fit": "Women only, STEM only, same fully funded package as SI Global Professionals."
+   "fit": "Women only, STEM only, same fully funded package as SI Global Professionals.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "erasmus-mundus",
@@ -963,9 +1010,9 @@
     "IMARC",
     "LAWGID"
    ],
-   "courseNote": "The programme list shown here was not verified programme by programme in the recheck. One umbrella entry. Each joint masters programme has its own deadline and rules, so check the programme page before applying. Agriculture: PlantHealth 31 Dec 2026, EMABG 15 Jan 2027, European Forestry 13 Jan 2027, BIOCEB 19 Jan 2027, FIPDes 25 Jan 2027, IMSOGLO 28 Feb 2027, AFEPA 12 Feb 2027 limited scholarships not confirmed, Danube AgriFood Master date not confirmed. Social sciences: GLODEP 31 Jan 2027, EMMIR 20 Dec 2026, NOHA 15 Dec 2026, Euroculture 15 Jan 2027, GLOCAL 14 Jan 2027, Human Response 7 Jan 2027, IMRD deadline not confirmed. Sciences: CYBERSURE 4 Jan 2027, DEAI 11 Jan 2027, EDISS 12 Jan 2027, IMIM 4 Jan 2027, and the rest per programme. Law: EMLE 31 Dec 2026 for non EU students and 15 Jan 2027 for EU students, ILSPSD 4 Jan 2027, EMILDAI 17 Jan 2027, MIPDaL 15 Jan 2027, IMARC 15 Mar 2027 secondary only, LAWGID deadline not confirmed. Some listed programmes offer no Erasmus Mundus scholarship. The travel contribution is not confirmed for every programme.",
+   "courseNote": "The programme list shown here was not verified programme by programme in the recheck. One umbrella entry. Each joint masters programme has its own deadline and rules, so check the programme page before applying. Agriculture: PlantHealth 31 Dec 2026, EMABG 15 Jan 2027, European Forestry 13 Jan 2027, BIOCEB 19 Jan 2027, FIPDes 25 Jan 2027, IMSOGLO 28 Feb 2027, AFEPA 12 Feb 2027 limited scholarships not confirmed, Danube AgriFood Master date not confirmed. Social sciences: GLODEP 31 Jan 2027, EMMIR 20 Dec 2026, NOHA 15 Dec 2026, Euroculture 15 Jan 2027, GLOCAL 14 Jan 2027, Human Response 7 Jan 2027, IMRD deadline not confirmed. Sciences: CYBERSURE 4 Jan 2027, DEAI 11 Jan 2027, EDISS 12 Jan 2027, IMIM 4 Jan 2027, and the rest per programme. Law: EMLE 31 Dec 2026 for non EU students and 15 Jan 2027 for EU students, ILSPSD 4 Jan 2027, EMILDAI 17 Jan 2027, MIPDaL 15 Jan 2027, IMARC 15 Mar 2027 secondary only, LAWGID deadline not confirmed. Some listed programmes offer no Erasmus Mundus scholarship. The travel contribution is not confirmed for every programme. Deadline detail: Per programme, December 2026 to March 2027. Check the programme page for your exact deadline.",
    "deadlineDate": null,
-   "deadlineLabel": "Per programme, December 2026 to March 2027. Check the programme page for your exact deadline.",
+   "deadlineLabel": "Per programme. Check your programme.",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -980,7 +1027,10 @@
     "english-test",
     "passport"
    ],
-   "fit": "One umbrella entry covering 100 plus joint masters. Store it per programme, not as one deadline. Check each programme page for its own deadline and scholarship availability."
+   "fit": "One umbrella entry covering 100 plus joint masters. Store it per programme, not as one deadline. Check each programme page for its own deadline and scholarship availability.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "daad-epos",
@@ -1023,9 +1073,9 @@
     "MSc Natural Hazards and Risks in Structural Engineering (Bauhaus University Weimar)",
     "MSc International Health (Charité, Berlin)"
    ],
-   "courseNote": "Only the listed development courses qualify. Individual course deadlines are not confirmed officially. Hohenheim Agricultural Economics is reported to close 15 December 2026. Check the DAAD course list for your programme deadline. DAAD does not pay tuition, so check that your course is tuition free. Development Management at Ruhr University Bochum is not open for 2027/28 entry. Its next intake is 2028, so it has been removed from the list here. The course list was not verified course by course in the recheck.",
+   "courseNote": "Only the listed development courses qualify. Individual course deadlines are not confirmed officially. Hohenheim Agricultural Economics is reported to close 15 December 2026. Check the DAAD course list for your programme deadline. DAAD does not pay tuition, so check that your course is tuition free. Development Management at Ruhr University Bochum is not open for 2027/28 entry. Its next intake is 2028, so it has been removed from the list here. The course list was not verified course by course in the recheck. Deadline detail: Per chosen programme. Hohenheim Agricultural Economics reported to close 15 December 2026. Check the DAAD course list for your programme deadline.",
    "deadlineDate": null,
-   "deadlineLabel": "Per chosen programme. Hohenheim Agricultural Economics reported to close 15 December 2026. Check the DAAD course list for your programme deadline.",
+   "deadlineLabel": "Per programme. Check your programme.",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -1040,7 +1090,10 @@
     "employment",
     "english-test"
    ],
-   "fit": "A full award in DAAD terms, but DAAD does not pay tuition. Only works on tuition free courses, and the travel allowance is not a guaranteed return flight."
+   "fit": "A full award in DAAD terms, but DAAD does not pay tuition. Only works on tuition free courses, and the travel allowance is not a guaranteed return flight.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "mext-uni",
@@ -1082,7 +1135,10 @@
     "references",
     "english-test"
    ],
-   "fit": "Fully funded, but there is no single deadline. Yokohama National University closed on 10 December 2026. Check each target university window and apply to one university only. Confirm Nigerian eligibility with Tokai University before relying on that route."
+   "fit": "Fully funded, but there is no single deadline. Yokohama National University closed on 10 December 2026. Check each target university window and apply to one university only. Confirm Nigerian eligibility with Tokai University before relying on that route.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "epfl",
@@ -1105,9 +1161,9 @@
    },
    "eligibility": "English test: Not required. Any EPFL masters programme. Apply to the EPFL masters first. The fellowship is awarded on admission. No English test is required.",
    "courses": [],
-   "courseNote": "Any EPFL masters programme. Apply to the EPFL masters first; the fellowship is awarded on admission.",
+   "courseNote": "Any EPFL masters programme. Apply to the EPFL masters first; the fellowship is awarded on admission. Deadline detail: 15 December 2026 for external applicants. 31 January 2027 for EPFL students.",
    "deadlineDate": "2026-12-15",
-   "deadlineLabel": "15 December 2026 for external applicants. 31 January 2027 for EPFL students.",
+   "deadlineLabel": "15 December 2026",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -1121,7 +1177,10 @@
     "personal-statement",
     "cv"
    ],
-   "fit": "A cash grant, not a full scholarship. No tuition waiver, so tuition and rent come out of the grant."
+   "fit": "A cash grant, not a full scholarship. No tuition waiver, so tuition and rent come out of the grant.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "csc-china",
@@ -1144,9 +1203,9 @@
    },
    "eligibility": "English test: Required. Non Chinese citizens in good health. Masters applicants must hold a bachelor degree and be under 35. Apply through the Chinese Embassy in Abuja for Type A, or directly to the university for Type B, via Campus China. English is required by your host university. Supervisor consent, a research proposal, a video introduction, a medical form and a non criminal record certificate may also be required, so check your target university document list.",
    "courses": [],
-   "courseNote": "Masters courses at designated universities. Which levels each route covers varies by university and embassy, so check your target university before applying. There is no single deadline. Each university and embassy sets its own. The exact 2027 Nigeria embassy deadline is Not stated on the official site. Flights are Not stated on the official site.",
+   "courseNote": "Masters courses at designated universities. Which levels each route covers varies by university and embassy, so check your target university before applying. There is no single deadline. Each university and embassy sets its own. The exact 2027 Nigeria embassy deadline is Not stated on the official site. Flights are Not stated on the official site. Deadline detail: Per university or embassy. Check your target university. Shanghai Ocean University Type B closes 1 February 2027.",
    "deadlineDate": null,
-   "deadlineLabel": "Per university or embassy. Check your target university. Shanghai Ocean University Type B closes 1 February 2027.",
+   "deadlineLabel": "Per university. Check your target university.",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -1161,7 +1220,11 @@
     "english-test",
     "research-proposal"
    ],
-   "fit": "Open through universities and the embassy route, but flights are Not stated on the official site. Check your target university deadline and document list before applying."
+   "fit": "Open through universities and the embassy route, but flights are Not stated on the official site. Check your target university deadline and document list before applying.",
+   "levels": [
+    "Masters",
+    "PhD"
+   ]
   },
   {
    "id": "csc-shou",
@@ -1211,7 +1274,10 @@
     "english-test",
     "research-proposal"
    ],
-   "fit": "Flights are Not stated on the official site. Aquaculture, Fishery Resources and Marine Science are among the masters courses. Supervisor consent, a research proposal, a video introduction, a medical form and a non criminal record certificate are also required."
+   "fit": "Flights are Not stated on the official site. Aquaculture, Fishery Resources and Marine Science are among the masters courses. Supervisor consent, a research proposal, a video introduction, a medical form and a non criminal record certificate are also required.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "geneva-academy",
@@ -1239,7 +1305,7 @@
    ],
    "courseNote": "Scholarship deadline 17 January 2027. Regular deadline 17 February 2027.",
    "deadlineDate": "2027-01-17",
-   "deadlineLabel": "Scholarship deadline 17 January 2027. Regular deadline 17 February 2027.",
+   "deadlineLabel": "17 January 2027",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -1254,7 +1320,10 @@
     "personal-statement",
     "english-test"
    ],
-   "fit": "Law specific, and a full law degree is required. Full scholarships are for citizens of non western countries only. Tuition plus 10 months of living support are covered, but flights, visa costs and insurance are Not stated on the official site."
+   "fit": "Law specific, and a full law degree is required. Full scholarships are for citizens of non western countries only. Tuition plus 10 months of living support are covered, but flights, visa costs and insurance are Not stated on the official site.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "mastercard-sciencespo",
@@ -1294,7 +1363,10 @@
     "personal-statement",
     "english-test"
    ],
-   "fit": "Fully funded two year masters across Sciences Po subjects, except dual degree programmes, one year programmes and journalism. Flights are Not stated on the official site. The final round closes 14 December 2026."
+   "fit": "Fully funded two year masters across Sciences Po subjects, except dual degree programmes, one year programmes and journalism. Flights are Not stated on the official site. The final round closes 14 December 2026.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "jads",
@@ -1317,9 +1389,9 @@
    },
    "eligibility": "English test: Required. Nigeria is an AfDB regional member country. Fields are Energy, Agriculture, Health, Environmental Sustainability and Engineering. Age limits, any return home condition and health conditions were not verified in the recheck, because the official AfDB page could not be fetched. Those points are Not stated on the official site as checked here, so confirm them with the partner university before applying. English is TOEFL or TOEIC, set by the partner university.",
    "courses": [],
-   "courseNote": "Partner universities are Tokyo, Kyoto, Sophia, Hiroshima, Kogakuin and Ritsumeikan APU. You apply through the partner university, not through AfDB. Details were not confirmed on the official AfDB page in the recheck, so verify them on the partner university page before applying.",
+   "courseNote": "Partner universities are Tokyo, Kyoto, Sophia, Hiroshima, Kogakuin and Ritsumeikan APU. You apply through the partner university, not through AfDB. Details were not confirmed on the official AfDB page in the recheck, so verify them on the partner university page before applying. Deadline detail: Per partner university. Ritsumeikan APU 8 January 2027, Hiroshima 29 January 2027.",
    "deadlineDate": null,
-   "deadlineLabel": "Per partner university. Ritsumeikan APU 8 January 2027, Hiroshima 29 January 2027.",
+   "deadlineLabel": "Per partner university. Check your university.",
    "openedDate": "2026-12-05",
    "openedKind": "added",
    "isNew": true,
@@ -1333,14 +1405,17 @@
     "references",
     "english-test"
    ],
-   "fit": "Apply through the partner university, not through AfDB. Details were not confirmed on the official AfDB page in the recheck, so verify the deadline and conditions on the partner university page before relying on them."
+   "fit": "Apply through the partner university, not through AfDB. Details were not confirmed on the official AfDB page in the recheck, so verify the deadline and conditions on the partner university page before relying on them.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "applyLabel": "Apply on the MBZUAI official page",
    "applyUrl": "https://mbzuai.ac.ae/admissions/graduate-masters-admissions/",
    "body": "Mohamed bin Zayed University of Artificial Intelligence",
    "country": "UAE",
-   "courseNote": "8 MSc programmes at MBZUAI. The Master in Applied Artificial Intelligence is fee paying and is not funded, so do not apply for that programme on this scholarship.",
+   "courseNote": "8 MSc programmes at MBZUAI. The Master in Applied Artificial Intelligence is fee paying and is not funded, so do not apply for that programme on this scholarship. Deadline detail: 15 December 2026, 5pm GST. Computational Biology closes 22 January 2027.",
    "courses": [
     "MSc Artificial Intelligence",
     "MSc Artificial Intelligence (Computer Vision)",
@@ -1359,7 +1434,7 @@
    },
    "covers": "Free tuition, a monthly stipend of 15500 AED for international MSc students, one return airfare each year to your home country, health insurance, and a University sponsored UAE residence visa and Emirates ID.",
    "deadlineDate": "2026-12-15",
-   "deadlineLabel": "15 December 2026, 5pm GST. Computational Biology closes 22 January 2027.",
+   "deadlineLabel": "15 December 2026",
    "docs": [
     "passport",
     "transcripts",
@@ -1380,14 +1455,17 @@
     "All"
    ],
    "uni": "Mohamed bin Zayed University of Artificial Intelligence, Abu Dhabi",
-   "uniShort": "MBZUAI"
+   "uniShort": "MBZUAI",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "applyLabel": "Apply on the KAUST official page",
    "applyUrl": "https://admissions.kaust.edu.sa/how-to-apply/admission-timelines",
    "body": "King Abdullah University of Science and Technology, KAUST Fellowship",
    "country": "Saudi Arabia",
-   "courseNote": "17 STEM disciplines for Fall 2027 entry. MS, MS/PhD and PhD routes, with the Technology Innovation and Entrepreneurship programme offered as MS only. Programme names have changed. The names shown here may be former names, so check the current KAUST programme list before applying.",
+   "courseNote": "17 STEM disciplines for Fall 2027 entry. MS, MS/PhD and PhD routes, with the Technology Innovation and Entrepreneurship programme offered as MS only. Programme names have changed. The names shown here may be former names, so check the current KAUST programme list before applying. Deadline detail: 3 January 2027, Fall 2027 Round 2",
    "courses": [
     "MS Applied Mathematics and Computational Science",
     "MS Applied Physics",
@@ -1415,7 +1493,7 @@
    },
    "covers": "Full tuition, a stipend of about 20000 to 30000 dollars a year, housing, medical and dental cover, and relocation support. There is no application fee. Relocation support is not a return flight ticket.",
    "deadlineDate": "2027-01-03",
-   "deadlineLabel": "3 January 2027, Fall 2027 Round 2",
+   "deadlineLabel": "3 January 2027",
    "docs": [
     "passport",
     "transcripts",
@@ -1439,14 +1517,18 @@
     "All"
    ],
    "uni": "King Abdullah University of Science and Technology",
-   "uniShort": "KAUST"
+   "uniShort": "KAUST",
+   "levels": [
+    "Masters",
+    "PhD"
+   ]
   },
   {
    "applyLabel": "Apply on the University of Copenhagen official page",
    "applyUrl": "https://ku.dk/studies/admission/scholarships-for-full-degree-students",
    "body": "Danish Government, through the University of Copenhagen",
    "country": "Denmark",
-   "courseNote": "Only a limited set of University of Copenhagen programmes chosen each year is eligible. Check the programme page to confirm your programme is included this year and to see its admission requirements.",
+   "courseNote": "Only a limited set of University of Copenhagen programmes chosen each year is eligible. Check the programme page to confirm your programme is included this year and to see its admission requirements. Deadline detail: 15 January 2027, 11:59pm CET",
    "courses": [],
    "coverBits": {
     "flights": false,
@@ -1456,7 +1538,7 @@
    },
    "covers": "A full tuition fee waiver plus a living grant. The grant was 11225 DKK a month for 22 months at the 2026 level. The amount for the new cycle is Not stated on the official site. Flights are not covered, and there is an application fee of 1120 DKK. That is why it is not listed as fully funded here.",
    "deadlineDate": "2027-01-15",
-   "deadlineLabel": "15 January 2027, 11:59pm CET",
+   "deadlineLabel": "15 January 2027",
    "docs": [
     "passport",
     "transcripts",
@@ -1478,7 +1560,10 @@
     "Nigeria"
    ],
    "uni": "University of Copenhagen",
-   "uniShort": "University of Copenhagen"
+   "uniShort": "University of Copenhagen",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "applyLabel": "Apply on the Oxford Saïd official page",
@@ -1520,7 +1605,10 @@
     "Africa"
    ],
    "uni": "Saïd Business School, University of Oxford",
-   "uniShort": "University of Oxford"
+   "uniShort": "University of Oxford",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "applyLabel": "Apply on the Qatar University official page",
@@ -1568,14 +1656,18 @@
     "All"
    ],
    "uni": "Qatar University",
-   "uniShort": "Qatar University"
+   "uniShort": "Qatar University",
+   "levels": [
+    "Masters",
+    "PhD"
+   ]
   },
   {
    "applyLabel": "Apply on the IsDB official page",
    "applyUrl": "https://www.isdb.org/scholarships",
    "body": "Islamic Development Bank",
    "country": "IsDB member countries",
-   "courseNote": "PhD and postdoctoral research in high technology only. Postdoctoral research lasts 6 to 12 months. Prior admission, institutional attachment and nomination by your employing institution are all required. This is not a masters scholarship.",
+   "courseNote": "PhD and postdoctoral research in high technology only. Postdoctoral research lasts 6 to 12 months. Prior admission, institutional attachment and nomination by your employing institution are all required. This is not a masters scholarship. Deadline detail: Not stated on the official site. Check the IsDB page for the current call dates before applying.",
    "courses": [],
    "coverBits": {
     "flights": true,
@@ -1585,7 +1677,7 @@
    },
    "covers": "A full grant covering tuition, a monthly stipend, medical support and a travel allowance. IsDB publishes no monetary amounts on its official pages.",
    "deadlineDate": null,
-   "deadlineLabel": "Not stated on the official site. Check the IsDB page for the current call dates before applying.",
+   "deadlineLabel": "Check official page for call dates.",
    "docs": [
     "passport",
     "transcripts",
@@ -1607,7 +1699,10 @@
     "Nigeria"
    ],
    "uni": "Islamic Development Bank",
-   "uniShort": "IsDB"
+   "uniShort": "IsDB",
+   "levels": [
+    "PhD"
+   ]
   },
   {
    "id": "qecs",
@@ -1651,9 +1746,9 @@
     "Master of Medical Statistics (University of Kelaniya)",
     "MSc Renewable Energy (Makerere University)"
    ],
-   "courseNote": "Only the courses listed on the ACU page for Cycle 1 are eligible for funding. Cycle 2 opens 3 March 2027 and closes 27 April 2027, with a new list of host universities. The course list here follows the ACU page; check the official page for your exact course before applying.",
+   "courseNote": "Only the courses listed on the ACU page for Cycle 1 are eligible for funding. Cycle 2 opens 3 March 2027 and closes 27 April 2027, with a new list of host universities. The course list here follows the ACU page; check the official page for your exact course before applying. Deadline detail: 13 January 2027, 3pm UTC, 4pm in Nigeria",
    "deadlineDate": "2027-01-13",
-   "deadlineLabel": "13 January 2027, 3pm UTC, 4pm in Nigeria",
+   "deadlineLabel": "13 January 2027",
    "openedDate": "2026-11-26",
    "openedKind": "added",
    "isNew": true,
@@ -1666,7 +1761,10 @@
     "references",
     "personal-statement"
    ],
-   "fit": "A genuinely fully funded two year master’s in a Commonwealth country, with return flights included. You may apply to more than one university, but only one application per university. The form has three statements and needs two references. Result dates are Not stated on the official site as checked in the recheck."
+   "fit": "A genuinely fully funded two year master’s in a Commonwealth country, with return flights included. You may apply to more than one university, but only one application per university. The form has three statements and needs two references. Result dates are Not stated on the official site as checked in the recheck.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "nnpc-totalenergies-tis",
@@ -1706,7 +1804,10 @@
     "transcripts",
     "degree-cert"
    ],
-   "fit": "Nigerian only, and free to apply with no agents. The portal shows the document list inside the application, and that list was not verified in the recheck, so check it there before submitting. Submit by 30 January 2027 to be safe, as no closing hour is published."
+   "fit": "Nigerian only, and free to apply with no agents. The portal shows the document list inside the application, and that list was not verified in the recheck, so check it there before submitting. Submit by 30 January 2027 to be safe, as no closing hour is published.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "mastercard-cmu-africa",
@@ -1733,9 +1834,9 @@
     "MS in Electrical and Computer Engineering",
     "MS in Engineering Artificial Intelligence"
    ],
-   "courseNote": "Full time and in person in Kigali, fall intake only, programmes begin in August with the Student Induction Program. You may apply to only one programme. Apply by 15 December 2026 as a first time applicant and CMU Africa covers your Duolingo English Test fee. There is no application fee.",
+   "courseNote": "Full time and in person in Kigali, fall intake only, programmes begin in August with the Student Induction Program. You may apply to only one programme. Apply by 15 December 2026 as a first time applicant and CMU Africa covers your Duolingo English Test fee. There is no application fee. Deadline detail: 15 January 2027 final application deadline. Early application deadline 15 December 2026.",
    "deadlineDate": "2027-01-15",
-   "deadlineLabel": "15 January 2027 final application deadline. Early application deadline 15 December 2026.",
+   "deadlineLabel": "15 January 2027",
    "openedDate": "2026-10-01",
    "openedKind": "added",
    "isNew": true,
@@ -1749,7 +1850,10 @@
     "cv",
     "personal-statement"
    ],
-   "fit": "A strong data and AI route in Africa with full tuition, travel and basic living covered. Admission comes first and does not guarantee the scholarship. After you submit, complete the financial aid assessment form on your status page and take the one hour online technical test in analytical, quantitative and programming logic skills. English scores recommended: TOEFL 81, IELTS 6.5 or Duolingo 120."
+   "fit": "A strong data and AI route in Africa with full tuition, travel and basic living covered. Admission comes first and does not guarantee the scholarship. After you submit, complete the financial aid assessment form on your status page and take the one hour online technical test in analytical, quantitative and programming logic skills. English scores recommended: TOEFL 81, IELTS 6.5 or Duolingo 120.",
+   "levels": [
+    "Masters"
+   ]
   },
   {
    "id": "stipendium-hungaricum",
@@ -1777,9 +1881,9 @@
     "Data Science MSc (University of Debrecen)",
     "Computer Science MSc (University of Szeged)"
    ],
-   "courseNote": "The 2027/28 Call for Applications is now available on the official site. Programmes were still marked not available for applying in the online system when checked on 13 December 2026, so confirm your exact programme in the system before applying. Computer Science at ELTE as a full degree was not found and has been removed.",
+   "courseNote": "The 2027/28 Call for Applications is now available on the official site. Programmes were still marked not available for applying in the online system when checked on 13 December 2026, so confirm your exact programme in the system before applying. Computer Science at ELTE as a full degree was not found and has been removed. Deadline detail: 15 January 2027, 2pm CET, 2pm in Nigeria",
    "deadlineDate": "2027-01-15",
-   "deadlineLabel": "15 January 2027, 2pm CET, 2pm in Nigeria",
+   "deadlineLabel": "15 January 2027",
    "openedDate": "2026-12-13",
    "openedKind": "added",
    "isNew": true,
@@ -1794,7 +1898,278 @@
     "cv",
     "english-test"
    ],
-   "fit": "A real route for Nigerians with Data Science masters visible for Nigerian applicants, but plan your own money for flights and for living costs above the stipend and housing contribution. Start the Sending Partner nomination early, because without nomination the online application does not proceed. Confirm your exact programme in the online system before applying."
+   "fit": "A real route for Nigerians with Data Science masters visible for Nigerian applicants, but plan your own money for flights and for living costs above the stipend and housing contribution. Start the Sending Partner nomination early, because without nomination the online application does not proceed. Confirm your exact programme in the online system before applying.",
+   "levels": [
+    "Masters",
+    "PhD"
+   ]
+  },
+  {
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "full",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": false
+   },
+   "openedDate": "2026-12-13",
+   "openedKind": "added",
+   "isNew": true,
+   "docs": [
+    "references",
+    "transcripts",
+    "degree-cert",
+    "cv"
+   ],
+   "levels": [
+    "PhD"
+   ],
+   "id": "imperial-presidents-phd",
+   "name": "President's PhD Scholarships, Imperial College London",
+   "body": "Imperial College London",
+   "uni": "Imperial College London",
+   "uniShort": "Imperial College London",
+   "country": "UK",
+   "covers": "Full tuition fees, an annual stipend of 27036 pounds at the 2027 to 2028 rate, and 2000 pounds each year towards research consumables for the first three years. Funding lasts 3.5 years.",
+   "eligibility": "English test: Required unless exempt. There are no nationality restrictions, so Nigerians can apply. You must apply for a new Imperial PhD programme, hold or expect a first class degree or a distinction in a standalone masters degree, and secure supervisor support before applying. IELTS level depends on the course.",
+   "courses": [
+    "PhD programmes at Imperial College London"
+   ],
+   "courseNote": "Choose a PhD programme and secure an Imperial supervisor who agrees to support your application. Round three closes 1 March 2027.",
+   "deadlineDate": "2027-01-11",
+   "deadlineLabel": "11 January 2027",
+   "applyUrl": "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/presidents-phd-scholarships-20272028.php",
+   "sourceName": "Imperial College London",
+   "applyLabel": "Apply on the Imperial official page",
+   "fit": "Fifty fully funded places each year. Supervisor support must be secured before applying."
+  },
+  {
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "full",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": false
+   },
+   "openedDate": "2026-12-13",
+   "openedKind": "added",
+   "isNew": true,
+   "docs": [
+    "references",
+    "transcripts",
+    "degree-cert",
+    "cv"
+   ],
+   "levels": [
+    "PhD"
+   ],
+   "id": "toronto-presidents-impact-phd",
+   "name": "Presidents' Impact Scholarship Program, University of Toronto",
+   "body": "University of Toronto",
+   "uni": "University of Toronto",
+   "uniShort": "University of Toronto",
+   "country": "Canada",
+   "covers": "80000 Canadian dollars each year for four years.",
+   "eligibility": "English test: Not required for Nigerians with a degree taught in English, subject to university verification. Open to domestic and international applicants, so Nigerians can apply. You must have applied for the first year of a full time research stream PhD or SJD beginning September 2027.",
+   "courses": [
+    "Research stream PhD programmes at the University of Toronto"
+   ],
+   "courseNote": "The 2027 to 2028 cohort theme is Infrastructures for a Changing Global Order. Your programme may have an earlier admission deadline.",
+   "deadlineDate": "2027-01-13",
+   "deadlineLabel": "13 January 2027",
+   "applyUrl": "https://www.sgs.utoronto.ca/awards/presidents-impact-scholarship-program/",
+   "sourceName": "University of Toronto",
+   "applyLabel": "Apply on the Toronto official page",
+   "fit": "For outstanding applicants with strong potential for interdisciplinary work on the annual theme."
+  },
+  {
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "part",
+   "coverBits": {
+    "tuition": false,
+    "living": true,
+    "flights": true,
+    "home": false
+   },
+   "openedDate": "2026-12-13",
+   "openedKind": "added",
+   "isNew": true,
+   "docs": [
+    "references",
+    "transcripts",
+    "degree-cert",
+    "cv"
+   ],
+   "levels": [
+    "PhD"
+   ],
+   "id": "eiffel-france-phd",
+   "name": "France Excellence Eiffel Scholarship, PhD, France",
+   "body": "Campus France",
+   "uni": "French higher education institutions",
+   "uniShort": "French institutions",
+   "country": "France",
+   "covers": "Monthly stipend of 2000 euros at doctorate level from January 2026, international and national transportation, insurance, housing search help and cultural activities. Tuition fees are not covered.",
+   "eligibility": "English test: Not stated on the official site. Open to foreign students, so Nigerians can be nominated. A French institution must nominate you. Students cannot apply directly. Doctoral applicants must be up to 35 years old.",
+   "courses": [
+    "Biology and Health",
+    "Ecological Transition",
+    "Mathematics and Digital Technology",
+    "Engineering Sciences",
+    "Law and Political Science",
+    "Economics and Management"
+   ],
+   "courseNote": "Doctoral funding is for 12, 18 or 36 months. Your French institution sets its own earlier deadline, so contact the institution now.",
+   "deadlineDate": "2027-01-06",
+   "deadlineLabel": "6 January 2027",
+   "applyUrl": "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program",
+   "sourceName": "Campus France",
+   "applyLabel": "See the Campus France official page",
+   "fit": "Part funded because tuition is not covered. Institution nomination only."
+  },
+  {
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "full",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": false
+   },
+   "openedDate": "2026-12-13",
+   "openedKind": "added",
+   "isNew": true,
+   "docs": [
+    "references",
+    "transcripts",
+    "degree-cert",
+    "cv"
+   ],
+   "levels": [
+    "PhD"
+   ],
+   "id": "turkiye-burslari-phd",
+   "name": "Turkiye Burslari Scholarship, PhD, Turkiye",
+   "body": "Turkiye Burslari",
+   "uni": "Universities in Turkiye",
+   "uniShort": "Universities in Turkiye",
+   "country": "Turkiye",
+   "covers": "Monthly stipend of 13000 Turkish lira for PhD, university placement, tuition fee, one year Turkish language course, accommodation, health insurance, and one flight ticket at the start and one when graduating.",
+   "eligibility": "English test: Required only if your chosen university or programme requires it. Citizens of all countries are eligible, so Nigerians can apply. PhD applicants must be under 35 with minimum academic achievement of 75 percent.",
+   "courses": [
+    "Social sciences",
+    "Humanities",
+    "Natural sciences",
+    "Engineering"
+   ],
+   "courseNote": "Health sciences are not awarded under the Graduate Scholarship Program. The annual application period is 10 January to 20 February. Confirm the year on the official site when the call opens.",
+   "deadlineDate": "2027-02-20",
+   "deadlineLabel": "20 February 2027",
+   "applyUrl": "https://turkiyeburslari.gov.tr/fulltimeprograms",
+   "sourceName": "Turkiye Burslari",
+   "applyLabel": "Apply on the Turkiye Burslari official page",
+   "fit": "Fully funded graduate route with placement at a university in Turkiye."
+  },
+  {
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "full",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": false
+   },
+   "openedDate": "2026-12-13",
+   "openedKind": "added",
+   "isNew": true,
+   "docs": [
+    "references",
+    "transcripts",
+    "degree-cert",
+    "cv"
+   ],
+   "levels": [
+    "PhD"
+   ],
+   "id": "ucl-research-excellence-phd",
+   "name": "UCL Research Excellence Scholarship, PhD, UK",
+   "body": "University College London",
+   "uni": "University College London",
+   "uniShort": "UCL",
+   "country": "UK",
+   "covers": "Full tuition fees at Home or Overseas rate, maintenance stipend for the standard research portion, and research costs up to 1200 pounds each year. The 2027 to 2028 stipend rate is to be confirmed on the official page.",
+   "eligibility": "English test: Required unless you meet the UCL English evidence route. Open to exceptional applicants from any country, so Nigerians can apply. You need at least a UK 2:1 degree or equivalent and must start on or after 1 October 2027.",
+   "courses": [
+    "MPhil and PhD programmes at UCL",
+    "EngD programmes at UCL"
+   ],
+   "courseNote": "Submit a complete UCL admission application and the Research Scholarships cover sheet to your department by the deadline. Some departments set earlier internal deadlines.",
+   "deadlineDate": "2027-01-08",
+   "deadlineLabel": "8 January 2027",
+   "applyUrl": "https://www.ucl.ac.uk/scholarships/research-excellence-scholarship",
+   "sourceName": "UCL",
+   "applyLabel": "Apply on the UCL official page",
+   "fit": "Up to 40 fully funded scholarships across UCL research themes."
+  },
+  {
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "full",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": false
+   },
+   "openedDate": "2026-12-13",
+   "openedKind": "added",
+   "isNew": true,
+   "docs": [
+    "references",
+    "transcripts",
+    "degree-cert",
+    "cv"
+   ],
+   "levels": [
+    "PhD"
+   ],
+   "id": "manchester-presidents-doctoral",
+   "name": "President's Doctoral Scholar Award, University of Manchester",
+   "body": "University of Manchester",
+   "uni": "University of Manchester",
+   "uniShort": "University of Manchester",
+   "country": "UK",
+   "covers": "Full tuition at home or international rate, annual stipend at the UKRI rate of 21805 pounds plus a 1000 pounds stipend enhancement. Duration depends on faculty and project.",
+   "eligibility": "English test: Not required for Nigerians whose degree was taught entirely in English, subject to university waiver. Open to all nationalities, so Nigerians can apply. You need a First Class or 2:1 degree or equivalent and research experience.",
+   "courses": [
+    "President Doctoral Scholar projects at the University of Manchester"
+   ],
+   "courseNote": "Supervisor led projects only under the theme Sensing the World. Choose a listed project and apply online for that PhD programme by the deadline.",
+   "deadlineDate": "2026-12-18",
+   "deadlineLabel": "18 December 2026",
+   "applyUrl": "https://www.humanities.manchester.ac.uk/study/postgraduate-research/funding/list-of-awards/presidents-doctoral-scholar-award/",
+   "sourceName": "University of Manchester",
+   "applyLabel": "Apply on the Manchester official page",
+   "fit": "Urgent. This round closes soon and projects are supervisor led."
   }
  ],
  "documents": [
