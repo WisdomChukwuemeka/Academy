@@ -1,0 +1,30 @@
+name: Vela 1.47 wallet line removal one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-147-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/1718569756443358/elaug0kzrqrw47h1ankerugm/vela-1.47-push-bundle.zip"
+          echo "f9aaa0684e1e3199e679ec57f41a594c39344cbb3164f634260f7e250c1b915e  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+          echo "984170bf5a29dd07ab68db672920e75fef5b09c21856191855e00f8514b741af  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.47"' public/vela-app/index.html
+          grep -q '"versionCode": 48' public/downloads/vela-version.json
+          ! grep -q 'keep sharing to reach the withdrawal amount' public/vela-app/index.html
+      - name: Commit Vela 1.47 and remove workflow
+        run: |
+          rm .github/workflows/vela-147-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/downloads/vela.apk public/downloads/vela-version.json public/downloads/scholarships.json .github/workflows/vela-147-push.yml
+          git status --short
+          git commit -m "Vela 1.47: remove wallet sharing line"
+          git push
