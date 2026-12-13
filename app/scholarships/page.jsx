@@ -116,7 +116,7 @@ export default function ScholarshipsPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <DownloadButton
               href={APK_URL}
-              className="inline-block rounded-full bg-[#E40014] px-8 py-4 text-base font-bold text-white shadow-xl transition hover:bg-red-700"
+              className="flex h-[76px] w-72 max-w-full flex-col items-center justify-center rounded-full bg-[#E40014] px-8 py-4 text-center text-base font-bold text-white shadow-xl transition hover:bg-red-700"
             >
               Download the Vela App
               <span className="block text-xs font-semibold text-white/85 mt-1">
@@ -125,11 +125,11 @@ export default function ScholarshipsPage() {
             </DownloadButton>
             <a
               href={WEB_APP_URL}
-              className="inline-block rounded-full bg-white px-8 py-4 text-base font-bold text-slate-900 shadow-xl transition hover:bg-slate-100"
+              className="flex h-[76px] w-72 max-w-full flex-col items-center justify-center rounded-full bg-white px-8 py-4 text-center text-base font-bold text-slate-900 shadow-xl transition hover:bg-slate-100"
             >
               Use Vela on the Web
               <span className="block text-xs font-semibold text-slate-500 mt-1">
-                Any phone or computer · No download needed
+                No download needed
               </span>
             </a>
           </div>
@@ -216,15 +216,18 @@ export default function ScholarshipsPage() {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <DownloadButton
             href={APK_URL}
-            className="inline-block rounded-full bg-white px-8 py-4 text-base font-bold text-[#E40014] shadow-xl transition hover:bg-red-50"
+            className="flex h-[76px] w-72 max-w-full flex-col items-center justify-center rounded-full bg-white px-8 py-4 text-center text-base font-bold text-[#E40014] shadow-xl transition hover:bg-red-50"
           >
             Download the Vela App
           </DownloadButton>
           <a
             href={WEB_APP_URL}
-            className="inline-block rounded-full border-2 border-white px-8 py-4 text-base font-bold text-white shadow-xl transition hover:bg-white/10"
+            className="flex h-[76px] w-72 max-w-full flex-col items-center justify-center rounded-full border-2 border-white px-8 py-4 text-center text-base font-bold text-white shadow-xl transition hover:bg-white/10"
           >
             Use Vela on the Web
+            <span className="block text-xs font-semibold text-white/85 mt-1">
+              No download needed
+            </span>
           </a>
         </div>
       </section>
