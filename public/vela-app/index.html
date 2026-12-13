@@ -481,7 +481,7 @@ video::-webkit-media-controls-overflow-button{display:none}
   .mgrgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
   .mgrstat{background:#fff;border:1px solid #E5E7EB;border-top:3px solid #C9A227;border-radius:14px;padding:14px;box-shadow:0 1px 4px rgba(20,40,25,.06)}
   .mgrstat .lbl{font-size:13px;color:#4B5563;margin:0 0 4px}
-  .mgrstat .val{font-size:21px;font-weight:800;color:#14532D;margin:0;overflow-wrap:break-word}
+  .mgrstat .val{font-size:19px;font-weight:800;color:#14532D;margin:0;overflow-wrap:break-word}
   .mgrstat .sub{font-size:13px;color:#4B5563;margin:4px 0 0}
   .mgrbar{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);background:#14532D;display:flex;z-index:49;box-shadow:0 -2px 10px rgba(20,83,45,.3)}
   .mgrbar button{flex:1;min-width:0;background:none;border:none;padding:8px 1px 7px;font-size:11px;color:#CFE3D4;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -706,8 +706,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.49";
-var APP_VERSION_CODE = 50;
+var APP_VERSION = "1.50";
+var APP_VERSION_CODE = 51;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -6773,6 +6773,17 @@ function fetchMktDash(){
 function isManagerUser(){ return !!(state.signedIn && state.profile && state.profile.isManager); }
 function mgrMoney(kobo){ return fmtNaira((+kobo || 0) / 100); }
 function mgrMoneyWhole(kobo){ return fmtNairaWhole((+kobo || 0) / 100); }
+function mgrMoneyShort(kobo){
+  var n = (+kobo || 0) / 100, a = Math.abs(n);
+  function trim(v){ return String(Math.round(v * 10) / 10).replace(/\.0$/, ""); }
+  if(a >= 1e9) return "\u20a6" + trim(n / 1e9) + "B";
+  if(a >= 1e6) return "\u20a6" + trim(n / 1e6) + "M";
+  if(a >= 1e3) return "\u20a6" + trim(n / 1e3) + "K";
+  return fmtNairaWhole(n);
+}
+function mgrMoneyExact(kobo){
+  return Math.abs((+kobo || 0) / 100) >= 1e3 ? "Exact: " + mgrMoneyWhole(kobo) : "";
+}
 function mgrNum(n){ return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
 function mgrDate(iso){
   var s = String(iso || "").slice(0, 10);
@@ -6880,10 +6891,10 @@ function mgrOverviewHTML(d){
   var h = '<div class="mgrgrid">';
   h += mgrStat("Marketers", mgrNum(s.marketers_count), mgrNum(s.total_referred) + " people brought");
   h += mgrStat("Paid sales", mgrNum(s.paid_count), "");
-  h += mgrStat("Commission earned", mgrMoneyWhole(s.commission_earned_kobo), "");
-  h += mgrStat("Commission owed", mgrMoneyWhole(s.commission_owed_kobo), mgrMoneyWhole(s.commission_paid_kobo) + " already paid");
-  h += mgrStat("Wallet balances", mgrMoneyWhole(s.wallet_balances_kobo), "");
-  h += mgrStat("Pending withdrawals", mgrNum(s.pending_withdrawals_count), mgrMoneyWhole(s.pending_withdrawals_kobo) + " waiting");
+  h += mgrStat("Commission earned", mgrMoneyShort(s.commission_earned_kobo), mgrMoneyExact(s.commission_earned_kobo));
+  h += mgrStat("Commission owed", mgrMoneyShort(s.commission_owed_kobo), mgrMoneyShort(s.commission_paid_kobo) + " already paid");
+  h += mgrStat("Wallet balances", mgrMoneyShort(s.wallet_balances_kobo), mgrMoneyExact(s.wallet_balances_kobo));
+  h += mgrStat("Pending withdrawals", mgrNum(s.pending_withdrawals_count), mgrMoneyShort(s.pending_withdrawals_kobo) + " waiting");
   h += "</div>";
   var pending = (d.withdrawals || []).filter(function(w){ return String(w.status || "pending").toLowerCase() === "pending"; });
   h += '<h2 class="sectiontitle">Waiting withdrawals</h2>';

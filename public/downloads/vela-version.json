@@ -1,7 +1,7 @@
 {
  "apkUrl": "https://www.scippra.com/downloads/vela.apk",
- "sha256": "b2697eef1fdd53eee781acc351ec58c439e8048829d9cde1a2d8bfe158d7d620",
+ "sha256": "bbdcbbb97a5ad5fe332879d2eafe284b40db58a817cd49d09c8e2a46b98ee391",
  "size": 7485137,
- "versionCode": 50,
- "versionName": "1.49"
+ "versionCode": 51,
+ "versionName": "1.50"
 }
