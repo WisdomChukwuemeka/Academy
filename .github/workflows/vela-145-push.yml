@@ -1,0 +1,33 @@
+name: Vela 1.45 PhD Masters filter fix one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-145-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/1834993344286944/adx46uowgu2fgeolr62wa985/vela-1.45-push-bundle.zip"
+          echo "655f96db5251ab167c09ee5abec51488fe33bef270cfdda290c26a06afb9d509  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+          echo "de19f63464ee8628cffe833f3ab4c9f7531b8824ea4a1ca3c6b82643c176f8dc  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.45"' public/vela-app/index.html
+          grep -q '"versionCode": 46' public/downloads/vela-version.json
+          grep -q 'imperial-presidents-phd' public/vela-app/index.html
+          grep -q 'cacheStale' public/vela-app/index.html
+          grep -q 'dl <= 10' public/vela-app/index.html
+          grep -q '11 to 99 days left' public/vela-app/index.html
+      - name: Commit Vela 1.45 and remove workflow
+        run: |
+          rm .github/workflows/vela-145-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/downloads/vela.apk public/downloads/vela-version.json public/downloads/scholarships.json .github/workflows/vela-145-push.yml
+          git status --short
+          git commit -m "Vela 1.45: fix PhD and Masters filter with stale cache, dot thresholds"
+          git push
