@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-13",
- "lastChecked": "2026-12-13",
+ "updated": "2026-12-14",
+ "lastChecked": "2026-12-14",
  "scholarships": [
   {
    "id": "commonwealth-shared",
@@ -2458,6 +2458,197 @@
    "sourceName": "University of Edinburgh AI4BI CDT",
    "applyLabel": "Apply on the Edinburgh AI4BI official page",
    "fit": "Fully funded UK PhD open to Nigerians, ideal where data science meets biomedical research."
+  },
+  {
+   "id": "mastercard-ughe",
+   "name": "Mastercard Foundation Scholars Program, University of Global Health Equity, Rwanda",
+   "body": "Mastercard Foundation, via University of Global Health Equity",
+   "uni": "University of Global Health Equity, Butaro, Rwanda",
+   "uniShort": "UGHE Rwanda",
+   "country": "Rwanda",
+   "tags": [
+    "Africa"
+   ],
+   "scope": "African countries",
+   "funding": "full",
+   "covers": "Tuition and academic fees, accommodation and meals on campus, study materials, health insurance, a monthly stipend for personal expenses and transport, and flights and visa support for international students. The stipend amount is not stated on the official page. There is no application fee.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": true,
+    "home": true
+   },
+   "eligibility": "English test: Not required as a named test. UGHE asks for proficiency in English for study, and no IELTS or TOEFL score is listed on the official page. Applicants must be citizens and residents of an African country, or hold refugee status there, so a Nigerian living in Nigeria can apply. You must be 35 or under at the time of application, with exceptions for applicants with disabilities, hold a bachelor degree in any field, and not already hold a masters degree. The programme targets academically talented young people facing social and economic barriers, with a focus on women, refugees and displaced youth, and people with disabilities. One online application covers admission and the scholarship, so no separate university offer letter is needed before applying. Proof of funds is not in the official document list. A valid passport is required for non Rwandans. No standalone employment evidence is listed, but a brief CV is required. Scholars are expected to return home after the award.",
+   "courses": [
+    "MSc Global Health Delivery, Global Surgery option",
+    "MSc Global Health Delivery, Health Management option",
+    "MSc Global Health Delivery, One Health option",
+    "MSc Global Health Delivery, Social and Community Medicine option"
+   ],
+   "courseNote": "Applications open 14 December 2026. Shortlisted applicants sit an admissions exam in early April 2027 and interviews from 15 to 30 April 2027. The official page also lists a Masters in Health Professions Education, but this entry covers the Global Health Delivery call whose dates are published on the official page. Confirm the Health Professions Education dates on the UGHE site before relying on them.",
+   "deadlineDate": "2027-01-31",
+   "deadlineLabel": "31 January 2027, 5pm CAT, 4pm in Nigeria",
+   "openedDate": "2026-12-14",
+   "openedKind": "added",
+   "isNew": true,
+   "applyUrl": "https://ughe.org/admission-for-the-mghd-program-mastercard-foundation-scholars/",
+   "sourceName": "University of Global Health Equity",
+   "applyLabel": "Apply on the UGHE official page",
+   "docs": [
+    "passport",
+    "transcripts",
+    "degree-cert",
+    "references",
+    "cv"
+   ],
+   "fit": "Fully funded masters in Rwanda made for young Africans, with flights, housing, meals and a stipend included. Open to any bachelor background with a real interest in health.",
+   "levels": [
+    "Masters"
+   ]
+  },
+  {
+   "id": "fortress-ssa-moi",
+   "name": "FORTRESS SSA Masters Scholarship, Moi University, Kenya",
+   "body": "FORTRESS SSA consortium, via Moi University School of Public Health",
+   "uni": "Moi University, Kenya",
+   "uniShort": "Moi University",
+   "country": "Kenya",
+   "tags": [
+    "Africa"
+   ],
+   "scope": "African Union member states",
+   "funding": "full",
+   "covers": "One full scholarship for up to two years. A return economy air ticket, tuition fees, a monthly living stipend, medical insurance and limited allowances for research and learning materials. The stipend amount is not stated on the official page.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": true,
+    "home": true
+   },
+   "eligibility": "English test: Not stated on the official page. You must be a citizen and resident of an African Union member state, so Nigerians living in Nigeria can apply, and hold a relevant honours, MBChB, veterinary or health related degree. Proof of admission to one of the eligible Moi University programmes is required with the application, so the offer letter comes first. Proof of funds is not in the official document list. An ID or passport copy is required. No standalone employment evidence is listed, but a CV is required and priority goes to current employees of Ministries of Health or Public Health Institutes. You must commit to working in a National Ministry of Health or Public Health Institute for at least three years after completion. Women are especially encouraged to apply.",
+   "courses": [
+    "Master of Public Health",
+    "MSc Field Epidemiology and Laboratory Training",
+    "MSc Infectious Diseases and Global Health"
+   ],
+   "courseNote": "Only one scholarship. Apply by email in one message to both addresses on the official page, with a two page cover letter, a one page research statement on infectious disease modelling, CV, certified academic certificates, ID or passport copy, and proof of admission. The official page states no closing time, so send well before the deadline day ends in Kenya.",
+   "deadlineDate": "2026-12-15",
+   "deadlineLabel": "15 December 2026",
+   "openedDate": "2026-12-14",
+   "openedKind": "added",
+   "isNew": true,
+   "applyUrl": "https://mu.ac.ke/index.php/2026/11/12/call-for-applications-fortress-ssa-masters-scholarship-2026-2027-academic-year/",
+   "sourceName": "Moi University",
+   "applyLabel": "Apply through the Moi University official page",
+   "docs": [
+    "passport",
+    "degree-cert",
+    "transcripts",
+    "cv",
+    "offer-letter",
+    "personal-statement"
+   ],
+   "fit": "One fully funded public health masters in Kenya with flights included. Only realistic if you already hold Moi University admission, because the deadline is 15 December 2026.",
+   "levels": [
+    "Masters"
+   ]
+  },
+  {
+   "id": "knust-wach-phd",
+   "name": "WACH Climate Change Health and Policy PhD Scholarships, KNUST, Ghana",
+   "body": "West Africa Climate Change and Health Science and Policy Consortium, based at KNUST",
+   "uni": "Kwame Nkrumah University of Science and Technology, Kumasi, Ghana",
+   "uniShort": "KNUST Ghana",
+   "country": "Ghana",
+   "tags": [
+    "All"
+   ],
+   "scope": "International students, no nationality rule stated",
+   "funding": "part",
+   "covers": "Scholarships covering tuition, stipends, research and accommodation for three years. The stipend amount and the number of places are not stated on the official page. Flights and visa costs are NOT stated as covered, so this is not listed as fully funded here. Plan your own money for travel to Ghana.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": true
+   },
+   "eligibility": "English test: Not stated on the official call. The call sets no nationality rule and encourages all qualified applicants, so Nigerians can apply, but confirm travel and visa support with KNUST before relying on it. You need a relevant masters degree, strong research potential, and you must satisfy KNUST PhD requirements. No university offer letter is listed with the email application. Proof of funds is not in the official document list. A passport is not listed in the call documents. No standalone employment evidence is listed, but a detailed CV is required. Successful applicants are expected to publish at least two scientific papers and one policy brief.",
+   "courses": [
+    "Climate change and human health",
+    "Climate sensitive infectious and non communicable diseases",
+    "Drought, extreme heat, dust storm, air quality and health",
+    "Climate change, food systems and nutrition",
+    "Climate adaptation and resilience",
+    "Climate smart agriculture and sustainable food systems",
+    "Climate and health modelling, forecasting and early warning",
+    "Climate policy, governance and evidence to policy translation"
+   ],
+   "courseNote": "Backgrounds in climate science, environmental science, sustainability science, public health, epidemiology, geography, agriculture, nutrition, data science, statistics and economics are especially encouraged. Email one single PDF with CV, transcripts and certificates, a two to three page research concept note, and two academic referees, using the subject line on the official page. Only shortlisted applicants will be contacted.",
+   "deadlineDate": "2026-12-20",
+   "deadlineLabel": "20 December 2026, 11.59pm GMT, 12.59am in Nigeria",
+   "openedDate": "2026-12-14",
+   "openedKind": "added",
+   "isNew": true,
+   "applyUrl": "https://www.knust.edu.gh/announcements/general/call-applications-scholarships-phd-opportunities-climate-change-health-and-policy",
+   "sourceName": "Kwame Nkrumah University of Science and Technology",
+   "applyLabel": "Apply through the KNUST official page",
+   "docs": [
+    "cv",
+    "transcripts",
+    "degree-cert",
+    "references",
+    "research-proposal"
+   ],
+   "fit": "Three year PhD in Ghana at the meeting point of climate, health and data, with tuition, stipend, research and accommodation covered. Flights are not stated, so budget for travel yourself.",
+   "levels": [
+    "PhD"
+   ]
+  },
+  {
+   "id": "daad-jkuat-phd",
+   "name": "DAAD In Region PhD Scholarship, Soil and Water Engineering, JKUAT, Kenya",
+   "body": "DAAD, funded by the German Federal Ministry for Economic Cooperation and Development",
+   "uni": "Jomo Kenyatta University of Agriculture and Technology, Kenya",
+   "uniShort": "JKUAT Kenya",
+   "country": "Kenya",
+   "tags": [
+    "Africa"
+   ],
+   "scope": "Sub Saharan African countries",
+   "funding": "full",
+   "covers": "Up to three In Region scholarships for Nigerians and other Sub Saharan Africans outside Kenya, for the 2027 intake. Tuition fees, a monthly scholarship of 600 euros for In Region holders covering accommodation and food, a study and research allowance of 920 euros a year, thesis publishing costs of 800 euros once, a flat rate travel allowance paid with the first payment after arrival, and health insurance for In Region holders. DAAD warns it may not cover every fee item and fee increases may not be covered. Bring enough money for at least two months, because the first payment can take time.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": true
+   },
+   "eligibility": "English test: Not required as a named test in the call. You must show thorough knowledge of the language of instruction. You must be a national or permanent resident of a Sub Saharan African country, so Nigerians apply for the In Region places. You need a two year masters degree completed no more than six years before applying, with at least Second Class Upper Division or equivalent. Proof of admission to JKUAT can be submitted later but must be provided before the scholarship begins, and you must also apply to JKUAT separately by its own deadline. Proof of funds is not in the mandatory document list. A copy of a valid passport or national identity card is required. Employment evidence is optional only, for example proof of internships or employment, but a tabular CV and two DAAD form recommendation letters are mandatory. The scholarship usually begins 1 September 2027 and runs generally three years.",
+   "courses": [
+    "PhD in Soil and Water Engineering"
+   ],
+   "courseNote": "Apply through the DAAD portal and separately for admission at JKUAT. Mandatory documents include CV, two DAAD form recommendation letters, degree certificates with final grades, transcripts, a one to two page motivation letter, passport or identity card copy, a one page proposal abstract, a detailed eight to ten page PhD proposal, and a work and timetable. A short research stay in Germany of three to six months may be possible if funding allows and it is indicated in the first application.",
+   "deadlineDate": "2026-12-21",
+   "deadlineLabel": "21 December 2026, midnight CET, midnight in Nigeria",
+   "openedDate": "2026-12-14",
+   "openedKind": "added",
+   "isNew": true,
+   "applyUrl": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=10000486",
+   "sourceName": "DAAD",
+   "applyLabel": "Apply on the DAAD official page",
+   "docs": [
+    "passport",
+    "transcripts",
+    "degree-cert",
+    "references",
+    "cv",
+    "personal-statement",
+    "research-proposal"
+   ],
+   "fit": "DAAD funded PhD in Kenya for Sub Saharan Africans, with tuition, 600 euros a month, travel allowance and health insurance for In Region holders. Strong for soil, water and environmental engineering masters holders.",
+   "levels": [
+    "PhD"
+   ]
   }
  ],
  "documents": [
