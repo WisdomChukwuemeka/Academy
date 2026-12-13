@@ -706,8 +706,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.47";
-var APP_VERSION_CODE = 48;
+var APP_VERSION = "1.48";
+var APP_VERSION_CODE = 49;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -8550,9 +8550,12 @@ function renderPricing(){
     if(state.profile && state.profile.premiumPaidAt) h += '<p class="helptext">Paid on ' + esc(fmtDate(String(state.profile.premiumPaidAt).slice(0,10))) + '.</p>';
     return h;
   }
+  h += pendingResumeHTML("premium");
   h += '<p class="fundline">One payment of <span class="funding">' + premiumPriceLabel() + '</span></p>';
   if(state.premMsg) h += '<p class="helptext">' + esc(state.premMsg) + '</p>';
-  if(!sbOn() || !paystackOn()){
+  if(pendingPaymentFor("premium")){
+    h += '<p class="helptext">Finish checking the payment above first, so you do not pay twice.</p>';
+  } else if(!sbOn() || !paystackOn()){
     h += '<p class="helptext">Payments are not set up yet. Please check back soon.</p>';
   } else {
     h += '<button class="btn apply big" onclick="STUI.startPremiumPayment()">Pay with Paystack</button>';
@@ -8979,6 +8982,159 @@ function loadPaystackScript(){
 function premiumRef(){
   return "vela-" + state.deviceId + "-" + Date.now().toString(36);
 }
+
+/* Payment resume (Wisdom, 2026-12-13): minimizing Vela to make a
+   bank payment must never lose the payment page. When a Premium
+   or VIP payment starts, a pending record is saved on the phone
+   with the tier, reference and account email. It has no time
+   limit. On reopening the app, and on coming back to the front,
+   the person is returned to that exact payment page and can tap
+   I have sent the money to verify. The record clears only when
+   the payment is confirmed, when the person cancels the check
+   on that card, on sign out, or when a different account is
+   signed in. It is never shown to another account. */
+var pendingPayChecking = {};
+var pendingPayUnconfirmed = {};
+function pendingPayments(){
+  var m = loadJSON("vela_pending_payments_v1", {});
+  return (m && typeof m === "object" && !Array.isArray(m)) ? m : {};
+}
+function savePendingPayments(m){
+  if(m && (m.premium || m.vip)) saveJSON("vela_pending_payments_v1", m);
+  else LS.del("vela_pending_payments_v1");
+}
+function pendingTierActive(tier){ return tier === "vip" ? isVip() : isPremium(); }
+function pendingPaymentFor(tier){
+  var m = pendingPayments();
+  var rec = m[tier];
+  if(!rec || !rec.reference || !rec.email) return null;
+  var email = (state.profile && state.profile.email) ? String(state.profile.email).toLowerCase() : "";
+  if(!state.signedIn || !email) return null;
+  if(String(rec.email).toLowerCase() !== email){
+    delete m[tier]; savePendingPayments(m);
+    return null;
+  }
+  if(pendingTierActive(tier)){
+    delete m[tier]; savePendingPayments(m);
+    LS.del(tier === "vip" ? "vela_last_vip_pay_ref_v1" : "vela_last_pay_ref_v1");
+    return null;
+  }
+  return rec;
+}
+function recordPendingPayment(tier, reference, amountLabel){
+  if(!state.profile || !state.profile.email || !reference) return;
+  var m = pendingPayments();
+  m[tier] = {tier: tier, reference: reference, email: String(state.profile.email).toLowerCase(),
+             startedAt: Date.now(), amountLabel: amountLabel || ""};
+  savePendingPayments(m);
+  pendingPayUnconfirmed[tier] = false;
+}
+function clearPendingPayment(tier, reference){
+  var m = pendingPayments();
+  if(m[tier] && (!reference || m[tier].reference === reference)){
+    delete m[tier]; savePendingPayments(m);
+  }
+  pendingPayUnconfirmed[tier] = false;
+}
+function clearAllPendingPayments(){
+  LS.del("vela_pending_payments_v1");
+  LS.del("vela_last_pay_ref_v1");
+  LS.del("vela_last_vip_pay_ref_v1");
+  pendingPayUnconfirmed = {};
+}
+function pendingPaymentMsg(tier, msg){
+  if(tier === "vip") state.vipMsg = msg; else state.premMsg = msg;
+}
+function pendingResumeHTML(tier){
+  var rec = pendingPaymentFor(tier);
+  if(!rec) return "";
+  var name = tier === "vip" ? "VIP" : "Premium";
+  var h = '<div class="premlock" data-pending-payment="' + tier + '">';
+  h += '<h2>Payment in progress</h2>';
+  h += '<p>Welcome back. Your ' + name + ' payment' + (rec.amountLabel ? ' of ' + esc(rec.amountLabel) : '') + ' is still waiting to be confirmed.</p>';
+  if(pendingPayChecking[tier]){
+    h += '<p>Checking your payment now. Please wait a moment.</p>';
+  } else if(pendingPayUnconfirmed[tier]){
+    h += '<p>Your payment is not confirmed yet. If you have sent the money, tap below to check again.</p>';
+  } else {
+    h += '<p>If you have sent the money, tap below and we will confirm it for you.</p>';
+  }
+  h += '<button class="btn apply big" data-verify-pending="' + tier + '" onclick="STUI.verifyPendingPayment(\'' + tier + '\')">I have sent the money</button>';
+  h += '<button class="btn ghost block" onclick="STUI.cancelPendingPayment(\'' + tier + '\')">Cancel this payment check</button>';
+  h += '<p class="hint">Only cancel if you did not send the money. Cancelling lets you start the payment again.</p>';
+  h += '</div>';
+  return h;
+}
+function verifyPendingPayment(tier, manual){
+  var rec = pendingPaymentFor(tier);
+  if(!rec) return Promise.resolve(false);
+  if(pendingPayChecking[tier]) return Promise.resolve(false);
+  if(!isOnline() || !sbOn()){
+    pendingPayUnconfirmed[tier] = true;
+    pendingPaymentMsg(tier, "Your payment is not confirmed yet. Turn your data on, then tap I have sent the money to check again.");
+    render();
+    return Promise.resolve(false);
+  }
+  pendingPayChecking[tier] = true;
+  pendingPaymentMsg(tier, "Checking your payment now. Please wait a moment.");
+  render();
+  var check = tier === "vip" ? verifyVipPayment(rec.reference) : verifyPremiumPayment(rec.reference);
+  return check.then(function(ok){
+    pendingPayChecking[tier] = false;
+    if(ok){
+      clearPendingPayment(tier, rec.reference);
+      pendingPaymentMsg(tier, tier === "vip" ? "Payment successful, VIP activated" : "Payment successful, Premium activated");
+      toast(tier === "vip" ? "Welcome to Vela VIP." : "Welcome to Vela Premium.");
+    } else {
+      pendingPayUnconfirmed[tier] = true;
+      pendingPaymentMsg(tier, "Your payment is not confirmed yet. If you have sent the money, tap I have sent the money to check again.");
+      if(manual) toast("Your payment is not confirmed yet. Tap I have sent the money to check again.");
+    }
+    render();
+    return ok;
+  });
+}
+function latestPendingTier(){
+  var tiers = ["premium", "vip"], best = null, bestAt = -1;
+  for(var i = 0; i < tiers.length; i++){
+    var rec = pendingPaymentFor(tiers[i]);
+    if(rec && (rec.startedAt || 0) >= bestAt){ best = tiers[i]; bestAt = rec.startedAt || 0; }
+  }
+  return best;
+}
+function restorePendingPaymentView(){
+  var tier = latestPendingTier();
+  if(!tier) return false;
+  state.view = tier; state.detail = null; state.upDetail = null;
+  state.premReason = null; state.premPrompt = null;
+  return true;
+}
+function resumePendingPayment(autoCheck){
+  var tier = latestPendingTier();
+  if(!tier) return false;
+  restorePendingPaymentView();
+  render(); window.scrollTo(0,0);
+  if(autoCheck) verifyPendingPayment(tier, false);
+  return true;
+}
+var pendingWasHidden = false;
+function installPendingPaymentResume(){
+  if(!document.addEventListener || !window.addEventListener) return;
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden"){ pendingWasHidden = true; return; }
+    if(document.visibilityState === "visible" && pendingWasHidden){
+      pendingWasHidden = false;
+      resumePendingPayment(true);
+    }
+  });
+  window.addEventListener("blur", function(){ pendingWasHidden = true; });
+  window.addEventListener("focus", function(){
+    if(pendingWasHidden){ pendingWasHidden = false; resumePendingPayment(true); }
+  });
+  window.addEventListener("pageshow", function(e){
+    if(e && e.persisted) resumePendingPayment(true);
+  });
+}
 function verifyPremiumPayment(reference){
   if(!sbOn() || !reference) return Promise.resolve(false);
   return fetch(SB_URL + "/functions/v1/vela-verify-payment", {method: "POST",
@@ -8991,6 +9147,7 @@ function verifyPremiumPayment(reference){
       state.profile.premiumPaidAt = j.premium_paid_at || "";
       state.profile.paystackReference = reference;
       LS.del("vela_last_pay_ref_v1");
+      clearPendingPayment("premium", reference);
       LS.del("vela_free_searches_v1");
       saveState();
       /* Premium activated notice (Vela 1.6): the server wrote
@@ -9008,12 +9165,14 @@ function startPremiumPayment(){
   if(!isOnline()){ toast("Turn your data on to pay."); return; }
   if(!sbOn() || !paystackOn()){ toast("Payments are not set up yet. Please check back soon."); return; }
   if(premiumPayInFlight){ toast("Payment already in progress. Finish it first."); return; }
+  if(pendingPaymentFor("premium")){ resumePendingPayment(false); toast("You already have a Premium payment waiting to be checked. Tap I have sent the money first."); return; }
   premiumPayInFlight = true;
   state.premMsg = "";
   var ref = premiumRef();
   LS.set("vela_last_pay_ref_v1", ref);
+  recordPendingPayment("premium", ref, premiumPriceLabel());
   loadPaystackScript().then(function(ok){
-    if(!ok){ premiumPayInFlight = false; toast("Payment could not start. Turn your data on and try again."); return; }
+    if(!ok){ premiumPayInFlight = false; clearPendingPayment("premium", ref); LS.del("vela_last_pay_ref_v1"); toast("Payment could not start. Turn your data on and try again."); render(); return; }
     var paid = false;
     /* Vela 1.18: setup can throw (for example a blocked popup or
        a broken Paystack script). Without this catch the one
@@ -9035,19 +9194,21 @@ function startPremiumPayment(){
           verifyPremiumPayment(res.reference || ref).then(function(ok2){
             premiumPayInFlight = false;
             if(ok2){ state.premMsg = "Payment successful, Premium activated"; toast("Payment successful, Premium activated"); }
-            else { state.premMsg = "Network issue, the payment did not go through, you were not charged, please try again"; toast("Network issue, the payment did not go through, you were not charged, please try again"); }
+            else { pendingPayUnconfirmed.premium = true; state.premMsg = "Your payment is not confirmed yet. If you have sent the money, tap I have sent the money to check again."; toast("Your payment is not confirmed yet. Tap I have sent the money to check again."); }
             render();
           });
         },
         onClose: function(){
           premiumPayInFlight = false;
-          if(!paid){ toast("Payment cancelled. Nothing was charged."); }
+          if(!paid){ toast("Payment window closed. If you have sent the money, tap I have sent the money to check."); render(); }
         }
       });
       handler.openIframe();
     } catch(e){
       premiumPayInFlight = false;
+      clearPendingPayment("premium", ref); LS.del("vela_last_pay_ref_v1");
       toast("Payment could not start. Turn your data on and try again.");
+      render();
     }
   });
 }
@@ -9072,6 +9233,7 @@ function verifyVipPayment(reference){
       state.profile.premiumPaidAt = j.premium_paid_at || state.profile.premiumPaidAt || "";
       state.profile.paystackReference = reference;
       LS.del("vela_last_vip_pay_ref_v1");
+      clearPendingPayment("vip", reference);
       LS.del("vela_free_searches_v1");
       saveState();
       fetchReferralNotices();
@@ -9086,12 +9248,14 @@ function startVipPayment(){
   if(!isOnline()){ toast("Turn your data on to pay."); return; }
   if(!sbOn() || !paystackOn()){ toast("Payments are not set up yet. Please check back soon."); return; }
   if(vipPayInFlight){ toast("Payment already in progress. Finish it first."); return; }
+  if(pendingPaymentFor("vip")){ resumePendingPayment(false); toast("You already have a VIP payment waiting to be checked. Tap I have sent the money first."); return; }
   vipPayInFlight = true;
   state.vipMsg = "";
   var ref = premiumRef();
   LS.set("vela_last_vip_pay_ref_v1", ref);
+  recordPendingPayment("vip", ref, vipPriceLabel());
   loadPaystackScript().then(function(ok){
-    if(!ok){ vipPayInFlight = false; toast("Payment could not start. Turn your data on and try again."); return; }
+    if(!ok){ vipPayInFlight = false; clearPendingPayment("vip", ref); LS.del("vela_last_vip_pay_ref_v1"); toast("Payment could not start. Turn your data on and try again."); render(); return; }
     var paid = false;
     var handler;
     try {
@@ -9108,19 +9272,21 @@ function startVipPayment(){
           verifyVipPayment(res.reference || ref).then(function(ok2){
             vipPayInFlight = false;
             if(ok2){ state.vipMsg = "Payment successful, VIP activated"; toast("Payment successful, VIP activated"); }
-            else { state.vipMsg = "Network issue, the payment did not go through, you were not charged, please try again"; toast("Network issue, the payment did not go through, you were not charged, please try again"); }
+            else { pendingPayUnconfirmed.vip = true; state.vipMsg = "Your payment is not confirmed yet. If you have sent the money, tap I have sent the money to check again."; toast("Your payment is not confirmed yet. Tap I have sent the money to check again."); }
             render();
           });
         },
         onClose: function(){
           vipPayInFlight = false;
-          if(!paid){ toast("Payment cancelled. Nothing was charged."); }
+          if(!paid){ toast("Payment window closed. If you have sent the money, tap I have sent the money to check."); render(); }
         }
       });
       handler.openIframe();
     } catch(e){
       vipPayInFlight = false;
+      clearPendingPayment("vip", ref); LS.del("vela_last_vip_pay_ref_v1");
       toast("Payment could not start. Turn your data on and try again.");
+      render();
     }
   });
 }
@@ -9461,6 +9627,7 @@ function renderVip(){
   var h = "";
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 Vela VIP</button>';
   h += '<div class="backdiv"></div>';
+  if(!isVip()) h += pendingResumeHTML("vip");
   h += vipCardHTML();
   h += '<p class="helptext">VIP opens everything Premium opens, plus the seven extras above. Pay once, keep it.</p>';
   if(isVip()){
@@ -9480,7 +9647,9 @@ function renderVip(){
   h += '<p class="fundline">One payment of <span class="funding">' + vipPriceLabel() + '</span></p>';
   h += feeBreakdownHTML(vipPriceKobo, vipPriceLabel());
   if(state.vipMsg) h += '<p class="helptext">' + esc(state.vipMsg) + '</p>';
-  if(!sbOn() || !paystackOn()){
+  if(pendingPaymentFor("vip")){
+    h += '<p class="helptext">Finish checking the payment above first, so you do not pay twice.</p>';
+  } else if(!sbOn() || !paystackOn()){
     h += '<p class="helptext">Payments are not set up yet. Please check back soon.</p>';
   } else {
     h += '<button class="btn apply big" onclick="STUI.startVipPayment()">Pay with Paystack</button>';
@@ -9898,11 +10067,14 @@ function renderPremium(){
     h += vipUpsellHTML();
     return h;
   }
+  h += pendingResumeHTML("premium");
   h += premCardHTML();
   h += '<p class="fundline">One payment of <span class="funding">' + premiumPriceLabel() + '</span></p>';
   h += feeBreakdownHTML(premiumPriceKobo, premiumPriceLabel());
   if(state.premMsg) h += '<p class="helptext">' + esc(state.premMsg) + '</p>';
-  if(!sbOn() || !paystackOn()){
+  if(pendingPaymentFor("premium")){
+    h += '<p class="helptext">Finish checking the payment above first, so you do not pay twice.</p>';
+  } else if(!sbOn() || !paystackOn()){
     h += '<p class="helptext">Payments are not set up yet. Please check back soon.</p>';
   } else {
     h += '<button class="btn apply big" onclick="STUI.startPremiumPayment()">Pay with Paystack</button>';
@@ -10067,6 +10239,14 @@ window.STUI = {
     }
   },
   startPremiumPayment: function(){ startPremiumPayment(); },
+  verifyPendingPayment: function(tier){ verifyPendingPayment(tier, true); },
+  cancelPendingPayment: function(tier){
+    clearPendingPayment(tier);
+    LS.del(tier === "vip" ? "vela_last_vip_pay_ref_v1" : "vela_last_pay_ref_v1");
+    pendingPaymentMsg(tier, "Payment check cancelled. You can start again when you are ready.");
+    render();
+    toast("Payment check cancelled.");
+  },
   /* Vela VIP (1.20): the VIP screen, payment and status check, and
      the four VIP tools. The tools gate to the VIP screen when the
      person is not VIP. */
@@ -10542,7 +10722,7 @@ window.STUI = {
     state.confirm = {kind: "clearSaved", title: "Clear saved data?", msg: "This clears your saved scholarships, document ticks and timers from this phone. Your account stays signed in.", yes: "Yes, clear it", no: "Keep my data", danger: true};
     render();
   },
-  signOut: function(){ verifiedResetCode = ""; sessionPw = ""; sessionJwt = ""; clearRefreshToken(); state.signedIn = false; state.view = null; state.backTo = null; state.authScreen = "signin"; state.refNotices = []; state.wallet = null; state.myCode = null; state.walletState = "idle"; state.myCodeState = "idle"; saveState(); render(); toast("Signed out on this phone."); },
+  signOut: function(){ verifiedResetCode = ""; sessionPw = ""; sessionJwt = ""; clearRefreshToken(); clearAllPendingPayments(); state.signedIn = false; state.view = null; state.backTo = null; state.authScreen = "signin"; state.refNotices = []; state.wallet = null; state.myCode = null; state.walletState = "idle"; state.myCodeState = "idle"; saveState(); render(); toast("Signed out on this phone."); },
   /* ---------- account steps (the only steps that need data and the
      database, locked offline rule 2026-12-05 ~12:00 WAT and strict
      auth gate ~12:03 WAT). The database cross checks the email and
@@ -11477,6 +11657,8 @@ function runTemplateCheck(){
   if(!state.choices || typeof state.choices !== "object" || Array.isArray(state.choices)) state.choices = {};
   if(!state.apps || typeof state.apps !== "object" || Array.isArray(state.apps)) state.apps = {};
   if(state.profile && (typeof state.profile !== "object" || Array.isArray(state.profile))) state.profile = null;
+  restorePendingPaymentView();
+  installPendingPaymentResume();
   try {
     render();
   } catch(e) {
@@ -11488,6 +11670,7 @@ function runTemplateCheck(){
       if(window.__velaShowBootError) window.__velaShowBootError();
     }
   }
+  resumePendingPayment(true);
   countIphoneVisit(); /* web only: one visit per device per day */
   /* ONLINE ONLY (Vela 1.4): the first server check runs at once.
      Until it answers the app renders as normal; the moment it
@@ -11588,6 +11771,12 @@ window.ST = {
   isAdmin: isAdmin,
   verifyPremiumPayment: verifyPremiumPayment,
   startPremiumPayment: startPremiumPayment,
+  pendingPaymentFor: pendingPaymentFor,
+  recordPendingPayment: recordPendingPayment,
+  clearPendingPayment: clearPendingPayment,
+  verifyPendingPayment: verifyPendingPayment,
+  resumePendingPayment: resumePendingPayment,
+  pendingResumeHTML: pendingResumeHTML,
   refreshPremiumStatus: refreshPremiumStatus,
   templateSlugFor: templateSlugFor,
   detailTemplatesHTML: detailTemplatesHTML,
