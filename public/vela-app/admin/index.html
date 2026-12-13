@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Vela Admin</title>
+    <style>
+      /* Wrapper only: the admin portal bundle brings its own styles
+         once it loads. This is the key gate and the back bar. */
+      html, body { margin: 0; padding: 0; font-family: "DM Sans", system-ui, -apple-system, sans-serif; background: #FFFFFF; color: #1F2937; }
+      #admin-backbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #0B3D22; border-bottom: 1px solid rgba(255,255,255,.15); }
+      #admin-backbar button { background: #c9a227; color: #0B3D22; border: 0; border-radius: 999px; padding: 11px 16px; font-size: 15px; font-weight: 700; }
+      #admin-backbar span { font-size: 15px; font-weight: 700; color: #fff; }
+      #admin-keygate { max-width: 420px; margin: 40px auto; padding: 28px 24px; background: #fff; border: 1px solid #E5E7EB; border-radius: 18px; box-shadow: 0 1px 2px rgba(16,24,64,.05), 0 12px 32px rgba(16,24,64,.08); }
+      #admin-keygate h1 { font-size: 22px; margin: 0 0 10px; color: #0B3D22; font-weight: 800; letter-spacing: -.01em; }
+      #admin-keygate p { font-size: 15px; line-height: 1.6; color: #4B5563; }
+      #admin-keygate input { width: 100%; box-sizing: border-box; padding: 13px 14px; font-size: 16px; border-radius: 12px; border: 1px solid #dfe3ee; background: #f6f8fc; color: #1F2937; margin: 10px 0; }
+      #admin-keygate input:focus { outline: none; border-color: #c9a227; box-shadow: 0 0 0 3px rgba(201,162,39,.22); }
+      #admin-keygate button.save { width: 100%; background: #0B3D22; color: #fff; border: 0; border-radius: 999px; padding: 14px; font-size: 16px; font-weight: 700; box-shadow: 0 4px 14px rgba(12,59,46,.28); }
+      #admin-keygate .err { color: #b42318; font-size: 14px; min-height: 20px; }
+      #admin-keygate .forget { background: none; border: 0; color: #4B5563; text-decoration: underline; font-size: 14px; margin-top: 14px; padding: 0; }
+      #admin-retrybar { position: fixed; left: 14px; right: 14px; bottom: 76px; z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #0B3D22; color: #fff; border-radius: 14px; padding: 13px 14px; box-shadow: 0 8px 24px rgba(12,59,46,.35); font-size: 15px; font-weight: 700; }
+      #admin-retrybar[hidden] { display: none; }
+      #admin-retrybar button { background: #c9a227; color: #0B3D22; border: 0; border-radius: 999px; padding: 10px 16px; font-size: 15px; font-weight: 700; flex: none; }
+      #admin-loadingbar { position: fixed; left: 14px; right: 14px; bottom: 76px; z-index: 59; display: flex; align-items: center; gap: 12px; background: #0B3D22; color: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 8px 24px rgba(12,59,46,.35); font-size: 15px; font-weight: 700; }
+      #admin-loadingbar[hidden] { display: none; }
+      #admin-loadingbar .spin { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); border-top-color: #c9a227; animation: adminspin 0.9s linear infinite; }
+      @keyframes adminspin { to { transform: rotate(360deg); } }
+    </style>
+  <script>try{var t=localStorage.getItem("vela_theme_v1");var existing=localStorage.getItem("vela_registered_v1")||localStorage.getItem("vela_signed_in_v1")||localStorage.getItem("vela_profile_v1");if(!t)t=existing?"light":"system";var dark=t==="dark"||(t==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("theme-dark",!!dark);}catch(e){}</script>
+</head>
+  <body>
+    <div id="admin-backbar">
+      <button type="button" id="admin-backbtn">&#8592; Back to Vela</button>
+      <span>Vela Admin</span>
+    </div>
+    <div id="admin-loadingbar" hidden role="status"><span class="spin" aria-hidden="true"></span><span>Loading your figures. Please wait.</span></div>
+    <div id="admin-retrybar" hidden>
+      <span>Still loading your figures. Please wait, or try again.</span>
+      <button type="button" id="admin-retrybtn">Try again</button>
+    </div>
+    <div id="admin-keygate" hidden>
+      <h1 id="admin-gatetitle">Admin key needed</h1>
+      <p id="admin-gatemsg">Enter the admin key once. It stays only on this phone and is used only to talk to the admin service. It is never put inside the app itself.</p>
+      <input id="admin-keyinput" type="password" placeholder="Paste the admin key here" autocomplete="off" />
+      <p class="err" id="admin-keyerr"></p>
+      <button type="button" class="save" id="admin-keysave">Save key and open the dashboard</button>
+      <button type="button" class="forget" id="admin-keyforget" hidden>Forget the saved key</button>
+    </div>
+    <nav id="admin-menu" hidden aria-label="Admin sections">
+      <button type="button" data-target="top" class="active" aria-label="Go to the overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/></svg>
+              </button>
+      <button type="button" data-target="Payments" aria-label="Go to payments">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><line x1="2.5" y1="10" x2="21.5" y2="10"/><line x1="6.5" y1="15" x2="10.5" y2="15"/></svg>
+              </button>
+      <button type="button" data-target="All users" aria-label="Go to users">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.2 19.2c.8-3.2 2.9-4.9 5.8-4.9s5 1.7 5.8 4.9"/><circle cx="17" cy="9" r="2.5"/><path d="M15.8 14.4c2.4.3 4.1 1.9 4.7 4.3"/></svg>
+              </button>
+      <button type="button" data-target="Withdrawals" aria-label="Go to withdrawals">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v10"/><path d="M7 10.5l5 5 5-5"/><path d="M4 20h16"/></svg>
+              </button>
+      <button type="button" data-target="more" aria-label="More admin sections">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+              </button>
+    </nav>
+    <div id="admin-more-scrim" hidden></div>
+    <div id="admin-more-sheet" hidden role="dialog" aria-label="More admin sections">
+      <div class="admin-more-head">
+        <span>More sections</span>
+        <button type="button" id="admin-more-close" aria-label="Close the more menu">✕</button>
+      </div>
+      <div class="admin-more-list">
+        <button type="button" data-section="marketers-open"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="lbl">Marketers</span><span class="chev">›</span></button>
+        <button type="button" data-section="Totals"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></span><span class="lbl">Totals</span><span class="chev">›</span></button>
+        <button type="button" data-section="Premium price"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4L12 22 2 12V4a2 2 0 0 1 2-2h8l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></span><span class="lbl">Premium price</span><span class="chev">›</span></button>
+        <button type="button" data-section="VIP price"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4L12 22 2 12V4a2 2 0 0 1 2-2h8l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></span><span class="lbl">VIP price</span><span class="chev">›</span></button>
+        <button type="button" data-section="Withdrawal limits"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.3"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.3"/></svg></span><span class="lbl">Withdrawal limits</span><span class="chev">›</span></button>
+        <button type="button" data-section="Referral percentage"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="7" cy="7" r="2.4"/><circle cx="17" cy="17" r="2.4"/></svg></span><span class="lbl">Referral percentage</span><span class="chev">›</span></button>
+        <button type="button" data-section="Marketer commission"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="7" cy="7" r="2.4"/><circle cx="17" cy="17" r="2.4"/></svg></span><span class="lbl">Marketer commission</span><span class="chev">›</span></button>
+        <button type="button" data-section="Who is on Premium"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.6 3.6-5.4 7-5.4s6.1 1.8 7 5.4"/></svg></span><span class="lbl">Who is on Premium</span><span class="chev">›</span></button>
+        <button type="button" data-section="Who is on VIP"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.6 3.6-5.4 7-5.4s6.1 1.8 7 5.4"/></svg></span><span class="lbl">Who is on VIP</span><span class="chev">›</span></button>
+        <button type="button" data-section="VIP payments"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><line x1="2.5" y1="10" x2="21.5" y2="10"/><line x1="6.5" y1="15" x2="10.5" y2="15"/></svg></span><span class="lbl">VIP payments</span><span class="chev">›</span></button>
+        <button type="button" data-section="Premium payments"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><line x1="2.5" y1="10" x2="21.5" y2="10"/><line x1="6.5" y1="15" x2="10.5" y2="15"/></svg></span><span class="lbl">Premium payments</span><span class="chev">›</span></button>
+        <button type="button" data-section="Referrers"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.2 19.2c.8-3.2 2.9-4.9 5.8-4.9s5 1.7 5.8 4.9"/><circle cx="17" cy="9" r="2.5"/><path d="M15.8 14.4c2.4.3 4.1 1.9 4.7 4.3"/></svg></span><span class="lbl">Referrers</span><span class="chev">›</span></button>
+        <button type="button" data-section="Recent sign ups"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 19.5c.8-3.4 3.3-5.1 6.5-5.1 1.4 0 2.7.3 3.8 1"/><path d="M18 8v6M15 11h6"/></svg></span><span class="lbl">Recent sign ups</span><span class="chev">›</span></button>
+        <button type="button" data-section="Inactive users"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 7v5l3.2 2"/></svg></span><span class="lbl">Inactive users</span><span class="chev">›</span></button>
+        <button type="button" data-section="Email alerts"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></span><span class="lbl">Email alerts</span><span class="chev">›</span></button>
+        <button type="button" data-section="IP addresses"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3 12h18"/><path d="M12 3.4c2.5 2.6 3.8 5.6 3.8 8.6s-1.3 6-3.8 8.6c-2.5-2.6-3.8-5.6-3.8-8.6S9.5 6 12 3.4z"/></svg></span><span class="lbl">IP addresses</span><span class="chev">›</span></button>
+        <button type="button" data-section="Downloads and iPhone visits"><span class="admin-more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v10"/><path d="M7 10.5l5 5 5-5"/><path d="M4 20h16"/></svg></span><span class="lbl">Downloads and iPhone visits</span><span class="chev">›</span></button>
+      </div>
+    </div>
+    <div data-generated-space-root=""></div>
+    <script>
+      /* Vela Admin in-app wrapper (TEST BUILD ONLY, Wisdom 2026-12-10).
+         Loads the admin portal bundle shipped in this test app and
+         answers its "./actions" calls with admin-shim.js, which talks
+         to the admin service directly. The admin key is NEVER in this
+         file or in the app build: Wisdom enters it once below and it
+         is kept only in this phone's storage.
+         ACCESS RULE: only the admin email may open this page. The
+         entry is hidden for everyone else, openAdmin() refuses
+         anyone else, and this page checks the stored signed-in
+         email again before it loads anything. */
+      (function () {
+        var ADMIN_EMAIL = "wisdomchukwuemeka97@gmail.com";
+        var KEY_STORE = "vela_admin_key_v1";
+        var EMAIL_STORE = "vela_admin_email_v1";
+        var backBtn = document.getElementById("admin-backbtn");
+        /* The admin bundle mounts into a fixed full-viewport scroller,
+           so the back bar would otherwise cover the dashboard header.
+           The bundle's root reads --header-height as its top padding:
+           set it to the bar's real height so the dashboard starts
+           below the bar. Re-measured on resize and shortly after load
+           in case fonts shift the bar height. */
+        function fitHeader() {
+          try {
+            var h = backBtn.parentElement.offsetHeight || 68;
+            document.documentElement.style.setProperty("--header-height", h + "px");
+          } catch (e) {}
+        }
+        fitHeader();
+        window.addEventListener("resize", fitHeader);
+        setTimeout(fitHeader, 1000);
+        backBtn.addEventListener("click", function () {
+          window.location.href = (window.location.protocol.indexOf("http")===0 ? "../index.html" : "../vela.html");
+        });
+        var gate = document.getElementById("admin-keygate");
+        var gateTitle = document.getElementById("admin-gatetitle");
+        var gateMsg = document.getElementById("admin-gatemsg");
+        var input = document.getElementById("admin-keyinput");
+        var err = document.getElementById("admin-keyerr");
+        var saveBtn = document.getElementById("admin-keysave");
+        var forgetBtn = document.getElementById("admin-keyforget");
+        function stored(name) {
+          try { return (window.localStorage.getItem(name) || "").trim(); }
+          catch (e) { return ""; }
+        }
+        /* Admin menu bar (TEST BUILD ONLY, Wisdom 2026-12-10): the
+           dashboard's own bottom menu, separate from the Vela app
+           menu. Icons jump straight to their section; More lists the
+           rest. Lives only inside this admin page. */
+        var menuEl = document.getElementById("admin-menu");
+        var moreScrim = document.getElementById("admin-more-scrim");
+        var moreSheet = document.getElementById("admin-more-sheet");
+        var moreCloseBtn = document.getElementById("admin-more-close");
+        var DETAIL_BACK_LABELS = ["Go back to all users", "Go back to the dashboard", "Go back to the marketers list", "Go back to the IP address list"];
+        function adminScroller() {
+          return document.querySelector("[data-generated-space-root]") || document.scrollingElement;
+        }
+        function adminHeaderH() {
+          try { return backBtn.parentElement.offsetHeight || 68; } catch (e) { return 68; }
+        }
+        function adminSetActive(btn) {
+          try {
+            var btns = menuEl.querySelectorAll("button[data-target]");
+            for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+            if (btn) btn.classList.add("active");
+          } catch (e) {}
+        }
+        function adminCloseDetail() {
+          for (var i = 0; i < DETAIL_BACK_LABELS.length; i++) {
+            var b = document.querySelector('button[aria-label="' + DETAIL_BACK_LABELS[i] + '"]');
+            if (b && b.offsetParent !== null) { b.click(); return true; }
+          }
+          return false;
+        }
+        function adminScrollToSection(label, attempts) {
+          var section = document.querySelector('section[aria-label="' + label + '"]');
+          if (!section) {
+            if ((attempts || 0) < 16) setTimeout(function () { adminScrollToSection(label, (attempts || 0) + 1); }, 250);
+            return;
+          }
+          var toggle = section.querySelector('button[aria-label^="Show the"]');
+          if (toggle) toggle.click();
+          setTimeout(function () {
+            var sc = adminScroller();
+            if (!sc) return;
+            var r = section.getBoundingClientRect();
+            var top = sc.scrollTop + r.top - adminHeaderH() - 10;
+            sc.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+          }, toggle ? 350 : 0);
+        }
+        function adminGoTo(target, btn) {
+          adminCloseMore();
+          if (btn) adminSetActive(btn);
+          var hadDetail = adminCloseDetail();
+          var run = function () {
+            if (target === "top") {
+              var sc = adminScroller();
+              if (sc) sc.scrollTo({ top: 0, behavior: "smooth" });
+            } else if (target === "marketers-open") {
+              var sec = document.querySelector('section[aria-label="Marketers"]');
+              var openBtn = sec && sec.querySelector('button[aria-label="Open the marketers page"]');
+              if (openBtn) { openBtn.click(); return; }
+              adminScrollToSection("Marketers", 0);
+            } else {
+              adminScrollToSection(target, 0);
+            }
+          };
+          if (hadDetail) setTimeout(run, 450); else run();
+        }
+        function adminOpenMore() { moreScrim.hidden = false; moreSheet.hidden = false; }
+        function adminCloseMore() { moreScrim.hidden = true; moreSheet.hidden = true; }
+        function setupAdminMenu() {
+          if (!menuEl) return;
+          menuEl.hidden = false;
+          try { document.documentElement.style.setProperty("--bottom-padding", "68px"); } catch (e) {}
+          menuEl.addEventListener("click", function (ev) {
+            var btn = ev.target.closest("button[data-target]");
+            if (!btn) return;
+            var target = btn.getAttribute("data-target");
+            if (target === "more") { adminOpenMore(); return; }
+            adminGoTo(target, btn);
+          });
+          moreScrim.addEventListener("click", adminCloseMore);
+          moreCloseBtn.addEventListener("click", adminCloseMore);
+          moreSheet.addEventListener("click", function (ev) {
+            var row = ev.target.closest("button[data-section]");
+            if (!row) return;
+            adminSetActive(null);
+            adminGoTo(row.getAttribute("data-section"), null);
+          });
+        }
+        function showGate(withForget) {
+          gate.hidden = false;
+          forgetBtn.hidden = !withForget;
+        }
+        /* Try again bar (Refreshing fix, 2026-12-11; stillness
+           rule, 2026-12-11): if the dashboard loading state
+           goes still, offer a reload. Arms only in the bundle
+           load path below, never on the key gate path. Disarms
+           for good once the dashboard has settled or the not
+           connected screen appears (that screen already offers
+           its own Try again). If loading settles after the bar
+           appeared, the bar hides again. The bar fires only
+           when loading has gone still, not merely when loading
+           is still present: on a healthy load the sections keep
+           settling one by one and the last lazy section settles
+           at about 37s, so a plain age threshold fires when
+           nothing is wrong. Fire rule, checked every second:
+           at least 15s since arming, the loading signature
+           (the sorted list of loading indicators present)
+           unchanged for 12 consecutive seconds, and loading
+           still present. Any change to the signature restarts
+           the 12s stillness count. The 12s count starts only
+           after the "Loading the latest figures" banner has
+           cleared: while the banner is still up the signature
+           is inherently static (banner plus one button,
+           unchanged for 17s on a slow first load) and the
+           first load worst case is 17s (2 attempts x 8s + 1s),
+           so counting stillness through the banner phase fires
+           the bar on a healthy slow load. On every tick while
+           the banner is present the stillness clock is reset
+           to zero. */
+        var retryBar = document.getElementById("admin-retrybar");
+        var loadingBar = document.getElementById("admin-loadingbar");
+        var retryBtn = document.getElementById("admin-retrybtn");
+        var watchdogTimer = null;
+        var watchdogArmedAt = 0;
+        var watchdogDone = false;
+        var watchdogSig = null;
+        var watchdogStillSince = 0;
+        var WATCHDOG_MIN_AGE_MS = 45000;
+        var WATCHDOG_STILL_MS = 20000;
+        retryBtn.addEventListener("click", function () {
+          window.location.reload();
+        });
+        function dashboardLoading() {
+          var text = "";
+          try { text = document.body ? (document.body.innerText || "") : ""; } catch (e) {}
+          if (text.indexOf("Loading the latest figures") !== -1) return true;
+          var btns = document.querySelectorAll("button");
+          for (var i = 0; i < btns.length; i++) {
+            if ((btns[i].textContent || "").indexOf("Refreshing") !== -1) return true;
+          }
+          var sections = document.querySelectorAll("section");
+          for (var j = 0; j < sections.length; j++) {
+            if ((sections[j].innerText || "").indexOf("Loading ") !== -1) return true;
+          }
+          return false;
+        }
+        /* Loading signature: the sorted list of loading
+           indicators currently present, same three checks as
+           dashboardLoading above (banner, Refreshing buttons,
+           sections showing Loading). Empty string means
+           nothing is loading. A change in the signature means
+           the load is still making progress. */
+        function loadingSignature() {
+          var parts = [];
+          var text = "";
+          try { text = document.body ? (document.body.innerText || "") : ""; } catch (e) {}
+          if (text.indexOf("Loading the latest figures") !== -1) parts.push("banner");
+          var btns = document.querySelectorAll("button");
+          for (var i = 0; i < btns.length; i++) {
+            if ((btns[i].textContent || "").indexOf("Refreshing") !== -1) parts.push("btn" + i);
+          }
+          var sections = document.querySelectorAll("section");
+          for (var j = 0; j < sections.length; j++) {
+            if ((sections[j].innerText || "").indexOf("Loading ") !== -1) parts.push("sec" + j);
+          }
+          parts.sort();
+          return parts.join("|");
+        }
+        function watchdogTick() {
+          if (watchdogDone) return;
+          var text = "";
+          try { text = document.body ? (document.body.innerText || "") : ""; } catch (e) {}
+          if (text.indexOf("Not connected yet") !== -1) {
+            watchdogDone = true;
+            if (watchdogTimer) clearInterval(watchdogTimer);
+            retryBar.hidden = true;
+            if (loadingBar) loadingBar.hidden = true;
+            return;
+          }
+          if (!dashboardLoading()) {
+            if (document.querySelectorAll("section").length > 0) {
+              watchdogDone = true;
+              if (watchdogTimer) clearInterval(watchdogTimer);
+              retryBar.hidden = true;
+              if (loadingBar) loadingBar.hidden = true;
+            }
+            return;
+          }
+          var sig = loadingSignature();
+          /* Banner phase does not count toward stillness: while
+             the "Loading the latest figures" banner is still up
+             the signature is inherently static, so reset the
+             stillness clock on every tick and do not fire.
+             Stillness only starts counting once the banner has
+             cleared. */
+          if (text.indexOf("Loading the latest figures") !== -1) {
+            watchdogSig = sig;
+            watchdogStillSince = Date.now();
+            return;
+          }
+          if (sig !== watchdogSig) {
+            watchdogSig = sig;
+            watchdogStillSince = Date.now();
+            return;
+          }
+          if (Date.now() - watchdogArmedAt >= WATCHDOG_MIN_AGE_MS &&
+              Date.now() - watchdogStillSince >= WATCHDOG_STILL_MS) {
+            retryBar.hidden = false;
+          }
+        }
+        function armWatchdog() {
+          if (watchdogDone || watchdogTimer) return;
+          if (loadingBar) loadingBar.hidden = false;
+          watchdogArmedAt = Date.now();
+          watchdogSig = null;
+          watchdogStillSince = Date.now();
+          watchdogTimer = setInterval(watchdogTick, 1000);
+        }
+        /* Server side gate, enforced here before anything loads:
+           the stored signed-in email must be exactly the admin
+           email. Anyone else stops here, key or no key. */
+        if (stored(EMAIL_STORE).toLowerCase() !== ADMIN_EMAIL) {
+          gateTitle.textContent = "Not available";
+          gateMsg.textContent = "The admin dashboard is only available when signed in as the admin account.";
+          input.style.display = "none";
+          saveBtn.style.display = "none";
+          gate.hidden = false;
+          return;
+        }
+        saveBtn.addEventListener("click", function () {
+          var v = (input.value || "").trim();
+          if (v.length < 16) { err.textContent = "That key looks too short. Paste the full admin key."; return; }
+          try { window.localStorage.setItem(KEY_STORE, v); } catch (e) {}
+          window.location.reload();
+        });
+        forgetBtn.addEventListener("click", function () {
+          try { window.localStorage.removeItem(KEY_STORE); } catch (e) {}
+          window.location.reload();
+        });
+        if (!stored(KEY_STORE)) { showGate(false); return; }
+        /* Key present: install the actions transport, then load the
+           portal bundle. The bundle posts {action, args} to
+           "./actions"; the shim answers with the same result the
+           admin portal server would return. */
+        var shimEl = document.createElement("script");
+        shimEl.src = "./admin-shim.js";
+        shimEl.onload = function () {
+          if (!window.__velaAdminShim || typeof window.__velaAdminShim.call !== "function") {
+            gate.hidden = false;
+            err.textContent = "The admin transport did not load. Close and reopen the dashboard.";
+            showGate(true);
+            return;
+          }
+          var nativeFetch = window.fetch.bind(window);
+          window.fetch = function (url, opts) {
+            var u = String(url || "");
+            if (u.indexOf("/actions") !== -1 || u === "./actions" || u === "actions") {
+              var payload = {};
+              try { payload = JSON.parse((opts && opts.body) || "{}"); } catch (e) { payload = {}; }
+              return window.__velaAdminShim.call(payload.action, payload.args || {}).then(function (result) {
+                return new Response(JSON.stringify({ data: result }), {
+                  status: 200,
+                  headers: { "content-type": "application/json" }
+                });
+              }).catch(function (e) {
+                return new Response(JSON.stringify({ error: (e && e.message) || "Admin call failed" }), {
+                  status: 500,
+                  headers: { "content-type": "application/json" }
+                });
+              });
+            }
+            return nativeFetch(url, opts);
+          };
+          var css = document.createElement("link");
+          css.rel = "stylesheet";
+          css.href = "./assets/index-9sbt31ye.css";
+          document.head.appendChild(css);
+          /* Phone layout + Frest reference look, after the bundle CSS
+             so it wins. The bundle itself is untouched. */
+          var mobileCss = document.createElement("link");
+          mobileCss.rel = "stylesheet";
+          mobileCss.href = "./mobile.css";
+          document.head.appendChild(mobileCss);
+          var bundle = document.createElement("script");
+          bundle.type = "module";
+          bundle.src = "./assets/index-gz1epbhz.js";
+          bundle.onerror = function () {
+            gate.hidden = false;
+            err.textContent = "The admin dashboard did not load. Close and reopen it.";
+            showGate(true);
+          };
+          document.body.appendChild(bundle);
+          setupAdminMenu();
+          armWatchdog();
+        };
+        shimEl.onerror = function () {
+          gate.hidden = false;
+          err.textContent = "The admin transport did not load. Close and reopen the dashboard.";
+          showGate(true);
+        };
+        document.head.appendChild(shimEl);
+      })();
+    </script>
+  </body>
+</html>

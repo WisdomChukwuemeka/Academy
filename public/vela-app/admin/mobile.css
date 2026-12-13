@@ -1,0 +1,38 @@
+/* Clean admin look (Wisdom 2026-12-11), colour makeover 1.34
+   approved 2026-12-11: white body, deep green header, gold accents. */
+:root{--bg:#FFFFFF;--surface:#fff;--text:#1F2937;--dim:#4B5563;--border:#E5E7EB;--accent:#14532D;--gold:#C9A227;--gold-soft:#FFF3C4;--radius:16px;color-scheme:light}
+html,body{overflow-x:clip;background:#FFFFFF;color:#1F2937}
+#admin-menu,#admin-more-sheet,#admin-more-scrim{display:none!important}
+#admin-backbar{background:#0B3D22;border-bottom:4px solid #C9A227}
+#admin-backbar button{background:#C9A227;color:#0B3D22;border-radius:999px}
+main section{border:1px solid #E5E7EB;border-radius:16px;background:#FFFFFF}
+.font-display{font-weight:800}
+@media(max-width:639px){
+ .font-mono{overflow-wrap:anywhere}
+ section[aria-label="Payments"] ul li .grid,section[aria-label="Withdrawals"] ul li .grid,section[aria-label="All users"] ul li .grid{grid-template-columns:1fr;gap:10px}
+}
+
+/* Appearance dark theme 1.34, admin */
+html.theme-dark{color-scheme:dark;--bg:#0A1510;--surface:#12241B;--text:#E8EDE9;--dim:#B7C4BB;--border:#2A4536;--accent:#8FD0A8;--gold:#C9A227;--gold-soft:#3A2F10}
+html.theme-dark body{background:#0A1510!important;color:#E8EDE9!important}
+html.theme-dark #admin-backbar{background:#07110C;border-bottom:4px solid #C9A227}
+html.theme-dark #admin-keygate{background:#12241B;border-color:#2A4536;color:#E8EDE9}
+html.theme-dark #admin-keygate h1{color:#E8EDE9}
+html.theme-dark #admin-keygate p{color:#B7C4BB}
+html.theme-dark main section{background:#12241B!important;border-color:#2A4536!important;color:#E8EDE9}
+html.theme-dark main input,html.theme-dark main select,html.theme-dark main textarea{background:#0A1510!important;border-color:#2A4536!important;color:#E8EDE9!important}
+html.theme-dark .bg-white{background-color:#12241B!important}
+html.theme-dark .text-white{color:#FFFFFF!important}
+
+/* Dark contrast fix (Wisdom 2026-12-11): white primary text,
+   strong secondary tint on dark green. */
+html.theme-dark{--text:#FFFFFF;--dim:#D3DED6;--accent:#A7E8BC}
+html.theme-dark body{color:#FFFFFF!important}
+html.theme-dark #admin-keygate{color:#FFFFFF}
+html.theme-dark #admin-keygate h1{color:#FFFFFF}
+html.theme-dark #admin-keygate p{color:#D3DED6}
+html.theme-dark #admin-keygate input{background:#0A1510;color:#FFFFFF;border-color:#2A4536}
+html.theme-dark #admin-keygate .forget{color:#D3DED6}
+html.theme-dark #admin-keygate .err{color:#FFB4A8}
+html.theme-dark main section{color:#FFFFFF}
+html.theme-dark main input,html.theme-dark main select,html.theme-dark main textarea{color:#FFFFFF!important}
