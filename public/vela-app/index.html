@@ -706,8 +706,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.56";
-var APP_VERSION_CODE = 58;
+var APP_VERSION = "1.57";
+var APP_VERSION_CODE = 59;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -4568,6 +4568,7 @@ var state = {
      the person's own code; wallet is the server wallet reply. */
   regRefCode: "",
   regRefName: "",
+  regCodeFromLink: false,
   /* Password rules (Vela 1.16, Wisdom 2026-12-07): the register
      draft and the sign-in email are memory only, never saved to
      the phone. On an error the form is rebuilt, so the typed
@@ -4655,7 +4656,26 @@ if(state.profile && typeof state.profile.marketerVipAccess !== "boolean") state.
    tapping Register or by trying to sign in, when the sign-in gate
    sends a fresh code. */
 (function(){
+  /* Shareable code link: a shared link carries the code
+     in the address, for example ?code=ABC123. Opening it lands
+     on Register with the code box already filled. The code is
+     only a prefill here: it is checked by the server when
+     Register is tapped, exactly like a typed code, so an edited
+     or wrong code earns nothing. A signed in person is left
+     exactly where they were. */
+  var linkCode = "";
+  try{
+    var qs = String(window.location.search || "");
+    var m = qs.match(/[?&](?:code|ref)=([^&#]+)/i);
+    if(m) linkCode = decodeURIComponent(m[1]).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+  }catch(e){ linkCode = ""; }
   if(state.signedIn){ state.authScreen = null; }
+  else if(linkCode){
+    state.regRefCode = linkCode;
+    state.regRefName = "";
+    state.regCodeFromLink = true;
+    state.authScreen = "register";
+  }
   else if(!state.registered){ state.authScreen = "register"; }
   else { state.authScreen = "signin"; }
 })();
@@ -6651,6 +6671,25 @@ function callPipelineFn(body, userToken){
 function callPipelineAuthed(body){
   return ensureUserToken().then(function(tok){ return callPipelineFn(body, tok); });
 }
+/* Shareable code link: one link for both code kinds.
+   The code in the address decides who earns, exactly like a
+   typed code: a marketing code earns the marketer rate and a
+   referral code earns the referral rate, one level only. */
+function codeShareLink(code){
+  return "https://www.scippra.com/vela?code=" + encodeURIComponent(String(code || "").toUpperCase());
+}
+function shareCodeLink(code){
+  var link = codeShareLink(code);
+  var text = "Register on Vela and find fully funded scholarships made for you: " + link;
+  try{
+    if(window.VelaBridge && window.VelaBridge.shareText && window.VelaBridge.shareText(text)) return;
+  }catch(e){}
+  if(navigator.share){
+    navigator.share({title: "Vela", text: text, url: link}).catch(function(){});
+    return;
+  }
+  copyText(link).then(function(ok){ toast(ok ? "Share link copied." : "Copy did not work. Your link is " + link); });
+}
 /* Copy to clipboard, with the old execCommand way as the fallback
    for WebViews where the clipboard API is missing. */
 function copyTextFallback(text){
@@ -7876,7 +7915,7 @@ function renderRegister(){
   /* Referral code (Vela 1.6): optional. A typed code is checked
      against the server when Register is tapped; blank means no
      referral and registration goes ahead exactly as before. */
-  h += '<div class="field"><label for="regCode">Referral code (optional)</label><input id="regCode" type="text" maxlength="12" placeholder="Code from a friend" value="' + esc(state.regRefCode || "") + '" oninput="STUI.regCodeTyped(this.value)"><p class="hint">If a friend shared a code with you, type it here. You can leave it blank.</p>' + (state.regRefName ? '<p class="hint">Referred by ' + esc(state.regRefName) + '.</p>' : "") + "</div>";
+  h += '<div class="field"><label for="regCode">Referral code (optional)</label><input id="regCode" type="text" maxlength="12" placeholder="Code from a friend" value="' + esc(state.regRefCode || "") + '" oninput="STUI.regCodeTyped(this.value)"><p class="hint">' + (state.regCodeFromLink && state.regRefCode ? 'Your code has been added for you. You can change it or clear it.' : 'If a friend shared a code with you, type it here. You can leave it blank.') + '</p>' + (state.regRefName ? '<p class="hint">Referred by ' + esc(state.regRefName) + '.</p>' : "") + "</div>";
   h += authBusy ? '<button class="authbtn" disabled><span class="spin"></span>' + esc(authBusy) + '</button>' : '<button class="authbtn" onclick="STUI.doRegister()">Register</button>';
   h += '<p class="authlink">Already have an account? <button onclick="STUI.goAuth(\'signin\')">Sign in</button></p>';
   return h + "</div>";
@@ -8218,7 +8257,7 @@ function renderWallet(){
     }
   } else {
     h += '<p class="refcode">' + esc(state.myCode) + "</p>";
-    h += '<div class="rowbtns"><button class="btn apply" onclick="STUI.copyRefCode()">Copy code</button></div>';
+    h += '<div class="rowbtns"><button class="btn apply" style="flex:1" onclick="STUI.copyRefCode()">Copy code</button><button class="btn ghost" style="flex:1" onclick="STUI.shareRefLink()">Share link</button></div><div class="rowbtns"><button class="btn ghost" style="flex:1;width:100%" onclick="STUI.copyRefLink()">Copy share link</button></div>';
   }
   h += "</div>";
   /* Marketing code and dashboard (Vela 1.18): only for marketers,
@@ -8236,7 +8275,7 @@ function renderWallet(){
     h += "<h2>Your marketing code</h2>";
     if(state.wallet.marketing_code){
       h += '<p class="mktcode">' + esc(state.wallet.marketing_code) + "</p>";
-      h += '<div class="rowbtns"><button class="btn apply" onclick="STUI.copyMktCode()">Copy code</button></div>';
+      h += '<div class="rowbtns"><button class="btn apply" style="flex:1" onclick="STUI.copyMktCode()">Copy code</button><button class="btn ghost" style="flex:1" onclick="STUI.shareMktLink()">Share link</button></div><div class="rowbtns"><button class="btn ghost" style="flex:1;width:100%" onclick="STUI.copyMktLink()">Copy share link</button></div>';
     }
     h += "</div>";
     h += marketerTargetHTML();
@@ -10540,7 +10579,7 @@ window.STUI = {
   /* Referral (Vela 1.6): the code typed at Register, the person's
      own code and the wallet on the Wallet page, and the withdrawal
      PIN. The code has Copy only now (Wisdom 2026-12-07): no Share. */
-  regCodeTyped: function(v){ state.regRefCode = String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12); },
+  regCodeTyped: function(v){ state.regRefCode = String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12); state.regRefName = ""; state.regCodeFromLink = false; },
   copyRefCode: function(){
     var code = state.myCode || "";
     if(!code){ toast("Your code is not ready yet."); return; }
@@ -10552,6 +10591,28 @@ window.STUI = {
     var code = (state.wallet && state.wallet.marketing_code) || "";
     if(!code){ toast("Your marketing code is not ready yet."); return; }
     copyText(code).then(function(ok){ toast(ok ? "Code copied." : "Copy did not work. Your code is " + code); });
+  },
+  copyRefLink: function(){
+    var code = state.myCode || "";
+    if(!code){ toast("Your code is not ready yet."); return; }
+    var link = codeShareLink(code);
+    copyText(link).then(function(ok){ toast(ok ? "Share link copied." : "Copy did not work. Your link is " + link); });
+  },
+  shareRefLink: function(){
+    var code = state.myCode || "";
+    if(!code){ toast("Your code is not ready yet."); return; }
+    shareCodeLink(code);
+  },
+  copyMktLink: function(){
+    var code = (state.wallet && state.wallet.marketing_code) || "";
+    if(!code){ toast("Your marketing code is not ready yet."); return; }
+    var link = codeShareLink(code);
+    copyText(link).then(function(ok){ toast(ok ? "Share link copied." : "Copy did not work. Your link is " + link); });
+  },
+  shareMktLink: function(){
+    var code = (state.wallet && state.wallet.marketing_code) || "";
+    if(!code){ toast("Your marketing code is not ready yet."); return; }
+    shareCodeLink(code);
   },
   refreshMyCode: function(){ fetchMyCode(); },
   refreshWallet: function(){ fetchWallet(); },
