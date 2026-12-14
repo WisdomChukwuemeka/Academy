@@ -13,7 +13,7 @@
 // value as { data: <handler result> }.
 //
 // Keys:
-// - The Supabase anon key is the "__VELA_ANON_KEY__" placeholder
+// - The Supabase anon key is the "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impid3hzbm96c2ZsZXR1ZG13dmRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjUxMDUsImV4cCI6MjExMjA0MTEwNX0.KEDzVSUPOgLNdvXUR3qo3iCa8mFQZC8lQ2TpyhXEemE" placeholder
 //   below; the build script replaces that token with the real
 //   public anon key. No real key value ever appears in this file.
 // - The admin key is read fresh on EVERY call from
@@ -43,7 +43,7 @@
 
   var STATS_URL =
     "https://jbwxsnozsfletudmwvdr.supabase.co/functions/v1/vela-admin-stats";
-  var ANON_KEY = "__VELA_ANON_KEY__";
+  var ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impid3hzbm96c2ZsZXR1ZG13dmRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjUxMDUsImV4cCI6MjExMjA0MTEwNX0.KEDzVSUPOgLNdvXUR3qo3iCa8mFQZC8lQ2TpyhXEemE";
   var ADMIN_KEY_STORAGE_KEY = "vela_admin_key_v1";
   var ADMIN_EMAIL_STORAGE_KEY = "vela_admin_email_v1";
   var USER_TOKEN_STORAGE_KEY = "vela_admin_jwt_v1";
@@ -105,6 +105,7 @@
     list_managers: true,
     marketers: true,
     marketer_detail: true,
+    get_marketer_target: true,
   };
   var READ_ATTEMPTS = 2;
   var ATTEMPT_TIMEOUT_MS = 8000;
@@ -573,6 +574,48 @@
     );
   }
 
+  function noMarketerTarget(error) {
+    return {
+      connected: false,
+      error: error || "The marketer target could not be loaded. Please try again.",
+      enabled: false,
+      period: "off",
+      target: 0,
+      set_at: null,
+      marketers: [],
+      total: 0,
+    };
+  }
+
+  function marketerTargetFromRaw(body) {
+    var root = asRecord(body);
+    if (!root || root.ok !== true || !Array.isArray(root.marketers)) return null;
+    var marketers = asArray(root.marketers).map(function (item) {
+      var row = asRecord(item) || {};
+      var t = asRecord(row.marketer_target) || {};
+      return {
+        name: asText(row.name),
+        email: asText(row.email),
+        marketing_code: asText(row.marketing_code),
+        progress: asNumber(t.progress),
+        remaining: asNumber(t.remaining),
+        locked: t.locked === true,
+        unlock_needed: asNumber(t.unlock_needed),
+        period_end: asNullableText(t.period_end),
+      };
+    });
+    return {
+      connected: true,
+      error: "",
+      enabled: root.enabled === true,
+      period: asText(root.period) || "off",
+      target: asNumber(root.target),
+      set_at: asNullableText(root.set_at),
+      marketers: marketers,
+      total: asNumber(root.total) || marketers.length,
+    };
+  }
+
   var handlers = {
     getAdminStats: function (args, adminKey) {
       return fetchStatsGet(adminKey).then(function (body) {
@@ -773,7 +816,33 @@
       );
     },
 
-getSearchLimit: function (args, adminKey) {
+    getMarketerTarget: function (args, adminKey) {
+      return postToStatsFunction({ action: "get_marketer_target" }, adminKey).then(
+        function (body) {
+          return marketerTargetFromRaw(body) || noMarketerTarget(asText(asRecord(body) && asRecord(body).error));
+        },
+        function () { return noMarketerTarget(""); },
+      );
+    },
+
+    setMarketerTarget: function (args, adminKey) {
+      return postToStatsFunction(
+        {
+          action: "set_marketer_target",
+          target_period: args ? args.period : "off",
+          target_sales: args ? args.target : 0,
+        },
+        adminKey,
+      ).then(
+        function (body) {
+          return marketerTargetFromRaw(body) ||
+            noMarketerTarget(asText(asRecord(body) && asRecord(body).error) || "The target could not be saved. Please try again.");
+        },
+        function () { return noMarketerTarget("The target could not be saved. Please try again."); },
+      );
+    },
+
+    getSearchLimit: function (args, adminKey) {
       return postToStatsFunction({ action: "get_search_limit" }, adminKey).then(
         function (body) {
           var root = asRecord(body);
@@ -2363,6 +2432,7 @@ getSearchLimit: function (args, adminKey) {
   var WRITE_ACTIONS = {
     setPremiumPrice: true,
     setSearchLimit: true,
+    setMarketerTarget: true,
     setVipPrice: true,
     setWithdrawalLimits: true,
     setReferralPercentage: true,
