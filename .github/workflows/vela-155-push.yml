@@ -1,0 +1,47 @@
+name: Vela 1.55 Light default and provider fix one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-155-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/5068858486766990/7tml078t6zsttr73b33nzcmc/vela-1.55-push-bundle.zip"
+          echo "7bd0766d3aa0b3a60a7f3d1e8c7eb92699638adb113a0221e7098c3777d1900f  /tmp/bundle.zip" | sha256sum -c -
+          rm -rf public/vela-app/admin/assets
+          unzip -o /tmp/bundle.zip
+          echo "10d8a394c5df9132f1e92264f65f0a0dc401c17bbc1b7e49fb0e47b8dada9837  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.55"' public/vela-app/index.html
+          grep -q 'var APP_VERSION_CODE = 57;' public/vela-app/index.html
+          grep -q 'free_search_limit' public/vela-app/index.html
+          grep -q 'return "light";' public/vela-app/index.html
+          grep -q '"versionCode": 57' public/downloads/vela-version.json
+          test -f public/vela-app/admin/index.html
+          test -f public/vela-app/admin/admin-shim.js
+          test -f public/vela-app/admin/mobile.css
+          test -f public/vela-app/admin/assets/index-0rk2gr2d.js
+          test -f public/vela-app/admin/assets/index-a0setjt7.css
+          grep -q 'Plan access' public/vela-app/admin/assets/index-0rk2gr2d.js
+          grep -q 'Premium access' public/vela-app/admin/assets/index-0rk2gr2d.js
+          grep -q 'VIP access' public/vela-app/admin/assets/index-0rk2gr2d.js
+          grep -q 'Search limit' public/vela-app/admin/assets/index-0rk2gr2d.js
+          grep -q 'setMarketerAccess' public/vela-app/admin/admin-shim.js
+          grep -q 'getSearchLimit' public/vela-app/admin/admin-shim.js
+          grep -q 'wisdomchukwuemeka97@gmail.com' public/vela-app/admin/index.html
+          ! grep -q '__VELA_ANON_KEY__' public/vela-app/admin/admin-shim.js
+          python3 -c "import json; d=json.load(open('public/downloads/scholarships.json')); assert len(d['scholarships'])==50, len(d['scholarships']); print('feed 50 preserved')"
+      - name: Commit Vela 1.55 and remove workflow
+        run: |
+          rm .github/workflows/vela-155-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/vela-app/admin public/downloads/vela.apk public/downloads/vela-version.json .github/workflows/vela-155-push.yml
+          git status --short
+          git commit -m "Vela 1.55: Light default and provider authority fix"
+          git push
