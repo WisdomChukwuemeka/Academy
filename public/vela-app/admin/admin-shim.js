@@ -773,6 +773,35 @@
       );
     },
 
+getSearchLimit: function (args, adminKey) {
+      return postToStatsFunction({ action: "get_search_limit" }, adminKey).then(
+        function (body) {
+          var root = asRecord(body);
+          if (!root || root.ok !== true) return { loaded: false, free_search_limit: null };
+          var v = asNullableText(root.free_search_limit);
+          return { loaded: v != null, free_search_limit: v };
+        },
+        function () { return { loaded: false, free_search_limit: null }; },
+      );
+    },
+
+    setSearchLimit: function (args, adminKey) {
+      return postToStatsFunction(
+        { action: "set_search_limit", free_search_limit: args ? args.free_search_limit : undefined },
+        adminKey,
+      ).then(
+        function (body) {
+          var root = asRecord(body);
+          if (root && root.ok === true) {
+            return { ok: true, error: "", free_search_limit: asNullableText(root.free_search_limit) };
+          }
+          var serverError = root ? asText(root.error) : "";
+          return { ok: false, error: serverError !== "" ? serverError : SAVE_FAILED_MESSAGE, free_search_limit: null };
+        },
+        function () { return { ok: false, error: SAVE_FAILED_MESSAGE, free_search_limit: null }; },
+      );
+    },
+
     getPremiumPrice: function (args, adminKey) {
       return postToStatsFunction({ action: "get_price" }, adminKey).then(
         function (body) {
@@ -2311,6 +2340,7 @@
   // one failed read can never stall the reads behind it.
   var WRITE_ACTIONS = {
     setPremiumPrice: true,
+    setSearchLimit: true,
     setVipPrice: true,
     setWithdrawalLimits: true,
     setReferralPercentage: true,

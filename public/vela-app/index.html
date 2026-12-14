@@ -706,8 +706,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.52";
-var APP_VERSION_CODE = 52;
+var APP_VERSION = "1.53";
+var APP_VERSION_CODE = 54;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -4268,6 +4268,33 @@ var FREE_HOME_LIMIT = 5;
 var FREE_SAVE_LIMIT = 1;
 var FREE_DOC_LIMIT = 3;
 var FREE_SEARCH_LIMIT = 2;
+/* Search limit control (Wisdom, 2026-12-14): admin sets the
+   free Home search allowance on the server in vela_settings
+   (free_search_limit). A whole number is the allowance, 0 locks
+   free search, and the word unlimited opens it with no count.
+   Default stays 2 when no row exists or the read fails. Cached
+   on the phone so the last known setting still applies. */
+var freeSearchLimit = (function(){
+  try {
+    var c = String(LS.get("vela_free_search_limit_v1") || "");
+    if(c === "unlimited") return -1;
+    var n = parseInt(c, 10);
+    if(c !== "" && n >= 0 && n <= 1000) return n;
+  } catch(e){}
+  return FREE_SEARCH_LIMIT;
+})();
+function fetchFreeSearchLimit(){
+  if(!sbOn() || !isOnline()) return Promise.resolve(freeSearchLimit);
+  return sbGet("vela_settings?select=value&key=eq.free_search_limit").then(function(rows){
+    var v = rows && rows[0] ? String(rows[0].value == null ? "" : rows[0].value) : "";
+    if(v === "unlimited"){ freeSearchLimit = -1; LS.set("vela_free_search_limit_v1", "unlimited"); }
+    else {
+      var n = parseInt(v, 10);
+      if(v !== "" && n >= 0 && n <= 1000){ freeSearchLimit = n; LS.set("vela_free_search_limit_v1", String(n)); }
+    }
+    return freeSearchLimit;
+  }).catch(function(){ return freeSearchLimit; });
+}
 function paystackOn(){ return !!PAYSTACK_PUBLIC_KEY && PAYSTACK_PUBLIC_KEY.indexOf("__VELA") !== 0 && PAYSTACK_PUBLIC_KEY.indexOf("pk_") === 0; }
 /* Admin bypass (Wisdom, 2026-12-06): his own account gets everything
    for free so he can use the app to make ads. Every other user
@@ -5082,17 +5109,17 @@ function freeSearchesUsed(){
   return (isNaN(n) || n < 0) ? 0 : n;
 }
 function noteHomeSearch(v){
-  if(isPremium()){ LS.del("vela_free_searches_v1"); return; }
+  if(isPremium() || freeSearchLimit < 0){ LS.del("vela_free_searches_v1"); return; }
   var was = String(state.homeQuery || "").replace(/^\s+|\s+$/g, "");
   var now = String(v || "").replace(/^\s+|\s+$/g, "");
   if(!now || was) return; /* only a fresh query in an empty box counts */
   var used = freeSearchesUsed();
-  if(used <= FREE_SEARCH_LIMIT) LS.set("vela_free_searches_v1", String(used + 1));
+  if(used <= freeSearchLimit) LS.set("vela_free_searches_v1", String(used + 1));
 }
 function renderUpcomingSearch(q, homeOnly){
   var h = "";
   if(homeOnly && !isPremium()){
-    if(freeSearchesUsed() > FREE_SEARCH_LIMIT){
+    if(freeSearchLimit >= 0 && freeSearchesUsed() > freeSearchLimit){
       h += '<div class="premlock" data-home-search-lock="1"><h2>Search is Premium</h2><p>Search is a Premium feature. Go Premium to search scholarships.</p><button class="btn apply block" onclick="STUI.openPremium()">Go Premium</button></div>';
       return h;
     }
@@ -8726,7 +8753,7 @@ var HELP_KB = [
   {phrases:["when does it open","opening date","next opening","not open yet"], words:["upcoming","opening","opens","closed"], answer:"The Upcoming page lists scholarships that are not open yet, with the date they are expected to open. The exact opening date is a Premium benefit. Free accounts see Closed for now."},
   {phrases:["how does premium work","what is premium","premium work","premium benefits","what do i get"], words:["premium"], answer:function(){ return "Vela Premium unlocks opening dates, email alerts, deadline reminders, unlimited saves, the full Home list, the full Progress view, and all documents. It is a one time payment of " + premiumPriceLabel() + " through Paystack. Open Profile and tap Go Premium to pay."; }},
   {phrases:["how do i pay","how much","what is the price","pay with paystack","bank transfer"], words:["pay","payment","price","cost","paystack"], answer:function(){ return "Premium is a one time payment of " + premiumPriceLabel() + " through Paystack. You can pay by card or by bank transfer. The payment is tied to your account, not to your phone."; }},
-  {phrases:["search for a course","find a course","how do i search","course search"], words:["search","course","find"], answer:"Home shows open scholarships, with scholarships for your country first. Type a course in the search box to filter the list. Free accounts see 5 scholarships on Home and can make 2 free searches. Premium members see the full list and can search without limit."},
+  {phrases:["search for a course","find a course","how do i search","course search"], words:["search","course","find"], answer:"Home shows open scholarships, with scholarships for your country first. Type a course in the search box to filter the list. Free accounts see 5 scholarships on Home and can make a limited number of free searches. Premium members see the full list and can search without limit."},
   {phrases:["one email","one phone","register an account","create an account","sign in"], words:["account","register","email","phone"], answer:"One email and one phone number per account. Register with your full name, email, phone number, country and password. If you sign in on another phone, your account comes with you, but saved items stay on the old phone."},
   {phrases:["email alert","notifications","turn off alerts"], words:["notification","alert","bell","notices"], answer:"Premium members get an email when a new scholarship opens or changes. Turn alerts on or off in Settings under Notifications. The bell at the top shows new scholarships in the app."},
   {phrases:["tutorial video","how to use vela","how do i use"], words:["tutorial","video","tour","guide"], answer:"A short video shows you how to use Vela the first time you sign in. Tap Skip if you do not want to watch it. The video plays once per account."},
@@ -10267,7 +10294,7 @@ window.STUI = {
     /* Premium price (Wisdom, 2026-12-06): read the price the admin
        set, and show it at once if it differs from the fallback. */
     if(!isPremium()){
-      fetchPremiumPrice().then(function(n){ if(n !== PREMIUM_PRICE_KOBO) render(); });
+      fetchPremiumPrice().then(function(n){ if(n !== PREMIUM_PRICE_KOBO) render(); }); fetchFreeSearchLimit();
     }
     /* A payment finished in the phone browser, or the Paystack window
        closed before the app heard back, leaves a reference behind:
@@ -10997,7 +11024,7 @@ window.STUI = {
       saveState(); checkDeadlineReminders(); render(); window.scrollTo(0,0);
       /* Premium price (Wisdom, 2026-12-06): read the price the admin
          set, and show it at once if it differs from the fallback. */
-      fetchPremiumPrice().then(function(n){ if(n !== PREMIUM_PRICE_KOBO) render(); });
+      fetchPremiumPrice().then(function(n){ if(n !== PREMIUM_PRICE_KOBO) render(); }); fetchFreeSearchLimit();
       fetchVipPrice().then(function(n){ if(n !== VIP_PRICE_KOBO) render(); });
       return true;
     };
