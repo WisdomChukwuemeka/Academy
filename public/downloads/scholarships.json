@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-14",
- "lastChecked": "2026-12-14",
+ "updated": "2026-12-15",
+ "lastChecked": "2026-12-15",
  "scholarships": [
   {
    "id": "commonwealth-shared",
@@ -2647,6 +2647,225 @@
    ],
    "fit": "DAAD funded PhD in Kenya for Sub Saharan Africans, with tuition, 600 euros a month, travel allowance and health insurance for In Region holders. Strong for soil, water and environmental engineering masters holders.",
    "levels": [
+    "PhD"
+   ]
+  },
+  {
+   "id": "waho-public-health",
+   "name": "WAHO Public Health Scholarships 2026 to 2027, West Africa",
+   "body": "West African Health Organisation, with Association Galien Africa",
+   "uni": "University of Ghana for English training, ISED Senegal for French training, and approved ECOWAS institutions for the PhD",
+   "uniShort": "WAHO West Africa",
+   "country": "Ghana and Senegal",
+   "tags": [
+    "Africa"
+   ],
+   "scope": "Selected countries",
+   "funding": "full",
+   "covers": "36 scholarships, 24 Masters and 12 PhD, with 2 Masters places and 1 PhD place for each of the 12 eligible countries, so Nigerians compete for the Nigeria places. The call covers registration and tuition fees, travel, subsistence, conference participation, and research costs including data collection, analysis, ethics fees and sharing results. Flights are not named separately, only travel, and no money amount is stated for tuition, subsistence or travel. Accommodation, visa costs and insurance are not named separately. There is no application fee.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": false
+   },
+   "eligibility": "English test: Not required as a named test. Training is in English at the University of Ghana or French at ISED in Senegal. You must be a national living in one of the 12 listed ECOWAS countries, which include Nigeria, and under 40 on 31 December 2026. Masters applicants need a bachelor degree in health, public health, community health or social sciences, or a medical degree. PhD applicants need a Master II or DEA in public health or social sciences, or a medical degree. No university offer letter is listed for the Masters. PhD applicants need proof of admission, proof of application for 2026 to 2027, or a supervisor letter promising admission if you win. Proof of funds is not listed. Proof of nationality is required, by passport, national identity card or nationality certificate. Employment or internship certificates are required to prove the work experience you declare. The Masters thesis note and the PhD research project must each be sent in two language versions.",
+   "courses": [
+    "MSc or MPH in Public Health",
+    "PhD in Public Health"
+   ],
+   "courseNote": "Masters funding runs 24 months and PhD funding runs 36 months. Priority themes include community health, health systems governance, health economics, epidemiology and biostatistics, digital health, environmental health and climate change, and social sciences applied to health. Apply on the official form linked in the call before the deadline.",
+   "deadlineDate": "2026-12-31",
+   "deadlineLabel": "31 December 2026, 11:59 pm GMT, 12:59 am on 1 January in Nigeria",
+   "openedDate": "2026-10-30",
+   "openedKind": "opened",
+   "isNew": true,
+   "applyUrl": "https://wahooas.org/web-ooas/news/call-applications-36-doctoral-and-masters-scholarships-public-health-2026-2027",
+   "sourceName": "West African Health Organisation",
+   "applyLabel": "Apply on the WAHO official page",
+   "docs": [
+    "passport",
+    "degree-cert",
+    "references",
+    "employment",
+    "research-proposal",
+    "personal-statement"
+   ],
+   "fit": "Made for West Africans, with Nigeria named and places kept for each country. Strong for health and social science graduates who can write the research note in two languages.",
+   "levels": [
+    "Masters",
+    "PhD"
+   ]
+  },
+  {
+   "id": "makerere-gerda-henkel-phd",
+   "name": "Gerda Henkel PhD Scholarships, Makerere University, Uganda",
+   "body": "Gerda Henkel Foundation, via Makerere University",
+   "uni": "Makerere University, Kampala, Uganda",
+   "uniShort": "Makerere Uganda",
+   "country": "Uganda",
+   "tags": [
+    "Africa"
+   ],
+   "scope": "Sub Saharan African countries",
+   "funding": "full",
+   "covers": "10 PhD places for the 2027 intake. Tuition, a stipend, medical insurance, an equipment and materials allowance on registration, a books allowance, travel to take up the fellowship for fellows from outside Uganda, a conference allowance and a fieldwork allowance. The call does not state the stipend amount, and return travel home at the end is not named.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": true,
+    "home": false
+   },
+   "eligibility": "English test: Not required as a named test. You must be fluent in English or show proof of fluency, and extra language lessons are offered if your English is limited. You must be a Ugandan national or a national of a Sub Saharan African country, so Nigerians can apply, and attach the biodata page of your passport or national identity card. You need a masters degree and an honours bachelor degree in humanities or social sciences, in the same field as your PhD. You must be under 40 for men or under 45 for women on 31 July 2027, and free for three years of full time study from 31 July 2027. No university offer letter is needed before applying, this application is for admission and funding together. Proof of funds is not listed. Employment evidence is not listed at application, but if you are admitted you must show study leave approval from your employer. Research experience and two academic references are expected.",
+   "courses": [
+    "PhD by Research in Humanities and Social Sciences",
+    "Modern African History",
+    "Sociology",
+    "Anthropology",
+    "Language and Linguistics",
+    "Gender Studies",
+    "Political Theory",
+    "Religion in Africa",
+    "Creative Arts in Africa",
+    "Archaeology",
+    "Prehistory and Early History of Africa",
+    "Classics, Literature, Philosophy, Epic and Drama"
+   ],
+   "courseNote": "Three year PhD by research, starting July 2027 and ending August 2030. Send the completed application form as a Word file and all supporting documents in one PDF by email to the address on the official call page.",
+   "deadlineDate": "2027-01-29",
+   "deadlineLabel": "29 January 2027",
+   "openedDate": "2026-12-15",
+   "openedKind": "added",
+   "isNew": true,
+   "applyUrl": "https://chuss.mak.ac.ug/en/2027-call-for-applications-inter-disciplinary-phd-programme-by-research/",
+   "sourceName": "Makerere University",
+   "applyLabel": "Apply on the Makerere University official page",
+   "docs": [
+    "passport",
+    "transcripts",
+    "degree-cert",
+    "references",
+    "research-proposal"
+   ],
+   "fit": "Fully funded PhD in Uganda for Sub Saharan Africans, with travel to take up the fellowship for Nigerians. Best for humanities and social science masters holders with a clear research idea.",
+   "levels": [
+    "PhD"
+   ]
+  },
+  {
+   "id": "doha-institute-tamim",
+   "name": "Tamim Scholarship, Doha Institute for Graduate Studies, Qatar",
+   "body": "Doha Institute for Graduate Studies",
+   "uni": "Doha Institute for Graduate Studies, Doha, Qatar",
+   "uniShort": "Doha Institute Qatar",
+   "country": "Qatar",
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "part",
+   "covers": "For international Masters students, full tuition fees, housing, a monthly stipend and health insurance. The stipend amount is not stated on the official page. Flights and visa costs are not listed, so plan travel costs separately. That is why it is not listed as fully funded here.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": true
+   },
+   "eligibility": "English test: Required. Masters admission needs IELTS Academic 5.5, TOEFL iBT 59 on tests before 21 January 2026 or 3.5 on tests from that date, or Duolingo 95, and a higher English level is required before you graduate. You must also show you can study and research in Arabic and English, and shortlisted applicants who are not native Arabic speakers are assessed for Arabic before admission. The scholarship page lists Qatari, resident and international students with no nationality exclusion, so Nigerians apply as international students. You apply for Masters admission first, and only admitted students are invited to apply for the scholarship. No offer letter is needed before applying. Proof of funds is not listed. A passport copy is required for international students. Employment certificates are not generally required, but an updated CV is. The Executive Master of Public Administration is not covered.",
+   "courses": [
+    "Public Policy",
+    "Development Economics",
+    "Public Administration",
+    "Clinical Psychology",
+    "Comparative Literature",
+    "Conflict Management and Humanitarian Action",
+    "Critical Security Studies",
+    "History",
+    "Human Rights",
+    "Journalism",
+    "Linguistics and Arabic Lexicography",
+    "Media Studies",
+    "Philosophy",
+    "Politics and International Relations",
+    "Social Psychology",
+    "Social Work",
+    "Sociology and Anthropology"
+   ],
+   "courseNote": "Masters programmes in the School of Economics, Administration and Public Policy and the School of Social Science and Humanities. Admission applications opened 1 September 2026. The scholarship itself is by invitation after admission, with no separate deadline stated.",
+   "deadlineDate": "2027-01-15",
+   "deadlineLabel": "15 January 2027, admission application deadline",
+   "openedDate": "2026-09-01",
+   "openedKind": "opened",
+   "isNew": true,
+   "applyUrl": "https://www.dohainstitute.edu.qa/EN/Admissions-Office/Pages/Scholarships.aspx",
+   "sourceName": "Doha Institute for Graduate Studies",
+   "applyLabel": "Apply on the Doha Institute official page",
+   "docs": [
+    "passport",
+    "transcripts",
+    "degree-cert",
+    "references",
+    "english-test",
+    "personal-statement",
+    "cv"
+   ],
+   "fit": "Full tuition, housing, stipend and insurance in Qatar, but flights are not listed and Arabic ability is assessed. Best for social science and humanities graduates who can study in Arabic and English.",
+   "levels": [
+    "Masters"
+   ]
+  },
+  {
+   "id": "csc-tongji",
+   "name": "Chinese Government Scholarship, High Level Postgraduate, Tongji University",
+   "body": "China Scholarship Council, via Tongji University",
+   "uni": "Tongji University, Shanghai, China",
+   "uniShort": "Tongji University",
+   "country": "China",
+   "tags": [
+    "All"
+   ],
+   "scope": "All nationalities",
+   "funding": "part",
+   "covers": "Full tuition, free on campus accommodation, comprehensive medical insurance, and a living allowance of 3000 RMB a month for Masters students and 3500 RMB a month for doctoral students. Flights are not stated on the official page, so plan travel costs separately. That is why it is not listed as fully funded here. Application fee is 600 RMB and is not refundable.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": true
+   },
+   "eligibility": "English test: Check your programme. English taught programmes set their own language proof on the programme pages. Chinese taught programmes need HSK, at Band 4 or 5 depending on the field. You must be a non Chinese citizen in good health, so Nigerians can apply. Masters applicants must be under 35 and doctoral applicants under 40. You cannot already hold another Chinese government scholarship, and current students in China cannot apply. No university offer letter is needed before applying. Proof of funds is not listed. A copy of your passport personal information page is required. Employment evidence is not listed as a standalone document, but your personal statement must cover study and work experience. Two recommendation letters, a physical health report or valid Chinese visa, and a certificate of no criminal record or a signed commitment are also required.",
+   "courses": [
+    "Civil Engineering",
+    "Hydraulic Engineering",
+    "Geotechnical Engineering",
+    "Structural Engineering",
+    "Bridge and Tunnel Engineering",
+    "Tunnel and Underground Construction Engineering",
+    "Intelligent Construction",
+    "Port and Coastal Engineering",
+    "Hydrology and Water Resources",
+    "Geological Engineering",
+    "Resource and Environment Geological Engineering"
+   ],
+   "courseNote": "Graduate programmes listed here are from the College of Civil Engineering, taught in Chinese or English, Masters 2.5 years and doctoral 4 years. Check the Tongji programme list for other colleges before applying. Apply on both the CSC system, Category B, agency code 10247, and the Tongji online system, and pay the 600 RMB fee.",
+   "deadlineDate": "2026-12-20",
+   "deadlineLabel": "20 December 2026",
+   "openedDate": "2026-10-25",
+   "openedKind": "opened",
+   "isNew": true,
+   "applyUrl": "https://mgg.tongji.edu.cn/mggen/fc/e8/c20267a195816/page.htm",
+   "sourceName": "Tongji University",
+   "applyLabel": "Apply on the Tongji University official page",
+   "docs": [
+    "passport",
+    "transcripts",
+    "degree-cert",
+    "references",
+    "personal-statement"
+   ],
+   "fit": "Closing soon, on 20 December 2026. Tuition, housing, insurance and a monthly allowance in Shanghai, with flights not stated and a 600 RMB fee to pay.",
+   "levels": [
+    "Masters",
     "PhD"
    ]
   }
