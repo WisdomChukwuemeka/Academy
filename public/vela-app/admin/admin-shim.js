@@ -13,7 +13,7 @@
 // value as { data: <handler result> }.
 //
 // Keys:
-// - The Supabase anon key is the "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impid3hzbm96c2ZsZXR1ZG13dmRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjUxMDUsImV4cCI6MjExMjA0MTEwNX0.KEDzVSUPOgLNdvXUR3qo3iCa8mFQZC8lQ2TpyhXEemE" placeholder
+// - The Supabase anon key is the "__VELA_ANON_KEY__" placeholder
 //   below; the build script replaces that token with the real
 //   public anon key. No real key value ever appears in this file.
 // - The admin key is read fresh on EVERY call from
@@ -43,7 +43,7 @@
 
   var STATS_URL =
     "https://jbwxsnozsfletudmwvdr.supabase.co/functions/v1/vela-admin-stats";
-  var ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impid3hzbm96c2ZsZXR1ZG13dmRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjUxMDUsImV4cCI6MjExMjA0MTEwNX0.KEDzVSUPOgLNdvXUR3qo3iCa8mFQZC8lQ2TpyhXEemE";
+  var ANON_KEY = "__VELA_ANON_KEY__";
   var ADMIN_KEY_STORAGE_KEY = "vela_admin_key_v1";
   var ADMIN_EMAIL_STORAGE_KEY = "vela_admin_email_v1";
   var USER_TOKEN_STORAGE_KEY = "vela_admin_jwt_v1";
