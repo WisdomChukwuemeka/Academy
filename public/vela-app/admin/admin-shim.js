@@ -2102,6 +2102,9 @@ getSearchLimit: function (args, adminKey) {
               phone: asText(marketerRaw.phone),
               country: asText(marketerRaw.country),
               is_premium: marketerRaw.is_premium === true,
+              is_vip: marketerRaw.is_vip === true,
+              marketer_premium_access: marketerRaw.marketer_premium_access !== false,
+              marketer_vip_access: marketerRaw.marketer_vip_access !== false,
               marketing_code: asText(marketerRaw.marketing_code),
               created_at: asNullableText(marketerRaw.created_at),
             },
@@ -2121,6 +2124,25 @@ getSearchLimit: function (args, adminKey) {
         function () {
           return noMarketerDetail();
         },
+      );
+    },
+
+
+    setMarketerAccess: function (args, adminKey) {
+      var email = emailOf(args);
+      return postToStatsFunction(
+        { action: "set_marketer_access", email: email, access: args ? args.access : undefined, locked: args ? args.locked : undefined },
+        adminKey,
+      ).then(
+        function (body) {
+          var root = asRecord(body);
+          var m = root ? asRecord(root.marketer) : null;
+          if (root && root.ok === true && m) {
+            return { ok: true, error: "", marketer_premium_access: m.marketer_premium_access !== false, marketer_vip_access: m.marketer_vip_access !== false };
+          }
+          return { ok: false, error: root && asText(root.error) ? asText(root.error) : SAVE_FAILED_MESSAGE, marketer_premium_access: null, marketer_vip_access: null };
+        },
+        function () { return { ok: false, error: SAVE_FAILED_MESSAGE, marketer_premium_access: null, marketer_vip_access: null }; },
       );
     },
 
