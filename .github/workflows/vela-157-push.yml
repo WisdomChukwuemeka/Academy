@@ -1,0 +1,51 @@
+name: Vela 1.57 shareable code links one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-157-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/2480007912744048/phjkm6w3ed0ntf9df5nemodu/vela-1.57-push-bundle.zip"
+          echo "4a3f8a8e8c1a7c7dce3c34fba72f5cff39177e6023c5edf08cf737943e49b664  /tmp/bundle.zip" | sha256sum -c -
+          rm -rf public/vela-app/admin/assets
+          unzip -o /tmp/bundle.zip
+          echo "a2b5e27f6143f30a2938e66546c5240bd9073f6e520be6cf6176d2b3ce6290c4  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.57"' public/vela-app/index.html
+          grep -q 'var APP_VERSION_CODE = 59;' public/vela-app/index.html
+          grep -q 'regCodeFromLink' public/vela-app/index.html
+          grep -q 'https://www.scippra.com/vela?code=' public/vela-app/index.html
+          grep -q 'Copy share link' public/vela-app/index.html
+          grep -q 'Share link' public/vela-app/index.html
+          ! grep -q 'helptext.*www.scippra.com/vela?code=' public/vela-app/index.html
+          grep -q 'free_search_limit' public/vela-app/index.html
+          grep -q 'return "light";' public/vela-app/index.html
+          grep -q '"versionCode": 59' public/downloads/vela-version.json
+          test -f app/vela/page.jsx
+          grep -q 'vela-app/index.html?code=' app/vela/page.jsx
+          test -f public/vela-app/admin/index.html
+          test -f public/vela-app/admin/admin-shim.js
+          test -f public/vela-app/admin/mobile.css
+          test -f public/vela-app/admin/assets/index-3dw8dafa.js
+          test -f public/vela-app/admin/assets/index-8vt8zx9n.css
+          grep -q 'Plan access' public/vela-app/admin/assets/index-3dw8dafa.js
+          grep -q 'Search limit' public/vela-app/admin/assets/index-3dw8dafa.js
+          grep -q 'Set target' public/vela-app/admin/assets/index-3dw8dafa.js
+          grep -q 'getMarketerTarget' public/vela-app/admin/admin-shim.js
+          ! grep -q '__VELA_ANON_KEY__' public/vela-app/admin/admin-shim.js
+          python3 -c "import json; d=json.load(open('public/downloads/scholarships.json')); assert len(d['scholarships'])==50, len(d['scholarships']); print('feed 50 preserved')"
+      - name: Commit Vela 1.57 and remove workflow
+        run: |
+          rm .github/workflows/vela-157-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/vela-app/admin public/downloads/vela.apk public/downloads/vela-version.json app/vela/page.jsx .github/workflows/vela-157-push.yml
+          git status --short
+          git commit -m "Vela 1.57: shareable marketer and referral code links"
+          git push
