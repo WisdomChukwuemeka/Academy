@@ -294,6 +294,51 @@ video::-webkit-media-controls-overflow-button{display:none}
   .prow2 .lbl{flex:1}
   .prow2 .arr{color:#4B5563;font-size:18px}
   .prow2 .chev{color:#4B5563;font-size:18px}
+
+  /* Marketing Tool (Wisdom 2026-12-15): Leaderboard and
+     Weekly Flyers, reached from Profile below Wallet. Light
+     first: white, deep green, gold. Nothing overflows. */
+  .mtgrid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+  .mtcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#FFFFFF;border:1px solid #E7E1D2;border-radius:20px;padding:18px 16px;cursor:pointer;color:#14231A;box-shadow:0 8px 24px rgba(20,35,26,.06)}
+  .mtcard .mticon{display:flex;flex:none;width:48px;height:48px;border-radius:15px;background:#EEF5F0;color:#0B3D24;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px}
+  .mticon.gold{background:#F5D67B}
+  .mtcard b{display:block;font-size:16px;line-height:1.25}
+  .mtcard span{display:block;font-size:13px;color:#6B776F;margin-top:3px;line-height:1.35}
+  .mtcard .arr{margin-left:auto;color:#B7A86F;font-size:22px;flex:none}
+  .lbhero{background:#FFFFFF;border:1px solid #EEE6D2;border-radius:22px;padding:16px;margin:14px 0 12px;box-shadow:0 8px 24px rgba(20,35,26,.06)}
+  .lblabel{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#8A7A45;font-weight:900}
+  .lbbig{font-size:38px;font-weight:900;color:#0B3D24;line-height:1.05;letter-spacing:-.02em}
+  .lbmuted{color:#6B776F;font-size:13px;line-height:1.4}
+  .lbbar{height:8px;background:#EEE6D2;border-radius:99px;overflow:hidden;margin-top:10px}
+  .lbbar i{display:block;height:100%;background:linear-gradient(90deg,#14532D,#D4AF37);border-radius:99px}
+  .lbpodium{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);gap:10px;align-items:end;margin:14px 0}
+  .lbplace{min-width:0;background:#FFFFFF;border:1px solid #EEE6D2;border-radius:20px;padding:16px 7px;text-align:center;overflow:hidden}
+  .lbplace.first{border:2px solid #D4AF37;background:#FFFDF4;padding:24px 7px}
+  .lbavatar{width:46px;height:46px;margin:0 auto 8px;border-radius:50%;background:#E9F2EC;color:#0B3D24;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}
+  .lbplace.first .lbavatar{background:#F5D67B}
+  .lbplace b{display:block;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lbplace span{display:block;margin-top:5px;font-size:11px;color:#77827A;line-height:1.35}
+  .lblist{background:#FFFFFF;border:1px solid #EEE6D2;border-radius:20px;overflow:hidden}
+  .lbrow{display:flex;align-items:center;gap:12px;padding:14px 15px;border-bottom:1px solid #F0EADC;min-width:0}
+  .lbrow:last-child{border-bottom:none}
+  .lbrow.me{background:#F4FAF6}
+  .lbnum{flex:none;width:32px;height:32px;border-radius:50%;background:#EEF5F0;color:#0B3D24;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
+  .lbgrow{flex:1;min-width:0}
+  .lbgrow b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lbgrow span{display:block;font-size:12px;color:#77827A;margin-top:2px}
+  .lbscore{flex:none;font-weight:900;color:#0B3D24;text-align:right;font-size:16px}
+  .lbscore span{display:block;font-size:10px;color:#8A958D;font-weight:800}
+  .flycard{background:#FFFFFF;border:1px solid #EEE6D2;border-radius:22px;padding:12px;margin:0 0 16px;box-shadow:0 8px 24px rgba(20,35,26,.06)}
+  .flywrap{position:relative;border-radius:16px;overflow:hidden}
+  .flywrap img{width:100%;display:block}
+  .flypill{position:absolute;text-align:right;line-height:1.2;white-space:nowrap}
+  .flypill span{display:block;font-size:10px;font-weight:800}
+  .flypill b{display:block;font-size:15px;font-weight:900;letter-spacing:.02em}
+  html.theme-dark .mtcard,html.theme-dark .lbhero,html.theme-dark .lbplace,html.theme-dark .lblist,html.theme-dark .flycard{background:#152A1E;border-color:#2A4A36;color:#FFFFFF}
+  html.theme-dark .mtcard span,html.theme-dark .lbmuted,html.theme-dark .lbplace span,html.theme-dark .lbgrow span{color:#C9D8CE}
+  html.theme-dark .lbbig,html.theme-dark .lbscore{color:#FFFFFF}
+  html.theme-dark .lbrow{border-bottom-color:#2A4A36}
+  html.theme-dark .lbrow.me{background:#1B3A28}
   .verline{text-align:center;font-size:13px;color:#4B5563;margin:22px 0 8px}
   .seg{display:flex;gap:6px;margin-left:auto;flex:none}
   .seg button{padding:8px 12px;border-radius:8px;border:1px solid #E5E7EB;background:#fff;font-size:14px;color:#1F2937;cursor:pointer}
@@ -706,8 +751,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.57";
-var APP_VERSION_CODE = 59;
+var APP_VERSION = "1.58";
+var APP_VERSION_CODE = 60;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -4589,6 +4634,8 @@ var state = {
   mktDash: null,
   mktDashState: "idle",
   mktFilter: null,
+  lb: null,
+  lbState: "idle",
   wdOpen: false,
   wdForm: {num: "", name: "", bank: "", amount: ""},
   wdError: "",
@@ -6287,6 +6334,9 @@ function render(){
   else if(state.view === "manager") body = renderManager();
   else if(state.view === "wallet") body = renderWallet();
   else if(state.view === "mktpeople") body = renderMktPeople();
+  else if(state.view === "marketingtool") body = renderMarketingTool();
+  else if(state.view === "leaderboard") body = renderLeaderboard();
+  else if(state.view === "weeklyflyers") body = renderWeeklyFlyers();
   else if(state.view === "premium") body = renderPremium();
   else if(state.view === "vip") body = renderVip();
   else if(state.view === "eligibility") body = renderEligibility();
@@ -6797,6 +6847,7 @@ function fetchWallet(){
        the reliable trigger; openWallet calls fetchMktDash too for
        the case where the wallet is already loaded. */
     if(state.walletState === "ready" && state.wallet && state.wallet.is_marketer) fetchMktDash();
+    if(state.view === "profile" || state.view === "marketingtool" || state.view === "weeklyflyers") render();
     if(state.view === "wallet"){
       /* Withdrawal (Vela 1.6): when the wallet opens at or above
          the minimum with no pending request, the bank details card
@@ -8464,6 +8515,187 @@ function pinSetupHTML(){
   h += "</div>";
   return h;
 }
+
+/* ============================================================
+   MARKETING TOOL (Wisdom 2026-12-15)
+   Profile, directly below Wallet, one row: Marketing Tool.
+   Inside it: Leaderboard and Weekly Flyers. Wallet and the
+   bottom nav are untouched. Short names only on the
+   leaderboard: first name plus surname initial.
+   ============================================================ */
+function canUseMarketingTool(){
+  return !!(state.signedIn && (isAdmin() || isMarketerDemo() || (state.wallet && state.wallet.is_marketer)));
+}
+function shortMarketerName(name){
+  var parts = String(name || "").replace(/\s+/g, " ").replace(/^ | $/g, "").split(" ").filter(Boolean);
+  if(!parts.length) return "Marketer";
+  if(parts.length === 1) return parts[0];
+  return parts[0] + " " + parts[parts.length - 1].charAt(0).toUpperCase() + ".";
+}
+function marketingCode(){
+  return (state.wallet && state.wallet.marketing_code) || (state.mktDash && state.mktDash.marketing_code) || "";
+}
+function fetchLeaderboard(){
+  if(!canUseMarketingTool()) return;
+  state.lbState = "loading"; state.lb = null;
+  callReferralAuthed({action: "marketer_leaderboard"}).then(function(j){
+    if(j && j.ok){ state.lb = j; state.lbState = "ready"; }
+    else state.lbState = "error";
+    if(state.view === "leaderboard") render();
+  });
+}
+function renderMarketingTool(){
+  var h = "";
+  h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 Marketing Tool</button>';
+  h += '<div class="backdiv"></div>';
+  h += '<h2 class="sectiontitle">Marketing Tool</h2>';
+  h += '<div class="mtgrid">';
+  h += '<button class="mtcard" onclick="STUI.openLeaderboard()"><span class="mticon gold">1</span><span><b>Leaderboard</b></span><span class="arr">\u203a</span></button>';
+  h += '<button class="mtcard" onclick="STUI.openWeeklyFlyers()"><span class="mticon">F</span><span><b>Weekly Flyers</b></span><span class="arr">\u203a</span></button>';
+  h += '</div>';
+  return h;
+}
+function renderLeaderboard(){
+  var h = "";
+  h += '<button class="backbtn detailback" onclick="STUI.openMarketingTool()">\u2190 Leaderboard</button>';
+  h += '<div class="backdiv"></div>';
+  h += '<h2 class="sectiontitle">Leaderboard</h2>';
+  if(state.lbState === "loading" || !state.lb){
+    h += '<div class="card" style="cursor:default">';
+    if(state.lbState === "error"){
+      h += '<p class="helptext">The leaderboard could not be loaded yet. Turn your data on and try again.</p>';
+      h += '<button class="btn ghost" onclick="STUI.refreshLeaderboard()">Try again</button>';
+    } else {
+      h += '<p class="helptext">Loading the leaderboard...</p>';
+    }
+    return h + '</div>';
+  }
+  var rows = Array.isArray(state.lb.rows) ? state.lb.rows : [];
+  var me = state.lb.me || null;
+  if(me){
+    h += '<div class="lbhero"><div class="lblabel">Your position</div><div class="lbbig">#' + (+me.rank || 0) + '</div>';
+    h += '</div>';
+  }
+  if(!rows.length){
+    h += '<div class="card" style="cursor:default"><p class="helptext">No verified paid sales yet this week. The first sale takes the top spot.</p></div>';
+    return h;
+  }
+  function place(row, cls, label){
+    if(!row) return '<div class="lbplace ' + cls + '"><div class="lbavatar">\u2013</div><b>Open</b><span>' + label + '<br>No sale yet</span></div>';
+    var nm = shortMarketerName(row.name);
+    return '<div class="lbplace ' + cls + '"><div class="lbavatar">' + esc(nm.charAt(0).toUpperCase()) + '</div><b>' + esc(nm) + '</b><span>' + label + '</span></div>';
+  }
+  h += '<div class="lbpodium">' + place(rows[1], "", "2nd place") + place(rows[0], "first", "Top Marketer") + place(rows[2], "", "3rd place") + '</div>';
+  h += '<div class="lblist">';
+  for(var i = 0; i < rows.length; i++){
+    var r = rows[i] || {};
+    var mine = !!(me && r.is_me);
+    h += '<div class="lbrow' + (mine ? ' me' : '') + '"><div class="lbnum">' + (+r.rank || (i + 1)) + '</div>';
+    h += '<div class="lbgrow"><b>' + esc(shortMarketerName(r.name)) + (mine ? ' (You)' : '') + '</b></div></div>';
+  }
+  h += '</div>';
+  return h;
+}
+/* Pill placement per flyer, as fractions of the picture, chosen
+   so the code sits inside the frame clear of the face, headline,
+   logo, phone and link. Wisdom corrected it on 2026-12-15:
+   LOCKED reference v5 (Wisdom 2026-12-15): code text only at
+   the top right edge, right aligned inside the frame, no
+   background colour, no pill, no border line. Small Use my
+   code above the bold gold real code. Adapt only enough per
+   flyer to stay readable and clear of the face. */
+var WEEKLY_FLYERS = [
+  {file: "marketing/flyer1.jpg", name: "Campus", pillX: 0.045, pillY: 0.052, labelColor: "#FFFFFF", codeColor: "#F2C230", shadow: "rgba(0,0,0,.55)"},
+  {file: "marketing/flyer2.jpg", name: "Car", pillX: 0.040, pillY: 0.038, labelColor: "#FFFFFF", codeColor: "#F2C230", shadow: "rgba(0,0,0,.55)"},
+  {file: "marketing/flyer3.jpg", name: "Library", pillX: 0.040, pillY: 0.028, labelColor: "#FFFFFF", codeColor: "#F2C230", shadow: "rgba(0,0,0,.35)"},
+  {file: "marketing/flyer4.jpg", name: "Graduation", pillX: 0.045, pillY: 0.038, labelColor: "#FFFFFF", codeColor: "#F2C230", shadow: "rgba(0,0,0,.60)"},
+  {file: "marketing/flyer5.jpg", name: "Campus white", pillX: 0.055, pillY: 0.195, labelColor: "#FFFFFF", codeColor: "#F2C230", shadow: "rgba(0,0,0,.60)"}
+];
+function renderWeeklyFlyers(){
+  var code = marketingCode();
+  var h = "";
+  h += '<button class="backbtn detailback" onclick="STUI.openMarketingTool()">\u2190 Weekly Flyers</button>';
+  h += '<div class="backdiv"></div>';
+  h += '<h2 class="sectiontitle">Weekly Flyers</h2>';
+  if(!code){
+    h += '<div class="card" style="cursor:default"><p class="helptext">Loading your marketing code...</p><button class="btn ghost" onclick="STUI.refreshFlyerCode()">Try again</button></div>';
+  }
+  for(var i = 0; i < WEEKLY_FLYERS.length; i++){
+    var f = WEEKLY_FLYERS[i];
+    h += '<div class="flycard"><div class="flywrap"><img src="' + f.file + '" alt="Vela weekly flyer ' + (i + 1) + '">';
+    h += '<span class="flypill" style="right:' + (f.pillX * 100) + '%;top:' + (f.pillY * 100) + '%;color:' + f.labelColor + ';text-shadow:0 1px 6px ' + f.shadow + '"><span>Use my code</span><b style="color:' + f.codeColor + '">' + esc(code || "YOURCODE") + '</b></span></div>';
+    h += '<div class="rowbtns" style="margin-top:12px"><button class="btn apply" style="flex:1" onclick="STUI.downloadFlyer(' + i + ')">Download</button><button class="btn ghost" style="flex:1" onclick="STUI.shareFlyer(' + i + ')">Share</button></div>';
+    h += '<p class="helptext" style="text-align:center;margin-top:8px">Design ' + (i + 1) + ' of 5</p></div>';
+  }
+  return h;
+}
+function buildFlyerCanvas(index){
+  return new Promise(function(resolve, reject){
+    var code = marketingCode();
+    if(!code){ reject(new Error("code")); return; }
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var c = document.createElement("canvas");
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        var x = c.getContext("2d");
+        x.drawImage(img, 0, 0);
+        var label = "Use my code";
+        var labelSize = Math.round(c.width * 0.026);
+        var codeSize = Math.round(c.width * 0.042);
+        var f = WEEKLY_FLYERS[index];
+        var px = Math.round(c.width * (1 - f.pillX));
+        var py = Math.round(f.pillY * c.height);
+        x.textAlign = "right";
+        x.textBaseline = "top";
+        x.shadowColor = f.shadow;
+        x.shadowBlur = Math.round(c.width * 0.008);
+        x.shadowOffsetY = 2;
+        x.fillStyle = f.labelColor;
+        x.font = "800 " + labelSize + "px Arial, sans-serif";
+        x.fillText(label, px, py);
+        x.fillStyle = f.codeColor;
+        x.font = "900 " + codeSize + "px Arial, sans-serif";
+        x.fillText(code, px, py + Math.round(labelSize * 1.35));
+        x.shadowBlur = 0;
+        x.shadowOffsetY = 0;
+        resolve(c);
+      }catch(e){ reject(e); }
+    };
+    img.onerror = reject;
+    img.src = WEEKLY_FLYERS[index].file;
+  });
+}
+function flyerFileName(index){
+  return "vela-flyer-" + (index + 1) + "-" + marketingCode() + ".jpg";
+}
+function saveFlyer(index, share){
+  buildFlyerCanvas(index).then(function(c){
+    var name = flyerFileName(index);
+    var dataUrl = c.toDataURL("image/jpeg", 0.92);
+    var base64 = dataUrl.split(",")[1] || "";
+    if(window.VelaBridge && share && window.VelaBridge.shareImage && window.VelaBridge.shareImage(base64, name, "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " at www.scippra.com/scholarships")) return;
+    if(window.VelaBridge && !share && window.VelaBridge.saveImage && window.VelaBridge.saveImage(base64, name)){ toast("Flyer saved to Downloads."); return; }
+    c.toBlob(function(blob){
+      if(!blob){ toast("The flyer could not be made. Try again."); return; }
+      var file = null;
+      try{ file = new File([blob], name, {type: "image/jpeg"}); }catch(e){}
+      if(share && file && navigator.share && navigator.canShare && navigator.canShare({files: [file]})){
+        navigator.share({files: [file], title: "Vela Scholarships", text: "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " at www.scippra.com/scholarships"}).catch(function(){});
+        return;
+      }
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      toast("Flyer downloaded with your code inside.");
+    }, "image/jpeg", 0.92);
+  }).catch(function(){ toast("Your marketing code is still loading. Try again in a moment."); });
+}
+
 function renderProfile(){
   var h = "";
   h += '<button class="backbtn detailback" onclick="STUI.closeView()">\u2190 Profile</button>';
@@ -8513,6 +8745,7 @@ function renderProfile(){
      test app. Nothing else on this screen is changed. */
   if(isAdmin()) h += prow2("Admin dashboard", '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z\"/><path d=\"M9 12l2 2 4-4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg>', "STUI.openAdmin()");
   if(signedIn) h += prow2("Wallet", wallet, "STUI.openWallet()");
+  if(signedIn && canUseMarketingTool()) h += prow2("Marketing Tool", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>', "STUI.openMarketingTool()");
   if(signedIn && state.profile && state.profile.isManager) h += prow2("Manager dashboard", star, "STUI.openManager()");
   h += prow2("Settings", gear, "STUI.openSettings()");
   h += prow2("Notifications", bell, "STUI.openNotices()");
@@ -10287,7 +10520,7 @@ window.STUI = {
   tplZoomIn: function(){ tplSetZoom(tplZoom + TPL_ZOOM_STEP); },
   tplZoomOut: function(){ tplSetZoom(tplZoom - TPL_ZOOM_STEP); },
   tplZoomReset: function(){ tplSetZoom(TPL_ZOOM_MIN); },
-  openProfile: function(){ state.view = "profile"; state.detail = null; state.upDetail = null; state.backTo = null; render(); window.scrollTo(0,0); recheckPlanFromServer(); },
+  openProfile: function(){ state.view = "profile"; state.detail = null; state.upDetail = null; state.backTo = null; render(); window.scrollTo(0,0); recheckPlanFromServer(); if(state.signedIn) fetchWallet(); },
   openWallet: function(){ state.view = "wallet"; state.detail = null; state.upDetail = null; state.backTo = null; state.mktFilter = null; state.wdOpen = false; state.wdAutoShown = false; state.wdError = ""; state.wdSaving = false; state.pinMode = null; state.pinError = ""; state.pinSaving = false; render(); window.scrollTo(0,0); fetchWallet(); fetchMyCode(); fetchMktDash(); fetchReferralNotices(); },
   /* Admin dashboard (TEST BUILD ONLY, Wisdom 2026-12-10): opens
      the admin portal bundled in this test app. Gated twice: the
@@ -10322,6 +10555,22 @@ window.STUI = {
   setMktFilter: function(f){
     state.mktFilter = (state.mktFilter === f) ? null : f; render(); window.scrollTo(0,0);
   },
+  openMarketingTool: function(){
+    if(!canUseMarketingTool()){ toast("Marketing Tool is for approved marketers."); return; }
+    state.view = "marketingtool"; state.detail = null; state.upDetail = null; state.backTo = null; render(); window.scrollTo(0,0); fetchWallet();
+  },
+  openLeaderboard: function(){
+    if(!canUseMarketingTool()) return;
+    state.view = "leaderboard"; state.detail = null; state.upDetail = null; state.backTo = null; render(); window.scrollTo(0,0); fetchLeaderboard();
+  },
+  refreshLeaderboard: function(){ fetchLeaderboard(); },
+  openWeeklyFlyers: function(){
+    if(!canUseMarketingTool()) return;
+    state.view = "weeklyflyers"; state.detail = null; state.upDetail = null; state.backTo = null; render(); window.scrollTo(0,0); fetchWallet();
+  },
+  refreshFlyerCode: function(){ fetchWallet(); },
+  downloadFlyer: function(i){ saveFlyer(i, false); },
+  shareFlyer: function(i){ saveFlyer(i, true); },
   openSettings: function(){ state.view = "settings"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
   openPricing: function(){ state.view = "pricing"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
   openTermsUse: function(){ state.view = "termsuse"; state.detail = null; state.upDetail = null; render(); window.scrollTo(0,0); },
