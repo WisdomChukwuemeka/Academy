@@ -1,0 +1,61 @@
+name: Vela 1.61 marketing tool clean one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-161-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/1034176583078218/8z948glfh4pup142rz9p8qg4/vela-1.61-push-bundle.zip"
+          echo "dd6481c7426c2009e6ab521adc320d5407f3625899d10d0279cc9c7fdf0c1aeb  /tmp/bundle.zip" | sha256sum -c -
+          rm -rf public/vela-app/admin/assets
+          unzip -o /tmp/bundle.zip
+          echo "bc1f23e117e0c44d1c3a567ad0224eaceaab7dba313a08cadea5139dcef2edbe  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.61"' public/vela-app/index.html
+          grep -q 'var APP_VERSION_CODE = 63;' public/vela-app/index.html
+          grep -q 'Marketing Tool' public/vela-app/index.html
+          grep -q 'marketer_leaderboard' public/vela-app/index.html
+          grep -q 'Welcome to Vela' public/vela-app/index.html
+          grep -q '19. Limitation of liability' public/vela-app/index.html
+          grep -q '24. Contact' public/vela-app/index.html
+          ! grep -q 'mticon gold">1' public/vela-app/index.html
+          ! grep -q 'mticon">F' public/vela-app/index.html
+          grep -q 'openLeaderboard.*<b>Leaderboard</b>' public/vela-app/index.html
+          grep -q 'openWeeklyFlyers.*<b>Weekly Flyers</b>' public/vela-app/index.html
+          grep -q 'Weekly Flyers' public/vela-app/index.html
+          grep -q 'marketing/flyer6.jpg' public/vela-app/index.html
+          grep -q 'https://www.scippra.com/vela?code=" + marketingCode()' public/vela-app/index.html
+          ! grep -q 'Five new designs every week' public/vela-app/index.html
+          ! grep -q 'This week, from verified paid sales' public/vela-app/index.html
+          test -f public/vela-app/marketing/flyer1.jpg
+          test -f public/vela-app/marketing/flyer5.jpg
+          test -f public/vela-app/marketing/flyer6.jpg
+          grep -q 'regCodeFromLink' public/vela-app/index.html
+          grep -q 'Copy share link' public/vela-app/index.html
+          grep -q 'free_search_limit' public/vela-app/index.html
+          grep -q 'return "light";' public/vela-app/index.html
+          grep -q '"versionCode": 63' public/downloads/vela-version.json
+          test -f app/vela/page.jsx
+          test -f public/vela-app/admin/index.html
+          test -f public/vela-app/admin/admin-shim.js
+          test -f public/vela-app/admin/assets/index-3dw8dafa.js
+          grep -q 'Plan access' public/vela-app/admin/assets/index-3dw8dafa.js
+          grep -q 'Search limit' public/vela-app/admin/assets/index-3dw8dafa.js
+          grep -q 'Set target' public/vela-app/admin/assets/index-3dw8dafa.js
+          ! grep -q '__VELA_ANON_KEY__' public/vela-app/admin/admin-shim.js
+          python3 -c "import json; d=json.load(open('public/downloads/scholarships.json')); assert len(d['scholarships'])==54, len(d['scholarships']); print('feed 54 preserved')"
+      - name: Commit Vela 1.61 and remove workflow
+        run: |
+          rm .github/workflows/vela-161-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/vela-app/admin public/vela-app/marketing public/downloads/vela.apk public/downloads/vela-version.json app/vela/page.jsx .github/workflows/vela-161-push.yml
+          git status --short
+          git commit -m "Vela 1.61: clean Marketing Tool cards"
+          git push
