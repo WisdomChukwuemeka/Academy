@@ -751,8 +751,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.61";
-var APP_VERSION_CODE = 63;
+var APP_VERSION = "1.62";
+var APP_VERSION_CODE = 64;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -6873,7 +6873,7 @@ function fetchMktDash(){
   callReferralAuthed({action: "marketer_dashboard"}).then(function(j){
     if(j && j.ok){ state.mktDash = j; state.mktDashState = "ready"; }
     else state.mktDashState = "error";
-    if(state.view === "wallet" || state.view === "mktpeople") render();
+    if(state.view === "wallet" || state.view === "mktpeople" || state.view === "weeklyflyers") render();
   });
 }
 
@@ -8619,7 +8619,15 @@ function renderWeeklyFlyers(){
   h += '<div class="backdiv"></div>';
   h += '<h2 class="sectiontitle">Weekly Flyers</h2>';
   if(!code){
-    h += '<div class="card" style="cursor:default"><p class="helptext">Loading your marketing code...</p><button class="btn ghost" onclick="STUI.refreshFlyerCode()">Try again</button></div>';
+    var dashPending = !!(state.wallet && state.wallet.is_marketer && (state.mktDashState === "loading" || state.mktDashState === "idle"));
+    var dashFailed = !!(state.wallet && state.wallet.is_marketer && state.mktDashState === "error");
+    if(state.walletState === "loading" || state.walletState === "idle" || dashPending){
+      h += '<div class="card" style="cursor:default"><p class="helptext">Loading your marketing code...</p></div>';
+    } else if(state.walletState === "error" || dashFailed){
+      h += '<div class="card" style="cursor:default"><p class="helptext">Your marketing code could not be loaded. Turn your data on and try again. If it keeps happening, sign out and sign in again.</p><button class="btn ghost" onclick="STUI.refreshFlyerCode()">Try again</button></div>';
+    } else if(state.walletState === "ready"){
+      h += '<div class="card" style="cursor:default"><p class="helptext">This account has no marketing code yet, so flyers cannot carry a code. Approved marketers will see their own code here.</p></div>';
+    }
   }
   for(var i = 0; i < WEEKLY_FLYERS.length; i++){
     var f = WEEKLY_FLYERS[i];
