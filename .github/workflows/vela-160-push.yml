@@ -1,0 +1,58 @@
+name: Vela 1.60 terms one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-160-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/3442721702701624/b3v3fzbaiyl7njgb6nlkpr9a/vela-1.60-push-bundle.zip"
+          echo "2d23be51a93958db5a196e988a7b219ea6f8f77cfc3cb177bf6d7a30bd24d517  /tmp/bundle.zip" | sha256sum -c -
+          rm -rf public/vela-app/admin/assets
+          unzip -o /tmp/bundle.zip
+          echo "e66c9dfca8922e38736a84702bc2856374bbaf770f7b8aeb6b1044445b1a66b2  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.60"' public/vela-app/index.html
+          grep -q 'var APP_VERSION_CODE = 62;' public/vela-app/index.html
+          grep -q 'Marketing Tool' public/vela-app/index.html
+          grep -q 'marketer_leaderboard' public/vela-app/index.html
+          grep -q 'Welcome to Vela' public/vela-app/index.html
+          grep -q '19. Limitation of liability' public/vela-app/index.html
+          grep -q '24. Contact' public/vela-app/index.html
+          ! grep -q 'Premium unlocks' public/vela-app/index.html
+          grep -q 'Weekly Flyers' public/vela-app/index.html
+          grep -q 'marketing/flyer6.jpg' public/vela-app/index.html
+          grep -q 'https://www.scippra.com/vela?code=" + marketingCode()' public/vela-app/index.html
+          ! grep -q 'Five new designs every week' public/vela-app/index.html
+          ! grep -q 'This week, from verified paid sales' public/vela-app/index.html
+          test -f public/vela-app/marketing/flyer1.jpg
+          test -f public/vela-app/marketing/flyer5.jpg
+          test -f public/vela-app/marketing/flyer6.jpg
+          grep -q 'regCodeFromLink' public/vela-app/index.html
+          grep -q 'Copy share link' public/vela-app/index.html
+          grep -q 'free_search_limit' public/vela-app/index.html
+          grep -q 'return "light";' public/vela-app/index.html
+          grep -q '"versionCode": 62' public/downloads/vela-version.json
+          test -f app/vela/page.jsx
+          test -f public/vela-app/admin/index.html
+          test -f public/vela-app/admin/admin-shim.js
+          test -f public/vela-app/admin/assets/index-3dw8dafa.js
+          grep -q 'Plan access' public/vela-app/admin/assets/index-3dw8dafa.js
+          grep -q 'Search limit' public/vela-app/admin/assets/index-3dw8dafa.js
+          grep -q 'Set target' public/vela-app/admin/assets/index-3dw8dafa.js
+          ! grep -q '__VELA_ANON_KEY__' public/vela-app/admin/admin-shim.js
+          python3 -c "import json; d=json.load(open('public/downloads/scholarships.json')); assert len(d['scholarships'])==54, len(d['scholarships']); print('feed 54 preserved')"
+      - name: Commit Vela 1.60 and remove workflow
+        run: |
+          rm .github/workflows/vela-160-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/vela-app/admin public/vela-app/marketing public/downloads/vela.apk public/downloads/vela-version.json app/vela/page.jsx .github/workflows/vela-160-push.yml
+          git status --short
+          git commit -m "Vela 1.60: new Terms of Use and Terms and Conditions"
+          git push
