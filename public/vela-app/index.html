@@ -751,8 +751,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.58";
-var APP_VERSION_CODE = 60;
+var APP_VERSION = "1.59";
+var APP_VERSION_CODE = 61;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -8605,6 +8605,7 @@ function renderLeaderboard(){
    code above the bold gold real code. Adapt only enough per
    flyer to stay readable and clear of the face. */
 var WEEKLY_FLYERS = [
+  {file: "marketing/flyer6.jpg", name: "Library green", pillX: 0.065, pillY: 0.055, labelColor: "#0B3D24", codeColor: "#D4AF37", shadow: "rgba(0,0,0,0)"},
   {file: "marketing/flyer1.jpg", name: "Campus", pillX: 0.045, pillY: 0.052, labelColor: "#FFFFFF", codeColor: "#F2C230", shadow: "rgba(0,0,0,.55)"},
   {file: "marketing/flyer2.jpg", name: "Car", pillX: 0.040, pillY: 0.038, labelColor: "#FFFFFF", codeColor: "#F2C230", shadow: "rgba(0,0,0,.55)"},
   {file: "marketing/flyer3.jpg", name: "Library", pillX: 0.040, pillY: 0.028, labelColor: "#FFFFFF", codeColor: "#F2C230", shadow: "rgba(0,0,0,.35)"},
@@ -8625,7 +8626,7 @@ function renderWeeklyFlyers(){
     h += '<div class="flycard"><div class="flywrap"><img src="' + f.file + '" alt="Vela weekly flyer ' + (i + 1) + '">';
     h += '<span class="flypill" style="right:' + (f.pillX * 100) + '%;top:' + (f.pillY * 100) + '%;color:' + f.labelColor + ';text-shadow:0 1px 6px ' + f.shadow + '"><span>Use my code</span><b style="color:' + f.codeColor + '">' + esc(code || "YOURCODE") + '</b></span></div>';
     h += '<div class="rowbtns" style="margin-top:12px"><button class="btn apply" style="flex:1" onclick="STUI.downloadFlyer(' + i + ')">Download</button><button class="btn ghost" style="flex:1" onclick="STUI.shareFlyer(' + i + ')">Share</button></div>';
-    h += '<p class="helptext" style="text-align:center;margin-top:8px">Design ' + (i + 1) + ' of 5</p></div>';
+    h += '<p class="helptext" style="text-align:center;margin-top:8px">Design ' + (i + 1) + ' of ' + WEEKLY_FLYERS.length + '</p></div>';
   }
   return h;
 }
@@ -8675,14 +8676,14 @@ function saveFlyer(index, share){
     var name = flyerFileName(index);
     var dataUrl = c.toDataURL("image/jpeg", 0.92);
     var base64 = dataUrl.split(",")[1] || "";
-    if(window.VelaBridge && share && window.VelaBridge.shareImage && window.VelaBridge.shareImage(base64, name, "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " at www.scippra.com/scholarships")) return;
+    if(window.VelaBridge && share && window.VelaBridge.shareImage && window.VelaBridge.shareImage(base64, name, "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " here: https://www.scippra.com/vela?code=" + marketingCode())) return;
     if(window.VelaBridge && !share && window.VelaBridge.saveImage && window.VelaBridge.saveImage(base64, name)){ toast("Flyer saved to Downloads."); return; }
     c.toBlob(function(blob){
       if(!blob){ toast("The flyer could not be made. Try again."); return; }
       var file = null;
       try{ file = new File([blob], name, {type: "image/jpeg"}); }catch(e){}
       if(share && file && navigator.share && navigator.canShare && navigator.canShare({files: [file]})){
-        navigator.share({files: [file], title: "Vela Scholarships", text: "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " at www.scippra.com/scholarships"}).catch(function(){});
+        navigator.share({files: [file], title: "Vela Scholarships", text: "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " here: https://www.scippra.com/vela?code=" + marketingCode()}).catch(function(){});
         return;
       }
       var a = document.createElement("a");
