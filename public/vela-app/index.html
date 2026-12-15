@@ -751,8 +751,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.62";
-var APP_VERSION_CODE = 64;
+var APP_VERSION = "1.63";
+var APP_VERSION_CODE = 65;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -2929,74 +2929,59 @@ var SEED = {
  ],
  "documents": [
   {
-   "id": "passport",
-   "title": "International passport",
-   "detail": "Valid well past the course start date, plus a clear scan of the photo page."
+   "id": "cv",
+   "title": "CV, academic and professional",
+   "detail": ""
+  },
+  {
+   "id": "transcripts",
+   "title": "Official academic transcript",
+   "detail": ""
   },
   {
    "id": "degree-cert",
    "title": "BSc degree certificate",
-   "detail": "Rivers State University, Animal Science."
-  },
-  {
-   "id": "transcripts",
-   "title": "Official academic transcripts, all years of the BSc",
-   "detail": "With certified English translation if any page is not in English. Commonwealth Shared rejects applications with missing transcript pages."
-  },
-  {
-   "id": "nd-cert",
-   "title": "ND Agricultural Technology certificate and transcript",
    "detail": ""
-  },
-  {
-   "id": "cv",
-   "title": "CV, academic and professional",
-   "detail": "Showing data analysis work, Python, SQL, BI, data visualisation, and AI prompt engineering tutoring."
-  },
-  {
-   "id": "personal-statement",
-   "title": "Personal statement, statement of purpose",
-   "detail": "Tailored to each course and each scholarship. Never send the same statement to different universities."
   },
   {
    "id": "references",
    "title": "Two academic reference letters",
-   "detail": "On institutional letterhead, signed, in PDF. Ask referees early. References must arrive by the scholarship deadline, not after it. Gates needs two academic references plus one separate Gates reference. Commonwealth Shared asks for three referee names in the form and two uploaded references."
+   "detail": ""
+  },
+  {
+   "id": "research-proposal",
+   "title": "Research proposal",
+   "detail": ""
+  },
+  {
+   "id": "nd-cert",
+   "title": "ND certificate and transcript",
+   "detail": ""
+  },
+  {
+   "id": "passport",
+   "title": "International passport",
+   "detail": ""
+  },
+  {
+   "id": "personal-statement",
+   "title": "Personal statement / Statement of purpose",
+   "detail": ""
   },
   {
    "id": "english-test",
-   "title": "English language test, only if required",
-   "detail": "Check the English test status on each scholarship. Required means you must provide it unless that scholarship gives you an exemption. Optional means it is recommended but not required. Not required and Not required for Nigerians mean do not book a test for that scholarship. No waiver accepted means an exemption will not be accepted."
+   "title": "English language test if required",
+   "detail": ""
   },
   {
    "id": "proof-funds",
-   "title": "Proof of funds, financial evidence",
-   "detail": "For the UCL Global Masters Scholarship, evidence of a lower income background if shortlisted. For a UK student visa, maintenance funds as the visa rules require."
+   "title": "Proof of funds",
+   "detail": ""
   },
   {
    "id": "offer-letter",
    "title": "University offer letter, conditional or unconditional",
-   "detail": "Most of these scholarships need an offer in hand by their deadline, so apply for the courses first."
-  },
-  {
-   "id": "employment",
-   "title": "Employment history and evidence of work experience",
-   "detail": "For the CV and for forms that ask for it."
-  },
-  {
-   "id": "photo-birth",
-   "title": "Passport style photograph and birth certificate",
-   "detail": "Where a form asks for them."
-  },
-  {
-   "id": "research-proposal",
-   "title": "Research proposal, not needed for a taught Data Science MSc",
-   "detail": "Only needed if a scholarship asks for one, for example Gates for PhD applicants, which does not apply here. Do not write one unless a specific application asks for it."
-  },
-  {
-   "id": "impact-statement",
-   "title": "Development impact statement and study plan",
-   "detail": "Needed for Commonwealth Shared Scholarships only. Written inside the CSC Central form, with career plans for five years after the scholarship."
+   "detail": ""
   }
  ],
  "upcoming": [
@@ -4762,7 +4747,8 @@ function fmtTotal(ms){
   if(d === 0 && h === 0) parts.push(m + (m === 1 ? " minute" : " minutes"));
   return parts.join(" ");
 }
-function docById(id){ var d = state.data.documents; for(var i=0;i<d.length;i++){ if(d[i].id === id) return d[i]; } return null; }
+function cleanDocuments(){ return SEED.documents.map(function(d){ return {id:d.id, title:d.title, detail:""}; }); }
+function docById(id){ var d = cleanDocuments(); for(var i=0;i<d.length;i++){ if(d[i].id === id) return d[i]; } return null; }
 function schById(id){ var d = state.data.scholarships; for(var i=0;i<d.length;i++){ if(d[i].id === id) return d[i]; } return null; }
 function readyCount(s){
   var n = 0;
@@ -5132,7 +5118,9 @@ function countFavs(){
   var n = 0; for(var k in state.favs){ if(state.favs[k]) n++; } return n;
 }
 function countDocs(){
-  var n = 0; for(var k in state.docs){ if(state.docs[k]) n++; } return n;
+  var d = cleanDocuments(); var n = 0;
+  for(var i=0;i<d.length;i++){ if(state.docs[d[i].id]) n++; }
+  return n;
 }
 function upDateLine(u){
   var cb = String(u.checkBack || "");
@@ -5636,17 +5624,18 @@ function renderSaved(){
   return h;
 }
 function renderDocs(){
+  var documents = cleanDocuments();
   var ready = 0;
-  for(var i=0;i<state.data.documents.length;i++){ if(state.docs[state.data.documents[i].id]) ready++; }
-  var total = state.data.documents.length;
+  for(var i=0;i<documents.length;i++){ if(state.docs[documents[i].id]) ready++; }
+  var total = documents.length;
   var pct = total ? Math.round(ready / total * 100) : 0;
   var h = "";
   h += '<h2 class="sectiontitle">My Documents</h2>';
   h += '<p class="docline">' + ready + " of " + total + " documents ready</p>";
   h += '<div class="progbar"><i style="width:' + pct + '%"></i></div>';
   h += '<p class="hint">Tick a document once here and it counts for every scholarship that needs it. You never tick the same document over and over.</p>';
-  for(var j=0;j<state.data.documents.length;j++){
-    var d = state.data.documents[j];
+  for(var j=0;j<documents.length;j++){
+    var d = documents[j];
     var on = !!state.docs[d.id];
     var need = 0;
     for(var k=0;k<state.data.scholarships.length;k++){ if((state.data.scholarships[k].docs || []).indexOf(d.id) >= 0) need++; }
@@ -5959,25 +5948,12 @@ function openTemplateViewer(){
 /* Shared detail sections, used by the single university detail screen
    and by the multi university detail screen (Chevening). */
 function detailDocsHTML(id, docIds){
-  var rc = 0;
-  for(var i=0;i<docIds.length;i++){ if(state.docs[docIds[i]]) rc++; }
-  var h = '<h2 class="sectiontitle dark">My documents</h2>';
-  h += '<p class="bigcount">' + rc + " of " + docIds.length + " documents ready for this scholarship</p>";
-  for(var j=0;j<docIds.length;j++){
-    var d = docById(docIds[j]);
-    if(!d) continue;
+  var documents = cleanDocuments();
+  var h = '<h2 class="sectiontitle dark">Documents ready</h2>';
+  for(var j=0;j<documents.length;j++){
+    var d = documents[j];
     var on = !!state.docs[d.id];
-    h += '<label class="docrow' + (on ? " done" : "") + '"><input type="checkbox" ' + (on ? "checked" : "") + ' onchange="STUI.toggleDoc(\'' + escJS(d.id) + '\', this.checked)"><span><b>' + esc(d.title) + "</b>" + (d.detail ? "<p>" + esc(d.detail) + "</p>" : "") + (on ? "" : '<p class="still">Still to get</p>') + "</span></label>";
-  }
-  /* Documents this scholarship does not ask for: shown as Not
-     required, never as an empty unticked box, and never counted
-     in the ready count above. */
-  var req = {};
-  for(var k=0;k<docIds.length;k++) req[docIds[k]] = true;
-  for(var m=0;m<state.data.documents.length;m++){
-    var nd = state.data.documents[m];
-    if(req[nd.id]) continue;
-    h += '<div class="docrow notreq"><span><b>' + esc(nd.title) + '</b></span><span class="notreqtxt">Not required</span></div>';
+    h += '<label class="docrow' + (on ? " done" : "") + '"><input type="checkbox" ' + (on ? "checked" : "") + ' onchange="STUI.toggleDoc(\'' + escJS(d.id) + '\', this.checked)"><span><b>' + esc(d.title) + "</b>" + (on ? "" : '<p class="still">Still to get</p>') + "</span></label>";
   }
   return h;
 }
@@ -7730,7 +7706,7 @@ function applyServerData(rows, upcoming, docs, watch, meta){
   var fresh = {
     updated: state.data.updated,
     scholarships: rows,
-    documents: docs && docs.length ? docs : state.data.documents,
+    documents: cleanDocuments(),
     upcoming: upcoming && upcoming.length ? upcoming : state.data.upcoming,
     watchPriority: watch || state.data.watchPriority
   };
@@ -12065,6 +12041,7 @@ function runTemplateCheck(){
      maps, and a first render that still throws is retried once
      on the bundled seed data before the boot-error screen. */
   state.data = (cached && Array.isArray(cached.scholarships) && Array.isArray(cached.upcoming) && Array.isArray(cached.documents) && cached.watchPriority && Array.isArray(cached.watchPriority.rows)) ? cached : SEED;
+  state.data.documents = cleanDocuments();
   /* PhD filter fix 2026-12-13: old cache may lack levels, so PhD showed nothing. Merge seed levels by id and add seed scholarships missing from cache, then refresh from web at once. */
   var seedById = {}; for(var si=0;si<SEED.scholarships.length;si++) seedById[SEED.scholarships[si].id]=SEED.scholarships[si];
   var cacheStale = false; var haveId = {};
