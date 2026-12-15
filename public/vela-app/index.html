@@ -751,8 +751,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.60";
-var APP_VERSION_CODE = 62;
+var APP_VERSION = "1.61";
+var APP_VERSION_CODE = 63;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -8550,8 +8550,8 @@ function renderMarketingTool(){
   h += '<div class="backdiv"></div>';
   h += '<h2 class="sectiontitle">Marketing Tool</h2>';
   h += '<div class="mtgrid">';
-  h += '<button class="mtcard" onclick="STUI.openLeaderboard()"><span class="mticon gold">1</span><span><b>Leaderboard</b></span><span class="arr">\u203a</span></button>';
-  h += '<button class="mtcard" onclick="STUI.openWeeklyFlyers()"><span class="mticon">F</span><span><b>Weekly Flyers</b></span><span class="arr">\u203a</span></button>';
+  h += '<button class="mtcard" onclick="STUI.openLeaderboard()"><span><b>Leaderboard</b></span></button>';
+  h += '<button class="mtcard" onclick="STUI.openWeeklyFlyers()"><span><b>Weekly Flyers</b></span></button>';
   h += '</div>';
   return h;
 }
