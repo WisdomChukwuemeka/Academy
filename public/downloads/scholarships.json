@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-15",
- "lastChecked": "2026-12-15",
+ "updated": "2026-12-16",
+ "lastChecked": "2026-12-16",
  "scholarships": [
   {
    "id": "commonwealth-shared",
@@ -2864,6 +2864,204 @@
     "personal-statement"
    ],
    "fit": "Closing soon, on 20 December 2026. Tuition, housing, insurance and a monthly allowance in Shanghai, with flights not stated and a 600 RMB fee to pay.",
+   "levels": [
+    "Masters",
+    "PhD"
+   ]
+  },
+  {
+   "id": "eni-oxford-st-antonys",
+   "name": "Eni Oxford African Scholarships, St Antony's College, Oxford",
+   "body": "Eni, with St Antony's College, University of Oxford",
+   "uni": "St Antony's College, University of Oxford, UK",
+   "uniShort": "Oxford St Antony's",
+   "country": "UK",
+   "tags": [
+    "Africa"
+   ],
+   "scope": "Selected countries",
+   "funding": "full",
+   "covers": "Two scholarships each year. The full cost of university and college fees, a maintenance grant of around 20000 pounds a year at the current level, and one way flights to and from London at the beginning and at the end of the course. Visa and health surcharge costs are not named on the official page.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": true,
+    "home": true
+   },
+   "eligibility": "English test: Required to take up a place unless Oxford grants a waiver. Test scores are not required when you submit the course application, but your course sets a standard or higher English level that you must meet if you are offered a place. A waiver can be requested if you completed a full time degree taught and assessed entirely in English within two years of the course start. You must be ordinarily resident in Angola, Ghana, Ivory Coast, Kenya, Mozambique or Nigeria, so Nigerians living in Nigeria can apply. The scholarship is for an incoming graduate student on a one year Masters course that St Antony's accepts, excluding the MBA, the MFE, the BCL, the MJur, the MSc in Law and Finance, the MSc in Law, Governance and Artificial Intelligence, the MSc in Sustainability, Enterprise and the Environment, and the MPP. There is a strong preference for candidates who will use their education to benefit their home country. No university offer letter is needed before applying. You apply for the Oxford course by its own deadline and send the separate scholarship form by 1 April 2027. Proof of funds is not listed. A passport is not listed as a scholarship document. Employment evidence is not listed.",
+   "courses": [
+    "One year Masters courses accepted by St Antony's College",
+    "Social sciences",
+    "Humanities"
+   ],
+   "courseNote": "Check the St Antony's course list and the exclusions in the eligibility text before applying. Selecting St Antony's College in the college choice section is helpful but not compulsory. If another Oxford college accepts you, you must move to St Antony's to take up this scholarship.",
+   "deadlineDate": "2027-04-01",
+   "deadlineLabel": "1 April 2027, 5pm UK time for the scholarship form. Apply for the Oxford course by its own earlier deadline",
+   "openedDate": "2026-12-16",
+   "openedKind": "added",
+   "isNew": true,
+   "applyUrl": "https://www.sant.ox.ac.uk/study-here/fees-and-scholarships/",
+   "sourceName": "St Antony's College, University of Oxford",
+   "applyLabel": "Apply on the St Antony's College official page",
+   "docs": [
+    "transcripts",
+    "degree-cert",
+    "references",
+    "personal-statement",
+    "english-test"
+   ],
+   "fit": "Fully funded Oxford Masters with flights, for people ordinarily resident in Nigeria. Best for social science and humanities graduates who can show how the degree will benefit Nigeria.",
+   "levels": [
+    "Masters"
+   ]
+  },
+  {
+   "id": "csc-zhejiang",
+   "name": "Chinese Government Scholarship, Type B, Zhejiang University",
+   "body": "China Scholarship Council, via Zhejiang University",
+   "uni": "Zhejiang University, China",
+   "uniShort": "Zhejiang University",
+   "country": "China",
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "part",
+   "covers": "Tuition waiver, free accommodation on campus or an accommodation allowance, a stipend paid at the Chinese Government Scholarship standard rate, and comprehensive medical insurance. The Zhejiang page does not state the stipend amount. Flights are not listed, so plan travel costs separately. That is why it is not listed as fully funded here. The application fee is 800 RMB and is not refundable.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": true
+   },
+   "eligibility": "English test: Check your programme. Language proficiency certificates are required, and each programme in the catalog sets its own language requirement for Chinese taught and English taught study. You must be a non Chinese citizen with an ordinary private passport, so Nigerians can apply. Masters applicants must be under 35 and hold a bachelor degree. Doctoral applicants must be under 40 and hold a master degree. No university offer letter is needed before applying, but some programmes require a provisional acceptance form from a Zhejiang supervisor, so check the catalog for your programme. Proof of funds is not listed. The personal information page of your passport is required, and the passport expiry date should be on or after 1 March 2028. Employment evidence is not listed as a standalone document, but your personal statement of about 1500 words must cover academic background, work experience, reasons for applying and your research proposal. A physical examination form and a non criminal record certificate are also required for the scholarship.",
+   "courses": [
+    "Philosophy",
+    "Economics",
+    "Law",
+    "Education",
+    "Literature",
+    "History",
+    "Science",
+    "Engineering",
+    "Agriculture",
+    "Medicine",
+    "Management",
+    "Art",
+    "Interdisciplinary Studies"
+   ],
+   "courseNote": "Masters programmes run 2 to 3 years and doctoral programmes 3 to 4 years, mostly taught in Chinese with some English taught programmes in the catalog. Apply on the CSC system as Type B, agency number 10335, and on the Zhejiang online system, and pay the 800 RMB fee before the deadline or the application is invalid.",
+   "deadlineDate": "2026-12-31",
+   "deadlineLabel": "31 December 2026, Beijing time",
+   "openedDate": "2026-12-16",
+   "openedKind": "added",
+   "isNew": true,
+   "applyUrl": "https://iczu.zju.edu.cn/admissionsen/2026/1110/c95571a3225398/page.htm",
+   "sourceName": "Zhejiang University",
+   "applyLabel": "Apply on the Zhejiang University official page",
+   "docs": [
+    "passport",
+    "transcripts",
+    "degree-cert",
+    "references",
+    "personal-statement",
+    "english-test"
+   ],
+   "fit": "Closing soon, on 31 December 2026. Tuition, housing, insurance and a stipend in China, with flights not listed and an 800 RMB fee to pay.",
+   "levels": [
+    "Masters",
+    "PhD"
+   ]
+  },
+  {
+   "id": "ntu-npgs-phd",
+   "name": "Nanyang President's Graduate Scholarship, NTU Singapore",
+   "body": "Nanyang Technological University, Singapore",
+   "uni": "Nanyang Technological University, Singapore",
+   "uniShort": "NTU Singapore",
+   "country": "Singapore",
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "part",
+   "covers": "Annual tuition fee and a monthly stipend of 4300 Singapore dollars for international students, for up to 4 years. There is also an overseas conference allowance of up to 5000 Singapore dollars a year, a book allowance of 500 Singapore dollars a year, a one off IT allowance of 1500 Singapore dollars and a one off thesis allowance of 600 Singapore dollars. Priority is given for campus accommodation, but free housing is not stated. Flights are not listed, so plan travel costs separately. That is why it is not listed as fully funded here. There is no bond.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": false
+   },
+   "eligibility": "English test: Check your programme. The scholarship page asks for test scores where applicable, and NTU PhD programmes set their own TOEFL or IELTS rules for overseas applicants, with a waiver possible where English was the medium of instruction and you can document it. International students can apply, so Nigerians can apply. You need a bachelor degree with Honours at the highest distinction level or equivalent, which means a first class standard. Consideration is by school nomination only, and you indicate your interest in the scholarship inside the NTU admission application. The College of Humanities, Arts and Social Sciences closed on 15 December 2026. Other colleges close on 31 December 2026. No university offer letter is needed before applying, admission and scholarship are decided together and the outcome comes with the offer. Proof of funds is not listed. Identification documents are required, and the page does not name a passport separately. Employment evidence is not listed, but a resume is required. International students must do teaching or laboratory supervision duties under the Graduate Assistantship Programme.",
+   "courses": [
+    "PhD in all disciplines"
+   ],
+   "courseNote": "Full time PhD study at NTU, tenable for one year at first and renewable with good progress up to 4 years. Upload identification documents, education qualifications, a research proposal and two referee reports in the application portal.",
+   "deadlineDate": "2026-12-31",
+   "deadlineLabel": "31 December 2026 for most colleges. Humanities, Arts and Social Sciences closed 15 December 2026",
+   "openedDate": "2026-11-01",
+   "openedKind": "opened",
+   "isNew": true,
+   "applyUrl": "https://www.ntu.edu.sg/admissions/graduate/scholarship-opportunities/detail/nanyang-president's-graduate-scholarship",
+   "sourceName": "Nanyang Technological University",
+   "applyLabel": "Apply on the NTU official page",
+   "docs": [
+    "transcripts",
+    "degree-cert",
+    "references",
+    "research-proposal",
+    "cv",
+    "english-test"
+   ],
+   "fit": "Closing soon, on 31 December 2026. A first class PhD route in Singapore with tuition and a strong monthly stipend, but flights and housing are not paid as listed.",
+   "levels": [
+    "PhD"
+   ]
+  },
+  {
+   "id": "vistec-graduate",
+   "name": "VISTEC Graduate Scholarships, Thailand",
+   "body": "Vidyasirimedhi Institute of Science and Technology, VISTEC",
+   "uni": "VISTEC, Thailand",
+   "uniShort": "VISTEC Thailand",
+   "country": "Thailand",
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "part",
+   "covers": "Every admitted student receives a scholarship worth up to 5 million Thai baht. University fees are waived, on campus housing is covered, the monthly stipend is up to 20000 Thai baht, research budget support is up to 500000 Thai baht and study equipment support is up to 30000 Thai baht, with conference and overseas expenses also covered. PhD students also receive 1 million Thai baht to support research abroad for up to one year. Flights to Thailand are not listed, and students pay for electricity and water, so it is not listed as fully funded here. There is no service obligation after graduation.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": true
+   },
+   "eligibility": "English test: Required before the interview on 27 February 2027, unless you qualify for an exemption. Nigeria is not on the exemption list, which names the United States, Canada, Australia, New Zealand, Ireland and the United Kingdom. There is no fixed minimum score, but VISTEC recommends IELTS 5.0 or above. A medium of instruction letter can be sent at first but does not replace the official score. Thai and international students with strong backgrounds in science, engineering or related fields can apply, so Nigerians can apply. You may apply in the final year of your degree, with proof of completion by 31 July 2027. No university offer letter is needed before applying, admission and scholarship come together. Proof of funds is not listed. A passport is not listed in the application documents. Employment evidence is not listed, but a CV is required.",
+   "courses": [
+    "Materials Science and Engineering",
+    "Chemical Engineering",
+    "Biomolecular Science and Engineering",
+    "Information Science and Technology"
+   ],
+   "courseNote": "Masters study runs about 2 years. The PhD runs 3 years if you already hold a master degree and 5 years if you hold only a bachelor degree. Shortlisted applicants sit a written examination and interview on 27 February 2027, and results come on 31 March 2027.",
+   "deadlineDate": "2027-02-15",
+   "deadlineLabel": "15 February 2027",
+   "openedDate": "2026-10-01",
+   "openedKind": "opened",
+   "isNew": true,
+   "applyUrl": "https://admission.vistec.ac.th/",
+   "sourceName": "VISTEC",
+   "applyLabel": "Apply on the VISTEC official page",
+   "docs": [
+    "transcripts",
+    "degree-cert",
+    "references",
+    "personal-statement",
+    "cv",
+    "english-test"
+   ],
+   "fit": "Every admitted Masters and PhD student is funded in Thailand, with housing and a monthly stipend. Best for science and engineering graduates who can sit the written examination and interview.",
    "levels": [
     "Masters",
     "PhD"
