@@ -751,8 +751,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.67";
-var APP_VERSION_CODE = 69;
+var APP_VERSION = "1.68";
+var APP_VERSION_CODE = 70;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -4255,38 +4255,6 @@ function fetchVipPrice(){
     }
     return vipPriceKobo;
   }).catch(function(){ return vipPriceKobo; });
-}
-/* Paystack fee breakdown (Wisdom, 2026-12-09): before the Pay
-   button the customer sees the price, the Paystack fee for bank
-   transfer and the total. Paystack Nigeria pricing is 1.5 percent
-   plus 100 naira on a bank transfer, the 100 naira waived under
-   2500 naira, capped at 2000 naira (paystack.com/pricing). The
-   fee is charged on top, so the total is grossed up: total is the
-   price plus the flat fee, divided by 0.985, rounded up to the
-   kobo. Cross checked live on Wisdom's own VIP payment
-   (reference vela-d6a72db0730e06b-mxg3df8k, bank transfer):
-   requested 10000 kobo, paid 10153 kobo, fees 153 kobo, and the
-   gross up gives exactly 153. The fee is shown without about,
-   and the note says Paystack shows the exact total at checkout.
-   Paying by card carries no added fee.
-   Display only: verify payment v5 already accepts any amount at
-   least the price, so a customer paying price plus fee unlocks. */
-function paystackTransferFeeKobo(priceKobo){
-  var flat = priceKobo >= 250000 ? 10000 : 0;
-  var fee = Math.ceil((priceKobo + flat) / 0.985) - priceKobo;
-  if(fee > 200000) fee = 200000;
-  return fee;
-}
-function feeBreakdownHTML(priceKobo, priceLabel){
-  var fee = paystackTransferFeeKobo(priceKobo);
-  var h = '<div class="feebreak" data-fee-breakdown="1">';
-  h += '<div class="feerow"><span>Price</span><span>' + fmtNaira(priceKobo / 100) + '</span></div>';
-  h += '<div class="feerow"><span>Paystack fee for bank transfer</span><span>' + fmtNaira(fee / 100) + '</span></div>';
-  h += '<div class="feerow feetotal"><span>Total you pay by transfer</span><span>' + fmtNaira((priceKobo + fee) / 100) + '</span></div>';
-  h += '<p class="feenote">Paying by card? No extra fee. You pay ' + priceLabel + '.</p>';
-  h += '<p class="feenote">Paystack shows the exact total at checkout before you confirm payment.</p>';
-  h += '</div>';
-  return h;
 }
 /* Vela Premium locks (Wisdom, 2026-12-06): free users see only the
    first 5 open scholarships on Home and in search results, can save
@@ -10032,7 +10000,6 @@ function renderVip(){
     return h;
   }
   h += '<p class="fundline">One payment of <span class="funding">' + vipPriceLabel() + '</span></p>';
-  h += feeBreakdownHTML(vipPriceKobo, vipPriceLabel());
   if(state.vipMsg) h += '<p class="helptext">' + esc(state.vipMsg) + '</p>';
   if(pendingPaymentFor("vip")){
     h += '<p class="helptext">Finish checking the payment above first, so you do not pay twice.</p>';
@@ -10041,7 +10008,7 @@ function renderVip(){
   } else {
     h += '<button class="btn apply big" onclick="STUI.startVipPayment()">Pay with Paystack</button>';
   }
-  h += '<p class="helptext">Already paid on another phone or in your browser? Tap below to check.</p>';
+  h += '<p class="helptext">Already paid? Tap below to check.</p>';
   h += '<button class="btn ghost block" onclick="STUI.refreshVipStatus()">Check my VIP status</button>';
   return h;
 }
@@ -10465,7 +10432,6 @@ function renderPremium(){
   h += pendingResumeHTML("premium");
   h += premCardHTML();
   h += '<p class="fundline">One payment of <span class="funding">' + premiumPriceLabel() + '</span></p>';
-  h += feeBreakdownHTML(premiumPriceKobo, premiumPriceLabel());
   if(state.premMsg) h += '<p class="helptext">' + esc(state.premMsg) + '</p>';
   if(pendingPaymentFor("premium")){
     h += '<p class="helptext">Finish checking the payment above first, so you do not pay twice.</p>';
@@ -10474,8 +10440,8 @@ function renderPremium(){
   } else {
     h += '<button class="btn apply big" onclick="STUI.startPremiumPayment()">Pay with Paystack</button>';
   }
-  h += '<p class="helptext">Already paid on another phone or in your browser? Tap below to check.</p>';
-  h += '<button class="btn ghost block" onclick="STUI.refreshPremiumStatus()">Check my premium status</button>';
+  h += '<p class="helptext">Already paid? Tap below to check.</p>';
+  h += '<button class="btn ghost block" onclick="STUI.refreshPremiumStatus()">Check my Premium status</button>';
   h += vipUpsellHTML();
   return h;
 }
