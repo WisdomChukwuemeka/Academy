@@ -42,8 +42,7 @@ export const metadata = {
   },
 };
 
-const APK_URL =
-  "https://www.scippra.com/downloads/vela.apk";
+const APK_URL = "/downloads/vela.apk";
 
 const WEB_APP_URL =
   "https://www.scippra.com/vela-app/index.html";
@@ -120,7 +119,7 @@ export default function ScholarshipsPage() {
             >
               Download the Vela App
               <span className="block text-xs font-semibold text-white/85 mt-1">
-                Free to download · Android
+                Free to download · Android · 2.9 MB
               </span>
             </DownloadButton>
             <a
@@ -133,6 +132,9 @@ export default function ScholarshipsPage() {
               </span>
             </a>
           </div>
+          <p className="mt-4 text-sm text-white/85">
+            If your phone asks, tap Allow, then Install anyway.
+          </p>
         </div>
       </section>
 
@@ -219,6 +221,9 @@ export default function ScholarshipsPage() {
             className="flex h-[76px] w-72 max-w-full flex-col items-center justify-center rounded-full bg-white px-8 py-4 text-center text-base font-bold text-[#E40014] shadow-xl transition hover:bg-red-50"
           >
             Download the Vela App
+            <span className="block text-xs font-semibold text-[#E40014]/80 mt-1">
+              Free to download · Android · 2.9 MB
+            </span>
           </DownloadButton>
           <a
             href={WEB_APP_URL}
@@ -230,6 +235,9 @@ export default function ScholarshipsPage() {
             </span>
           </a>
         </div>
+        <p className="mt-4 text-sm text-white/90">
+          If your phone asks, tap Allow, then Install anyway.
+        </p>
       </section>
 
       {/* ── FOOTER LINE ── */}

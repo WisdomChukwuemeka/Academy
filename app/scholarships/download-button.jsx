@@ -73,6 +73,7 @@ export default function DownloadButton({ href, className, children }) {
   return (
     <a
       href={href}
+      download="vela.apk"
       onClick={handleClick}
       className={
         className + (busy ? " pointer-events-none opacity-90" : "")
@@ -93,11 +94,11 @@ export default function DownloadButton({ href, className, children }) {
           <span>
             {state === "preparing"
               ? "Preparing your download..."
-              : "Download started. Check your downloads."}
+              : "Check your downloads folder."}
             <span className="block text-xs font-semibold opacity-85 mt-1">
               {state === "preparing"
                 ? "Please wait a moment"
-                : "Nothing there? Tap again in a moment"}
+                : "Nothing there? Open in Chrome and tap again"}
             </span>
           </span>
         </span>

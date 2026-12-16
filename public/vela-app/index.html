@@ -751,8 +751,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.68";
-var APP_VERSION_CODE = 70;
+var APP_VERSION = "1.70";
+var APP_VERSION_CODE = 72;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -9009,7 +9009,7 @@ function closeTutorial(){
 }
 /* ---------- First run tutorial video (Wisdom 2026-12-06): the
    tutorial video plays once for a new user after signing in, with
-   a clear Skip button. The video file is bundled in the app. When
+   a clear Skip button. The video streams from scippra.com so the app stays small. When
    the video ends it closes by itself. Skipping or finishing marks
    it seen for THAT account, so it never shows again for the same
    account, while another account on the same phone still sees it.
@@ -9020,7 +9020,7 @@ function renderTutorial(){
   var h = "";
   h += '<h2 class="sectiontitle">How to use Vela</h2>';
   h += '<p class="helptext">Watch this quick tour to see where to tap.</p>';
-  h += '<video id="tutVideo" src="vela-tutorial.mp4" autoplay playsinline preload="auto" muted poster="vela-tutorial-poster.jpg" controlslist="nodownload" disablepictureinpicture style="width:100%;border-radius:12px;background:#000" onended="STUI.skipTutorial()"></video>';
+  h += '<video id="tutVideo" src="https://www.scippra.com/vela-app/vela-tutorial.mp4" autoplay playsinline preload="auto" muted controlslist="nodownload" disablepictureinpicture style="width:100%;border-radius:12px;background:#000" onended="STUI.skipTutorial()"></video>';
   h += '<button class="authbtn" id="tutSoundBtn" style="margin-top:10px" onclick="if(window.velaWebUnmute) velaWebUnmute(this)">Tap for sound</button>';
   h += '<button class="authbtn" onclick="STUI.skipTutorial()">Skip</button>';
   return h;
