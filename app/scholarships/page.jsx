@@ -1,11 +1,10 @@
 import Image from "next/image";
 import { GraduationCap, CalendarDays, Mail } from "lucide-react";
-import DownloadButton from "./download-button";
 
 export const metadata = {
   title: "Scholarships to Study Abroad | Vela by Scippra Tech Academy",
   description:
-    "Vela helps you find masters scholarships to study abroad, track your documents and never miss a deadline. Download the Vela app free on Android.",
+    "Vela helps you find masters scholarships to study abroad, track your documents and never miss a deadline. Use Vela on the Web, free on any phone or computer.",
   keywords: [
     "scholarships to study abroad",
     "fully funded masters scholarships",
@@ -20,7 +19,7 @@ export const metadata = {
   openGraph: {
     title: "Study abroad on a scholarship | Vela by Scippra Tech Academy",
     description:
-      "Vela helps you find masters scholarships to study abroad, track your documents and never miss a deadline. Download the Vela app free on Android.",
+      "Vela helps you find masters scholarships to study abroad, track your documents and never miss a deadline. Use Vela on the Web, free on any phone or computer.",
     url: "https://www.scippra.com/scholarships",
     siteName: "Scippra Tech Academy",
     type: "website",
@@ -41,8 +40,6 @@ export const metadata = {
     images: ["/scholarships/vela-hero.webp"],
   },
 };
-
-const APK_URL = "/downloads/vela.apk";
 
 const WEB_APP_URL =
   "https://www.scippra.com/vela-app/index.html";
@@ -68,8 +65,8 @@ const BENEFITS = [
 const STEPS = [
   {
     num: "1",
-    title: "Download Vela",
-    text: "Free on Android. One tap and the app is on your phone. On iPhone, open Vela in your browser and add it to your Home Screen.",
+    title: "Open Vela on the Web",
+    text: "Free on any phone or computer. Open Vela in your browser and add it to your Home Screen if you like.",
   },
   {
     num: "2",
@@ -113,28 +110,16 @@ export default function ScholarshipsPage() {
             you, tracks your documents and never lets you miss a deadline.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <DownloadButton
-              href={APK_URL}
-              className="flex h-[76px] w-72 max-w-full flex-col items-center justify-center rounded-full bg-[#E40014] px-8 py-4 text-center text-base font-bold text-white shadow-xl transition hover:bg-red-700"
-            >
-              Download the Vela App
-              <span className="block text-xs font-semibold text-white/85 mt-1">
-                Free to download · Android · 2.9 MB
-              </span>
-            </DownloadButton>
             <a
               href={WEB_APP_URL}
-              className="flex h-[76px] w-72 max-w-full flex-col items-center justify-center rounded-full bg-white px-8 py-4 text-center text-base font-bold text-slate-900 shadow-xl transition hover:bg-slate-100"
+              className="flex h-[76px] w-72 max-w-full flex-col items-center justify-center rounded-full bg-[#E40014] px-8 py-4 text-center text-base font-bold text-white shadow-xl transition hover:bg-red-700"
             >
               Use Vela on the Web
-              <span className="block text-xs font-semibold text-slate-500 mt-1">
+              <span className="block text-xs font-semibold text-white/85 mt-1">
                 No download needed
               </span>
             </a>
           </div>
-          <p className="mt-4 text-sm text-white/85">
-            If your phone asks, tap Allow, then Install anyway.
-          </p>
         </div>
       </section>
 
@@ -194,7 +179,7 @@ export default function ScholarshipsPage() {
           Watch how Vela works
         </h2>
         <p className="text-center text-slate-500 max-w-xl mx-auto mb-10">
-          See the app in action before you download it.
+          See Vela in action before you start.
         </p>
         <div className="mx-auto w-full max-w-[360px] overflow-hidden rounded-3xl shadow-2xl border border-slate-100 bg-slate-900">
           <video
@@ -210,34 +195,22 @@ export default function ScholarshipsPage() {
       {/* ── CLOSING CALL TO ACTION ── */}
       <section className="bg-[#E40014] text-white text-center px-6 py-16">
         <h2 className="text-3xl md:text-4xl font-bold mb-3">
-          Your future starts with one download
+          Your future starts here
         </h2>
         <p className="text-white/90 mb-8">
           Join the students already finding scholarships with Vela.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <DownloadButton
-            href={APK_URL}
-            className="flex h-[76px] w-72 max-w-full flex-col items-center justify-center rounded-full bg-white px-8 py-4 text-center text-base font-bold text-[#E40014] shadow-xl transition hover:bg-red-50"
-          >
-            Download the Vela App
-            <span className="block text-xs font-semibold text-[#E40014]/80 mt-1">
-              Free to download · Android · 2.9 MB
-            </span>
-          </DownloadButton>
           <a
             href={WEB_APP_URL}
-            className="flex h-[76px] w-72 max-w-full flex-col items-center justify-center rounded-full border-2 border-white px-8 py-4 text-center text-base font-bold text-white shadow-xl transition hover:bg-white/10"
+            className="flex h-[76px] w-72 max-w-full flex-col items-center justify-center rounded-full bg-white px-8 py-4 text-center text-base font-bold text-[#E40014] shadow-xl transition hover:bg-red-50"
           >
             Use Vela on the Web
-            <span className="block text-xs font-semibold text-white/85 mt-1">
+            <span className="block text-xs font-semibold text-[#E40014]/80 mt-1">
               No download needed
             </span>
           </a>
         </div>
-        <p className="mt-4 text-sm text-white/90">
-          If your phone asks, tap Allow, then Install anyway.
-        </p>
       </section>
 
       {/* ── FOOTER LINE ── */}
