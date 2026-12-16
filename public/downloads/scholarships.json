@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-16",
- "lastChecked": "2026-12-16",
+ "updated": "2026-12-17",
+ "lastChecked": "2026-12-17",
  "scholarships": [
   {
    "id": "commonwealth-shared",
@@ -3062,6 +3062,152 @@
     "english-test"
    ],
    "fit": "Every admitted Masters and PhD student is funded in Thailand, with housing and a monthly stipend. Best for science and engineering graduates who can sit the written examination and interview.",
+   "levels": [
+    "Masters",
+    "PhD"
+   ]
+  },
+  {
+   "id": "unesco-great-wall-china",
+   "name": "UNESCO China Great Wall Co Sponsored Fellowships 2027 to 2028",
+   "body": "UNESCO and the Government of the People's Republic of China",
+   "uni": "Selected Chinese universities",
+   "uniShort": "Chinese universities",
+   "country": "China",
+   "tags": [
+    "All"
+   ],
+   "scope": "Selected countries",
+   "funding": "full",
+   "covers": "75 fellowships in total for 2027 to 2028, with 16 new places. China waives tuition and pays a monthly living allowance of 3000 Chinese yuan for Masters students and 3500 Chinese yuan for doctoral students, with university dormitory accommodation or a housing subsidy and comprehensive medical insurance. UNESCO pays international travel to China at the start and home at the end, a pocket allowance of 80 US dollars a month, and a termination allowance for excess luggage.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": true,
+    "home": true
+   },
+   "eligibility": "English test: Required for English taught programmes, such as IELTS or TOEFL, or a UNESCO Certificate of Language Knowledge signed and stamped by a certified language institution or tutor if you cannot provide an international certificate. Chinese taught degree programmes need HSK level 4. Nigeria is one of the 135 invited developing Member States, so Nigerians can apply, but only through the National Commission for UNESCO in Nigeria. Each country can nominate at most two candidates. Masters applicants need a bachelor degree and must be under 35 on 1 September 2027. Doctoral applicants need a master degree and must be under 40 on 1 September 2027. A pre admission letter from a Chinese university is mandatory this year. Proof of funds is not listed. An ordinary passport is required, service and diplomatic passports are not accepted. Employment evidence is not listed as a standalone document. A completed Foreigner Physical Examination Form in English is mandatory.",
+   "courses": [
+    "Education",
+    "Culture",
+    "Communication",
+    "Science and technology"
+   ],
+   "courseNote": "Masters and doctoral degrees of two to five years at selected Chinese universities, taught in English or Chinese, plus one year visiting scholar programmes. The exact programmes depend on the host university, so check the China Scholarship Council list on Campus China. Apply on the Chinese Government Scholarship system as Type A, agency number 00001, then submit the form and documents to the National Commission for UNESCO in Nigeria by 28 January 2027. National Commissions send nominations to UNESCO by 15 February 2027. Ask the Commission early, as it may set an earlier national deadline.",
+   "deadlineDate": "2027-01-28",
+   "deadlineLabel": "28 January 2027 to your National Commission for UNESCO",
+   "openedDate": "2026-12-07",
+   "openedKind": "opened",
+   "isNew": true,
+   "applyUrl": "https://www.unesco.org/en/fellowships/greatwall",
+   "sourceName": "UNESCO",
+   "applyLabel": "Apply on the UNESCO official page",
+   "docs": [
+    "passport",
+    "transcripts",
+    "degree-cert",
+    "references",
+    "english-test"
+   ],
+   "fit": "Fully funded Masters and PhD study in China with return flights paid by UNESCO, but only 16 new places worldwide and Nigeria can nominate at most two people. Start with the pre admission letter and the National Commission now.",
+   "levels": [
+    "Masters",
+    "PhD"
+   ]
+  },
+  {
+   "id": "hbku-graduate-qatar",
+   "name": "HBKU Graduate Scholarships, Hamad Bin Khalifa University, Qatar",
+   "body": "Hamad Bin Khalifa University, Qatar Foundation",
+   "uni": "Hamad Bin Khalifa University, Doha, Qatar",
+   "uniShort": "HBKU Qatar",
+   "country": "Qatar",
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "part",
+   "covers": "Selected full time graduate students can receive a tuition waiver and a monthly stipend. PhD tuition is waived in full. Masters tuition waivers are partial, 75 percent for STEM Masters and 60 percent for SHAPE Masters and MA programmes, with no waiver for LLM and MS Economics. International Masters students selected for a stipend receive 7000 Qatari riyals a month for up to 21 months, and international PhD students 9000 Qatari riyals a month for up to 45 months, while serving as a research or teaching assistant. International students receive one round trip airfare, inbound at the start and outbound on graduation. Housing is not paid directly, students pay it from the stipend or personal funds, and Masters tuition is not covered in full, so it is not listed as fully funded here. Awards depend on merit, need and available funds and are not guaranteed.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": true,
+    "home": false
+   },
+   "eligibility": "English test: Check your programme. HBKU programmes set their own English rules, and some accept an official letter confirming your degree was taught in English instead of a test score. International graduate applicants can apply, so Nigerians can apply. You are considered for scholarships during admission, there is no separate scholarship application. Applicants should have a strong academic record, with a minimum 3.0 GPA out of 4.0 stated for several colleges. No university offer letter is needed before applying, accepted applicants receive one. Proof of funds is not listed on the scholarship page. A passport is not named on the scholarship page, check your college admission requirements. Employment evidence is not listed, but stipend holders work as research assistants for 10 hours a week. The application fee is 250 Qatari riyals and is not refundable.",
+   "courses": [
+    "Master of Science in Data Science and Engineering",
+    "Master of Science in Cybersecurity",
+    "PhD in Computer Science and Engineering",
+    "Master of Science in Sustainable Energy",
+    "PhD in Sustainable Energy",
+    "Master of Science in Biological and Biomedical Sciences",
+    "PhD in Biological and Biomedical Sciences",
+    "Master of Public Policy"
+   ],
+   "courseNote": "Graduate programmes run across the College of Science and Engineering, College of Health and Life Sciences, College of Islamic Studies, College of Humanities and Social Sciences, College of Law, College of Public Policy, School of Economics and Management and School of Education. Check your exact programme on the HBKU site before applying, as waivers differ by programme and certificate programmes have no waiver. You can submit up to two applications per academic year.",
+   "deadlineDate": "2027-02-01",
+   "deadlineLabel": "1 February 2027 for international graduate applicants",
+   "openedDate": "2026-10-01",
+   "openedKind": "opened",
+   "isNew": true,
+   "applyUrl": "https://www.hbku.edu.qa/en/graduate-admissions",
+   "sourceName": "Hamad Bin Khalifa University",
+   "applyLabel": "Apply on the HBKU official page",
+   "docs": [
+    "transcripts",
+    "degree-cert",
+    "references",
+    "english-test"
+   ],
+   "fit": "Strong monthly stipend and flights in Qatar, with full PhD tuition waived. Masters students still pay part of tuition and pay housing from the stipend, so budget for that gap.",
+   "levels": [
+    "Masters",
+    "PhD"
+   ]
+  },
+  {
+   "id": "csc-xiamen",
+   "name": "Chinese Government Scholarship, High Level Postgraduate, Xiamen University",
+   "body": "China Scholarship Council, via Xiamen University",
+   "uni": "Xiamen University, China",
+   "uniShort": "Xiamen University",
+   "country": "China",
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "part",
+   "covers": "Tuition fees, free university dormitory or an accommodation subsidy, comprehensive medical insurance of 800 Chinese yuan per person per year, and a monthly stipend of 3000 Chinese yuan for Masters students and 3500 Chinese yuan for doctoral students. Xiamen University can nominate 100 candidates under the High Level Postgraduate programme, with final approval by the China Scholarship Council. Flights are not listed, so plan travel costs separately. That is why it is not listed as fully funded here.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": true
+   },
+   "eligibility": "English test: Check your programme. Language requirements follow the Xiamen University admission guide for your degree and the language of instruction. International applicants can apply, so Nigerians can apply. Masters applicants need a bachelor degree and must be under 35 in September 2027. Doctoral applicants need a master degree and must be under 40 in September 2027. No university offer letter is needed before applying, but postgraduate applicants should obtain a pre acceptance letter signed by the supervisor and stamped by the college and upload it to both application systems. Proof of funds is not listed. A passport is required under the Xiamen admission guides, check the guide for your degree for validity rules. Employment evidence is not listed on the scholarship guide. Scholarship holders cannot hold another Chinese government or university scholarship at the same time.",
+   "courses": [
+    "Applied Economics",
+    "Theoretical Economics",
+    "Finance"
+   ],
+   "courseNote": "The High Level Postgraduate programme covers all Masters and doctoral programmes of Xiamen University listed in the Chinese Government Scholarship online system. The named courses above are the English taught Silk Road majors, which are still subject to China Scholarship Council approval, so do not rely on that strand alone. Masters programmes run 2 or 3 years and doctoral programmes 4 years. Apply on the CSC system as Type B, agency number 10384, and on the Xiamen University system. Results are published in July or August 2027.",
+   "deadlineDate": "2027-02-20",
+   "deadlineLabel": "20 February 2027, Beijing time",
+   "openedDate": "2026-12-01",
+   "openedKind": "opened",
+   "isNew": true,
+   "applyUrl": "https://admissions.xmu.edu.cn/info/1038/1863.htm",
+   "sourceName": "Xiamen University",
+   "applyLabel": "Apply on the Xiamen University official page",
+   "docs": [
+    "passport",
+    "transcripts",
+    "degree-cert",
+    "references",
+    "english-test"
+   ],
+   "fit": "Tuition, housing, insurance and a monthly stipend in China, with flights not listed. Best for applicants who can secure a supervisor pre acceptance letter early.",
    "levels": [
     "Masters",
     "PhD"
