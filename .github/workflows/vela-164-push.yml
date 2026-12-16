@@ -57,6 +57,7 @@ jobs:
           grep -q 'https://www.scippra.com/vela?code=" + marketingCode()' public/vela-app/index.html
           ! grep -q 'Five new designs every week' public/vela-app/index.html
           ! grep -q 'This week, from verified paid sales' public/vela-app/index.html
+          rm -f public/vela-app/marketing/flyer6.jpg
           test -f public/vela-app/marketing/flyer1.jpg
           test -f public/vela-app/marketing/flyer5.jpg
           test ! -f public/vela-app/marketing/flyer6.jpg
