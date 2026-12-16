@@ -1,0 +1,86 @@
+name: Vela 1.64 weekly flyers one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-164-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/1147548371489803/fd91lkwlp1yruzt8wmr1q19f/vela-1.64-push-bundle.zip"
+          echo "4184d8f29b9400aed7f0c0fd2861bbd68bde7a457533743987b4319cb0758197  /tmp/bundle.zip" | sha256sum -c -
+          rm -rf public/vela-app/admin/assets
+          unzip -o /tmp/bundle.zip
+          echo "c883778cc45190f87c883affa7da605eb7a1ca5e31d5772bedb65bece0692753  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.64"' public/vela-app/index.html
+          grep -q 'var APP_VERSION_CODE = 66;' public/vela-app/index.html
+          grep -q 'Marketing Tool' public/vela-app/index.html
+          grep -q 'marketer_leaderboard' public/vela-app/index.html
+          grep -q 'Welcome to Vela' public/vela-app/index.html
+          grep -q '19. Limitation of liability' public/vela-app/index.html
+          grep -q '24. Contact' public/vela-app/index.html
+          ! grep -q 'mticon gold">1' public/vela-app/index.html
+          ! grep -q 'mticon">F' public/vela-app/index.html
+          grep -q 'openLeaderboard.*<b>Leaderboard</b>' public/vela-app/index.html
+          grep -q 'openWeeklyFlyers.*<b>Weekly Flyers</b>' public/vela-app/index.html
+          grep -q 'Weekly Flyers' public/vela-app/index.html
+          grep -q 'Documents ready' public/vela-app/index.html
+          grep -q 'function cleanDocuments' public/vela-app/index.html
+          grep -q '"title": "CV, academic and professional"' public/vela-app/index.html
+          grep -q '"title": "Official academic transcript"' public/vela-app/index.html
+          grep -q '"title": "BSc degree certificate"' public/vela-app/index.html
+          grep -q '"title": "Two academic reference letters"' public/vela-app/index.html
+          grep -q '"title": "Research proposal"' public/vela-app/index.html
+          grep -q '"title": "ND certificate and transcript"' public/vela-app/index.html
+          grep -q '"title": "International passport"' public/vela-app/index.html
+          grep -q '"title": "Personal statement / Statement of purpose"' public/vela-app/index.html
+          grep -q '"title": "English language test if required"' public/vela-app/index.html
+          grep -q '"title": "Proof of funds"' public/vela-app/index.html
+          grep -q '"title": "University offer letter, conditional or unconditional"' public/vela-app/index.html
+          ! grep -q 'Showing data analysis work' public/vela-app/index.html
+          ! grep -q 'Rivers State University, Animal Science' public/vela-app/index.html
+          ! grep -q 'ND Agricultural Technology' public/vela-app/index.html
+          ! grep -q 'Research proposal, not needed' public/vela-app/index.html
+          ! grep -q 'documents: docs && docs.length ? docs' public/vela-app/index.html
+          grep -q 'This account has no marketing code yet' public/vela-app/index.html
+          grep -q 'Your marketing code could not be loaded' public/vela-app/index.html
+          grep -q 'sign out and sign in again' public/vela-app/index.html
+          grep -q 'state.view === "wallet" || state.view === "mktpeople" || state.view === "weeklyflyers"' public/vela-app/index.html
+          ! grep -q 'marketing/flyer6.jpg' public/vela-app/index.html
+          grep -q 'marketing/flyer5.jpg' public/vela-app/index.html
+          grep -q 'name: "TGIF"' public/vela-app/index.html
+          grep -q 'https://www.scippra.com/vela?code=" + marketingCode()' public/vela-app/index.html
+          ! grep -q 'Five new designs every week' public/vela-app/index.html
+          ! grep -q 'This week, from verified paid sales' public/vela-app/index.html
+          test -f public/vela-app/marketing/flyer1.jpg
+          test -f public/vela-app/marketing/flyer5.jpg
+          test ! -f public/vela-app/marketing/flyer6.jpg
+          grep -q 'regCodeFromLink' public/vela-app/index.html
+          grep -q 'Copy share link' public/vela-app/index.html
+          grep -q 'free_search_limit' public/vela-app/index.html
+          grep -q 'return "light";' public/vela-app/index.html
+          grep -q '"versionCode": 66' public/downloads/vela-version.json
+          test -f app/vela/page.jsx
+          test -f public/vela-app/admin/index.html
+          test -f public/vela-app/admin/admin-shim.js
+          test -f public/vela-app/admin/assets/index-3dw8dafa.js
+          grep -q 'Plan access' public/vela-app/admin/assets/index-3dw8dafa.js
+          grep -q 'Search limit' public/vela-app/admin/assets/index-3dw8dafa.js
+          grep -q 'Set target' public/vela-app/admin/assets/index-3dw8dafa.js
+          ! grep -q '__VELA_ANON_KEY__' public/vela-app/admin/admin-shim.js
+          python3 -c "import json; d=json.load(open('public/downloads/scholarships.json')); assert len(d['scholarships'])==58, len(d['scholarships']); print('feed 58 preserved')"
+      - name: Commit Vela 1.64 and remove workflow
+        run: |
+          rm .github/workflows/vela-164-push.yml
+          rm -f public/vela-app/marketing/flyer6.jpg
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/vela-app/admin public/vela-app/marketing public/downloads/vela.apk public/downloads/vela-version.json app/vela/page.jsx .github/workflows/vela-164-push.yml
+          git status --short
+          git commit -m "Vela 1.64: fresh distinct Weekly Flyers"
+          git push
