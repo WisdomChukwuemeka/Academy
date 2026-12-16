@@ -751,8 +751,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.70";
-var APP_VERSION_CODE = 72;
+var APP_VERSION = "1.71";
+var APP_VERSION_CODE = 73;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -8661,7 +8661,13 @@ function saveFlyer(index, share){
     var name = flyerFileName(index);
     var dataUrl = c.toDataURL("image/jpeg", 0.92);
     var base64 = dataUrl.split(",")[1] || "";
-    if(window.VelaBridge && share && window.VelaBridge.shareImage && window.VelaBridge.shareImage(base64, name, "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " here: https://www.scippra.com/vela?code=" + marketingCode())) return;
+    if(window.VelaBridge && share && window.VelaBridge.shareImage){
+      if(window.VelaBridge.shareImage(base64, name, "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " here: https://www.scippra.com/vela?code=" + marketingCode())) return;
+      /* In the app a refused share must say so, never fall
+         through to a silent web download. */
+      toast("Share could not open. Tap Download, then share the flyer from your Downloads.");
+      return;
+    }
     if(window.VelaBridge && !share && window.VelaBridge.saveImage && window.VelaBridge.saveImage(base64, name)){ toast("Flyer saved to Downloads."); return; }
     c.toBlob(function(blob){
       if(!blob){ toast("The flyer could not be made. Try again."); return; }
