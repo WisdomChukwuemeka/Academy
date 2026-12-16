@@ -751,8 +751,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.71";
-var APP_VERSION_CODE = 73;
+var APP_VERSION = "1.72";
+var APP_VERSION_CODE = 74;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -7938,7 +7938,7 @@ function renderRegister(){
   var pre = state.regDraft || ((!state.registered && state.profile) ? state.profile : {});
   h += '<div class="field"><label for="regName">Full name</label><input id="regName" type="text" maxlength="100" placeholder="Your full name" value="' + esc(pre.name || "") + '"></div>';
   h += '<div class="field"><label for="regEmail">Email</label><input id="regEmail" type="email" maxlength="254" placeholder="you@gmail.com" value="' + esc(pre.email || "") + '"></div>';
-  h += '<div class="field"><label for="regPhone">Phone number</label><input id="regPhone" type="tel" maxlength="30" placeholder="Your phone number" value="' + esc(pre.phone || "") + '"></div>';
+  h += '<div class="field"><label for="regPhone">Phone number</label><input id="regPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="Your 11 digit number" value="' + esc(pre.phone || "") + '"></div>';
   h += '<div class="field"><label for="regCountry">Country</label><select id="regCountry">' + countryOptionsHTML(pre.country || "") + "</select></div>";
   h += '<div class="field"><label for="regPass">Password</label><div class="pwrow"><input id="regPass" type="password" maxlength="128" placeholder="At least 8 characters" oninput="STUI.pwStrength(\'regPass\',\'regPwFill\',\'regPwText\',\'regPwWrap\')"><button type="button" class="eyebtn" onclick="STUI.togglePw(\'regPass\')" aria-label="Show password">' + EYE_SVG + "</button></div><div class=\"pwstrength\" id=\"regPwWrap\"><div class=\"pwbar\"><span id=\"regPwFill\"></span></div><p class=\"pwtext\" id=\"regPwText\"></p><ul class=\"pwcheck\"><li><span class=\"tick\">✓</span>8+ characters</li><li><span class=\"tick\">✓</span>Capital letter</li><li><span class=\"tick\">✓</span>Small letter</li><li><span class=\"tick\">✓</span>Number</li><li><span class=\"tick\">✓</span>Symbol</li></ul></div></div>";
   /* Referral code (Vela 1.6): optional. A typed code is checked
@@ -11147,7 +11147,7 @@ window.STUI = {
   },
   doRegister: function(){
     if(!isOnline()){ state.authError = "Turn your data on to register."; render(); return Promise.resolve(false); }
-    var name = fval("regName").slice(0, 100), email = fval("regEmail").toLowerCase(), phone = fval("regPhone").slice(0, 30), country = fval("regCountry"), pw = fval("regPass");
+    var name = fval("regName").slice(0, 100), email = fval("regEmail").toLowerCase(), phone = fval("regPhone").replace(/[^0-9]/g, ""), country = fval("regCountry"), pw = fval("regPass");
     /* Password rules (Vela 1.16, Wisdom 2026-12-07): the page never
        refreshes and the form is never wiped on an error. The typed
        name, email, phone, country and referral code are kept in
@@ -11157,7 +11157,7 @@ window.STUI = {
     state.regRefCode = fval("regCode").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
     if(!name){ state.authError = "Type your full name first."; render(); return Promise.resolve(false); }
     if(!email || email.length > 254 || email.indexOf("@") < 0 || email.indexOf(".") < 0){ state.authError = "Type a valid email address."; render(); return Promise.resolve(false); }
-    if(!phone || normPhone(phone).length < 7){ state.authError = "Type a valid phone number."; render(); return Promise.resolve(false); }
+    if(!/^0[0-9]{10}$/.test(phone)){ state.authError = "Enter your 11 digit phone number."; render(); return Promise.resolve(false); }
     if(!country){ state.authError = "Pick your country first."; render(); return Promise.resolve(false); }
     if(!acceptablePassword(pw)){ state.authError = PASSWORD_RULE_MSG; render(); return Promise.resolve(false); }
     /* One email, one account, and one phone number, one account
