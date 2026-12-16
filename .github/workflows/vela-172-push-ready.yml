@@ -1,0 +1,53 @@
+name: Vela 1.72 phone 11 digits one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-172-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Guard current live version and download button removal
+        run: |
+          grep -q '"versionCode": 73' public/downloads/vela-version.json
+          grep -q '"versionName": "1.71"' public/downloads/vela-version.json
+          if grep -qi 'Download the Vela App' app/scholarships/page.jsx; then echo "FAIL download button back on Scippra"; exit 1; fi
+          if grep -qi 'Install anyway' app/scholarships/page.jsx; then echo "FAIL install anyway back on Scippra"; exit 1; fi
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/2178550059696193/rzaaiart51aoclfk7u5a7u1z/vela-1.72-push-bundle.zip"
+          echo "d03c4def2112b85ccf20b2d9e7031c7f390247ea3f8e15cd2b9c4ed2042e3566  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+          echo "a0064c4f2d825d71e059640b5517cf709a547649a282c09f3257319660c600bc  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.72"' public/vela-app/index.html
+          grep -q 'var APP_VERSION_CODE = 74;' public/vela-app/index.html
+          grep -Fq 'id="regPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="Your 11 digit number"' public/vela-app/index.html
+          grep -Fq 'if(!/^0[0-9]{10}$/.test(phone)){ state.authError = "Enter your 11 digit phone number.";' public/vela-app/index.html
+          if grep -Fq 'normPhone(phone).length < 7' public/vela-app/index.html; then echo "FAIL old phone rule"; exit 1; fi
+          grep -q 'Marketing Tool' public/vela-app/index.html
+          grep -q 'Weekly Flyers' public/vela-app/index.html
+          grep -q 'Documents ready' public/vela-app/index.html
+          grep -q 'Already paid? Tap below to check.' public/vela-app/index.html
+          grep -q 'Check my Premium status' public/vela-app/index.html
+          grep -q 'Check my VIP status' public/vela-app/index.html
+          grep -q 'Pay with Paystack' public/vela-app/index.html
+          grep -q 'https://www.scippra.com/vela-app/vela-tutorial.mp4' public/vela-app/index.html
+          grep -q 'https://www.scippra.com/vela?code=' public/vela-app/index.html
+          grep -q 'countAppFirstOpen' public/vela-app/index.html
+          test -f public/vela-app/marketing/flyer1.jpg
+          test -f public/vela-app/marketing/flyer5.jpg
+          if test -f public/vela-app/marketing/flyer6.jpg; then echo "FAIL old flyer6"; exit 1; fi
+          if grep -qi 'Download the Vela App' app/scholarships/page.jsx; then echo "FAIL download button back on Scippra"; exit 1; fi
+          grep -q '"versionCode": 74' public/downloads/vela-version.json
+          grep -q '"versionName": "1.72"' public/downloads/vela-version.json
+      - name: Commit and remove workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm .github/workflows/vela-172-push.yml
+          git add public/vela-app/index.html public/downloads/vela.apk public/downloads/vela-version.json .github/workflows/vela-172-push.yml
+          git commit -m "Vela 1.72: registration phone must be 11 digits"
+          git push
