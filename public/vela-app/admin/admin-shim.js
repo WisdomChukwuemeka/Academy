@@ -657,6 +657,12 @@
         var visitsRaw = countersRaw
           ? asRecord(countersRaw.iphone_visits)
           : null;
+        var firstOpensRaw = countersRaw
+          ? asRecord(countersRaw.app_first_opens)
+          : null;
+        var registeredRaw = countersRaw
+          ? asRecord(countersRaw.registered)
+          : null;
         var downloadsTotal = downloadsRaw
           ? asNullableNumber(downloadsRaw.total)
           : null;
@@ -669,17 +675,41 @@
         var visitsToday = visitsRaw
           ? asNullableNumber(visitsRaw.today)
           : null;
+        var firstOpensTotal = firstOpensRaw
+          ? asNullableNumber(firstOpensRaw.total)
+          : null;
+        var firstOpensToday = firstOpensRaw
+          ? asNullableNumber(firstOpensRaw.today)
+          : null;
+        var registeredTotal = registeredRaw
+          ? asNullableNumber(registeredRaw.total)
+          : null;
+        var registeredToday = registeredRaw
+          ? asNullableNumber(registeredRaw.today)
+          : null;
         var counters =
           downloadsTotal != null &&
           downloadsToday != null &&
           visitsTotal != null &&
-          visitsToday != null
+          visitsToday != null &&
+          firstOpensTotal != null &&
+          firstOpensToday != null &&
+          registeredTotal != null &&
+          registeredToday != null
             ? {
                 apk_downloads: {
                   total: downloadsTotal,
                   today: downloadsToday,
                 },
                 iphone_visits: { total: visitsTotal, today: visitsToday },
+                app_first_opens: {
+                  total: firstOpensTotal,
+                  today: firstOpensToday,
+                },
+                registered: {
+                  total: registeredTotal,
+                  today: registeredToday,
+                },
               }
             : null;
 

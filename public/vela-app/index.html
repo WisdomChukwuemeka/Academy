@@ -751,8 +751,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.66";
-var APP_VERSION_CODE = 68;
+var APP_VERSION = "1.67";
+var APP_VERSION_CODE = 69;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -6594,6 +6594,40 @@ function countIphoneVisit(){
     fetch(SB_URL + "/functions/v1/vela-counters", opts).catch(function(){});
   }catch(e){}
 }
+/* ---------- App first opens counter (Android app only, Wisdom 2026-12-16) ----------
+   Counts phones that installed Vela and opened it successfully.
+   One random install ID is created on the first successful open
+   and kept on the phone, so updates never count again and an
+   uninstall plus reinstall counts as a new first open. Until the
+   server confirms, every later open retries with the same ID, so
+   a first open with no data still counts once data returns. The
+   web version never counts here: only the Android wrapper, which
+   injects VelaBridge and loads from android_asset, sends this. */
+var APP_INSTALL_ID_KEY = "vela_install_id_v1";
+var APP_FIRST_OPEN_KEY = "vela_first_open_counted_v1";
+function countAppFirstOpen(){
+  try{
+    if(!(window.VelaBridge || String(window.location.protocol) === "file:")) return;
+    if(LS.get(APP_FIRST_OPEN_KEY) === "1") return;
+    var installId = String(LS.get(APP_INSTALL_ID_KEY) || "");
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(installId)){
+      if(window.crypto && crypto.randomUUID) installId = crypto.randomUUID();
+      else installId = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c){
+        var r = Math.random() * 16 | 0, v = c === "x" ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+      LS.set(APP_INSTALL_ID_KEY, installId);
+    }
+    var opts = {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({counter: "app_first_opens", install_id: installId}),
+      keepalive: true};
+    try{ if(window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(5000); }catch(e){}
+    fetch(SB_URL + "/functions/v1/vela-counters", opts).then(function(r){
+      if(r && r.ok){ try{ LS.set(APP_FIRST_OPEN_KEY, "1"); }catch(e){} }
+    }).catch(function(){});
+  }catch(e){}
+}
 /* ---------- Referral (Vela 1.6, Wisdom 2026-12-07) ----------
    The referral bonus is 7.5 percent of the Premium price the
    referred friend paid. The server computes every amount; the app
@@ -12072,6 +12106,7 @@ function runTemplateCheck(){
   }
   resumePendingPayment(true);
   countIphoneVisit(); /* web only: one visit per device per day */
+  countAppFirstOpen(); /* Android app only: installed and opened successfully */
   /* ONLINE ONLY (Vela 1.4): the first server check runs at once.
      Until it answers the app renders as normal; the moment it
      fails, the turn data on screen takes over. */
