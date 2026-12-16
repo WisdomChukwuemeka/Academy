@@ -1,0 +1,36 @@
+name: Vela 1.67 App first opens one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-167-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify bundle
+        run: |
+          curl -fsSL -o /tmp/bundle.zip "https://muse.ai/files/1460091057188286/1439098884659232/bwq7xdbr0s1ype6qovh9o00r/vela-1.67-push-bundle.zip"
+          echo "94f24ca40eb7714faae1be162bf4a33aabe221ea11a69797e594e040850199a8  /tmp/bundle.zip" | sha256sum -c -
+          rm -rf public/vela-app/admin/assets
+          unzip -o /tmp/bundle.zip
+          echo "4eeaa1001edfe37d8b2fa107dcbb8927c5fc37efe1e6a85f7b28d5691c6708ff  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.67"' public/vela-app/index.html
+          grep -q 'var APP_VERSION_CODE = 69;' public/vela-app/index.html
+          grep -q 'countAppFirstOpen' public/vela-app/index.html
+          grep -q 'Downloads and app use' public/vela-app/admin/assets/index-3dw8dafa.js
+          grep -q 'App first opens' public/vela-app/admin/assets/index-3dw8dafa.js
+          grep -q 'marketing/flyer5.jpg' public/vela-app/index.html
+          ! grep -q 'marketing/flyer6.jpg' public/vela-app/index.html
+          rm -f public/vela-app/marketing/flyer6.jpg
+          python3 -c "import json; d=json.load(open('public/downloads/scholarships.json')); assert len(d['scholarships'])==58"
+      - name: Commit
+        run: |
+          rm .github/workflows/vela-167-push.yml
+          git config user.name "WisdomChukwuemeka"
+          git config user.email "wisdomchukwuemeka97@gmail.com"
+          git add public/vela-app/index.html public/vela-app/admin public/vela-app/marketing public/downloads/vela.apk public/downloads/vela-version.json app/vela/page.jsx .github/workflows/vela-167-push.yml
+          git commit -m "Vela 1.67: App first opens"
+          git push
