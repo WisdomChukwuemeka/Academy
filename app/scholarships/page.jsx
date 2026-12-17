@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { GraduationCap, CalendarDays, Mail } from "lucide-react";
+import DownloadButton from "./download-button";
 
 export const metadata = {
   title: "Scholarships to Study Abroad | Vela by Scippra Tech Academy",
@@ -119,6 +120,7 @@ export default function ScholarshipsPage() {
                 No download needed
               </span>
             </a>
+            <DownloadButton variant="hero" />
           </div>
         </div>
       </section>
@@ -210,6 +212,7 @@ export default function ScholarshipsPage() {
               No download needed
             </span>
           </a>
+          <DownloadButton variant="closing" />
         </div>
       </section>
 
