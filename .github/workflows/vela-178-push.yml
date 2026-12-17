@@ -13,7 +13,7 @@ jobs:
       - name: Guard and decode
         run: |
           grep -q '"versionCode": 79' public/downloads/vela-version.json
-          rm -f /tmp/bundle.zip; for part in .vela178-push/part*.b64; do base64 -d "$part" >> /tmp/bundle.zip; done
+          cat .vela178-push/part*.b64 | tr -d ' \t\r\n' | base64 -d > /tmp/bundle.zip
           echo "cd25892c39ca3a5819fb7d153d27cdb0ce3ec44d819855b3c370e7943eaed574  /tmp/bundle.zip" | sha256sum -c -
           unzip -o /tmp/bundle.zip
           rm -f public/vela-app/admin/assets/index-dcsnf1p2.js
