@@ -1,0 +1,52 @@
+name: Vela 1.73 weekly flyers one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-173-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Guard current live version
+        run: |
+          grep -q '"versionCode": 74' public/downloads/vela-version.json
+          grep -q '"versionName": "1.72"' public/downloads/vela-version.json
+          if grep -qi 'Download the Vela App' app/scholarships/page.jsx; then echo "FAIL download button back on Scippra"; exit 1; fi
+          if grep -qi 'Install anyway' app/scholarships/page.jsx; then echo "FAIL install anyway back on Scippra"; exit 1; fi
+      - name: Decode and verify bundle
+        run: |
+          rm -f /tmp/bundle.zip; for part in .vela173-push/part*.b64; do base64 -d "$part" >> /tmp/bundle.zip; done
+          echo "40715c54f45f8d90541118c1fc763ff41b346cd1d1193687cdb75eeaa165923c  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+          echo "1da65f77fdd8918c8c176ad100d1ac5a8351b88abe8b4e80db3d8c0d7b976557  public/downloads/vela.apk" | sha256sum -c -
+          echo "9b2092674cae2b09f7bb344ee6319dd7  public/vela-app/marketing/flyer1.jpg" | md5sum -c -
+          echo "80d70e3d6f9ffedce9844c283f1e7a4c  public/vela-app/marketing/flyer2.jpg" | md5sum -c -
+          echo "540493ea371bf14d7f6f7ab3dc4c99a5  public/vela-app/marketing/flyer3.jpg" | md5sum -c -
+          echo "f35bebc24aa92ba4692afedb13f7f7e6  public/vela-app/marketing/flyer4.jpg" | md5sum -c -
+          echo "a32e822376b005b2b67a4cfd1b428876  public/vela-app/marketing/flyer5.jpg" | md5sum -c -
+          if test -f public/vela-app/marketing/flyer6.jpg; then echo "FAIL old flyer6"; exit 1; fi
+          grep -q 'var APP_VERSION = "1.73"' public/vela-app/index.html
+          grep -q 'var APP_VERSION_CODE = 75;' public/vela-app/index.html
+          grep -q 'Marketing Tool' public/vela-app/index.html
+          grep -q 'Weekly Flyers' public/vela-app/index.html
+          grep -q 'Leaderboard' public/vela-app/index.html
+          grep -q 'openWallet' public/vela-app/index.html
+          grep -Fq 'id="regPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="Your 11 digit number"' public/vela-app/index.html
+          grep -q 'Use my code' public/vela-app/index.html
+          grep -q 'https://www.scippra.com/vela?code=' public/vela-app/index.html
+          grep -q 'Pay with Paystack' public/vela-app/index.html
+          grep -q '"versionCode": 75' public/downloads/vela-version.json
+          grep -q '"versionName": "1.73"' public/downloads/vela-version.json
+          if grep -qi 'Download the Vela App' app/scholarships/page.jsx; then echo "FAIL download button back on Scippra"; exit 1; fi
+      - name: Commit and remove workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm .github/workflows/vela-173-push.yml
+          rm -rf .vela173-push
+          git add public/vela-app/index.html public/vela-app/marketing/flyer1.jpg public/vela-app/marketing/flyer2.jpg public/vela-app/marketing/flyer3.jpg public/vela-app/marketing/flyer4.jpg public/vela-app/marketing/flyer5.jpg public/downloads/vela.apk public/downloads/vela-version.json .github/workflows/vela-173-push.yml .vela173-push
+          git commit -m "Vela 1.73: new weekly flyers with TGIF fifth"
+          git push
