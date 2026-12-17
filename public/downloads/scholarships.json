@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-17",
- "lastChecked": "2026-12-17",
+ "updated": "2026-12-18",
+ "lastChecked": "2026-12-18",
  "scholarships": [
   {
    "id": "commonwealth-shared",
@@ -3208,6 +3208,155 @@
     "english-test"
    ],
    "fit": "Tuition, housing, insurance and a monthly stipend in China, with flights not listed. Best for applicants who can secure a supervisor pre acceptance letter early.",
+   "levels": [
+    "Masters",
+    "PhD"
+   ]
+  },
+  {
+   "id": "csc-beihang",
+   "name": "Chinese Government Scholarship, High Level Postgraduate, Beihang University",
+   "body": "China Scholarship Council, via Beihang University",
+   "uni": "Beihang University, Beijing, China",
+   "uniShort": "Beihang University",
+   "country": "China",
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "part",
+   "covers": "Tuition fees, free university dormitory or an accommodation subsidy, a stipend and comprehensive medical insurance. The official Beihang page does not state the stipend amount. International travel expenses are not included, so plan flights separately. That is why it is not listed as fully funded here.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": true
+   },
+   "eligibility": "English test: Required for English taught programmes, IELTS Academic 6.0, TOEFL 90 or Duolingo 105 within two years. Chinese taught programmes need HSK level 5 with at least 180. International applicants can apply, so Nigerians can apply. Masters applicants need a bachelor degree and doctoral applicants need a master degree, or official proof of student status if graduating soon. No age limit is stated on the official Beihang scholarship page. No university offer letter is needed before applying, but all applicants are advised to contact a supervisor in advance for an acceptance letter, and the study plan of more than 1000 words must be signed by the supervisor. Proof of funds is not listed. A copy of the passport home page is required and the passport must not expire before September 2027. Employment evidence is required for any work experience listed in your resume, with certificates issued and stamped by employers. The application fee is 400 Chinese yuan by bank remittance and is not refundable, and Beihang fresh graduates do not pay it.",
+   "courses": [
+    "Masters programmes in the Beihang University major catalogue",
+    "Doctoral programmes in the Beihang University major catalogue"
+   ],
+   "courseNote": "Masters programmes run 2 to 3 years and doctoral programmes 4 years, with registration in September 2027. Check the Beihang major catalogue for your exact programme and language of instruction. Apply in both the Beihang online system and the Chinese Government Scholarship system as Type B, agency number 10006, with consistent documents in both. Applications are reviewed in batches and places are limited, so the second batch on 28 December 2026 is safer than waiting for the final batch.",
+   "deadlineDate": "2027-01-22",
+   "deadlineLabel": "22 January 2027 final batch, second batch 28 December 2026",
+   "openedDate": "2026-11-01",
+   "openedKind": "opened",
+   "isNew": true,
+   "applyUrl": "https://is.buaa.edu.cn/en/info/1416/3091.htm",
+   "sourceName": "Beihang University",
+   "applyLabel": "Apply on the Beihang University official page",
+   "docs": [
+    "passport",
+    "transcripts",
+    "degree-cert",
+    "references",
+    "english-test",
+    "cv",
+    "employment",
+    "research-proposal"
+   ],
+   "fit": "Tuition, housing, insurance and a stipend in Beijing, with flights not included. Best for applicants who can secure a supervisor acceptance letter and apply in the December batch.",
+   "levels": [
+    "Masters",
+    "PhD"
+   ]
+  },
+  {
+   "id": "csc-donghua",
+   "name": "Chinese Government Scholarship, High Level Postgraduate, Donghua University",
+   "body": "China Scholarship Council, via Donghua University",
+   "uni": "Donghua University, Shanghai, China",
+   "uniShort": "Donghua University",
+   "country": "China",
+   "tags": [
+    "All"
+   ],
+   "scope": "International students",
+   "funding": "part",
+   "covers": "Tuition fee waiver, on campus dormitory fee waiver, medical insurance fee waiver and a monthly stipend of 3000 Chinese yuan for Masters students and 3500 Chinese yuan for doctoral students, for the length of schooling. Flights are not listed, so plan travel costs separately. That is why it is not listed as fully funded here.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": true
+   },
+   "eligibility": "English test: Required for English taught programmes, IELTS Academic 6.0 or TOEFL iBT 80, with the test date on or after 1 September 2025. A stamped certificate that your previous degree was taught entirely in English can exempt you. Chinese taught programmes need HSK level 5 with at least 210 and an HSKK score. Non Chinese citizens with a valid ordinary foreign passport can apply, so Nigerians can apply. Masters scholarship applicants need a bachelor degree and must be under 35. Doctoral scholarship applicants need a master degree and must be under 40. No university offer letter is needed before applying, Donghua issues a pre admission letter around 20 March 2027 to applicants who pass its review. A statement of financial support signed by you and a financial guarantor is required even for scholarship applicants, to cover costs beyond the scholarship. Your passport should be valid until after 1 February 2028. Employment or internship certificates, signed and stamped, are required for experience listed in your CV. The application fee is 800 Chinese yuan and is not refundable. You can apply for one major only.",
+   "courses": [
+    "Masters programmes in the Donghua University 2027 catalogue",
+    "Doctoral programmes in the Donghua University 2027 catalogue"
+   ],
+   "courseNote": "Autumn intake only, September 2027. Masters programmes run 2 to 3 years and doctoral programmes 4 years. Apply first to Donghua University by 31 January 2027 for the best chance of selection, choosing CGS Category Type B or SGS as the source of funding. The degree guides also list a later entrance scholarship phase closing 15 April 2027. If Donghua issues you a pre admission letter, complete the Chinese Government Scholarship system as Category Type B, agency number 10255, within the time Donghua specifies. Results are announced in May to June 2027.",
+   "deadlineDate": "2027-01-31",
+   "deadlineLabel": "31 January 2027 for the best chance of selection",
+   "openedDate": "2026-12-01",
+   "openedKind": "opened",
+   "isNew": true,
+   "applyUrl": "https://english.dhu.edu.cn/2022/1125/c5221a318633/page.htm",
+   "sourceName": "Donghua University",
+   "applyLabel": "Apply on the Donghua University official page",
+   "docs": [
+    "passport",
+    "transcripts",
+    "degree-cert",
+    "references",
+    "english-test",
+    "cv",
+    "employment",
+    "proof-funds",
+    "research-proposal"
+   ],
+   "fit": "Tuition, dormitory, insurance and a monthly stipend in Shanghai, with flights not listed. Apply by 31 January 2027, as Donghua says that phase gives the best chance.",
+   "levels": [
+    "Masters",
+    "PhD"
+   ]
+  },
+  {
+   "id": "mauritius-africa-mass",
+   "name": "Mauritius Africa Scholarship Scheme 2027, MPhil and PhD",
+   "body": "Government of Mauritius, Ministry of Tertiary Education, Science and Research",
+   "uni": "Public higher education institutions in Mauritius",
+   "uniShort": "Mauritius public institutions",
+   "country": "Mauritius",
+   "tags": [
+    "All"
+   ],
+   "scope": "African Union and African Commonwealth countries",
+   "funding": "part",
+   "covers": "Annual fees and study related costs up to 160000 Mauritian rupees a year for students from outside SADC, which includes Nigeria, a monthly living allowance of 16500 Mauritian rupees described by the Ministry as part support, and return economy airfare. You buy your ticket to Mauritius yourself and claim the refund after arrival. Fees above the cap are yours to pay, accommodation is not guaranteed and is paid by you, health insurance is mandatory and paid by you, and you should arrive with at least 1000 US dollars for the first months. That is why it is not listed as fully funded here.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": true,
+    "home": false
+   },
+   "eligibility": "English test: Not listed in the official call or guidelines, check your chosen institution for its own language rules. Resident citizens of African Union member states or African Commonwealth countries can apply, so Nigerians can apply, but only through the Federal Scholarship Board in Abuja, the nominating agency named for Nigeria in the official 2027 list. Each country can nominate at most 15 candidates across all levels. MPhil applicants need a recognised bachelor degree with at least second class upper honours or equivalent and must not reach 40 by 1 January 2028. PhD applicants need a recognised master degree with a good record. You must include either an offer or admission letter from a Mauritian public institution or proof that you have applied for a seat, plus written consent from a prospective supervisor and a research proposal of 1000 to 1500 words. No separate proof of funds document is listed, but you must be able to cover costs above the caps and bring at least 1000 US dollars on arrival. A copy of your passport bio data page is required. Employment evidence is not listed, although a CV is required.",
+   "courses": [
+    "MPhil programmes at listed Mauritian public institutions",
+    "MPhil and PhD programmes at listed Mauritian public institutions",
+    "PhD programmes at listed Mauritian public institutions"
+   ],
+   "courseNote": "This scheme funds research degrees only at postgraduate level, MPhil, MPhil to PhD and PhD, full time on campus. No taught masters degree is listed. Postgraduate host institutions are the University of Mauritius, the University of Technology Mauritius, Universite des Mascareignes, the Mauritius Institute of Education and the Open University of Mauritius. Apply to the institution for a seat first, then submit through the Federal Scholarship Board in Abuja. The agency sends soft copies to Mauritius by 17 March 2027 and hard copies by 31 March 2027, and it may set an earlier deadline for Nigerian applicants, so contact it early. Direct applications to the Mauritian Ministry are not accepted.",
+   "deadlineDate": "2027-03-17",
+   "deadlineLabel": "17 March 2027 soft copies through your nominating agency, hard copies 31 March 2027",
+   "openedDate": "2026-09-23",
+   "openedKind": "opened",
+   "isNew": true,
+   "applyUrl": "https://tertiaryeducation.govmu.org/te/index.php/mass/",
+   "sourceName": "Ministry of Tertiary Education, Science and Research, Mauritius",
+   "applyLabel": "Apply on the Mauritius Ministry official page",
+   "docs": [
+    "passport",
+    "transcripts",
+    "degree-cert",
+    "references",
+    "cv",
+    "offer-letter",
+    "research-proposal",
+    "photo-birth"
+   ],
+   "fit": "Research study in Mauritius with capped fees, a part support living allowance and return airfare. Strong for MPhil and PhD applicants who can secure a supervisor and cover the extra costs.",
    "levels": [
     "Masters",
     "PhD"
