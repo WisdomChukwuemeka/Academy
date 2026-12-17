@@ -1,0 +1,46 @@
+name: Vela download button Scippra
+on:
+  push:
+    paths: [".github/workflows/vela-download-button.yml"]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Guard and patch
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib, base64, json, sys
+          v=json.load(open("public/downloads/vela-version.json"))
+          assert str(v.get("versionName"))=="1.75", f"version not 1.75 yet: {v}"
+          p=pathlib.Path("app/scholarships/page.jsx"); s=p.read_text()
+          assert s.count("Use Vela on the Web")>=2
+          assert "DownloadButton" not in s and "C Sharp" not in s
+          s=s.replace('import { GraduationCap, CalendarDays, Mail } from "lucide-react";',
+          'import { GraduationCap, CalendarDays, Mail } from "lucide-react";\nimport DownloadButton from "./download-button";',1)
+          hero="""              Use Vela on the Web
+              <span className="block text-xs font-semibold text-white/85 mt-1">
+                No download needed
+              </span>
+            </a>"""
+          assert hero in s; s=s.replace(hero,hero+'\n            <DownloadButton variant="hero" />',1)
+          closing="""            Use Vela on the Web
+            <span className="block text-xs font-semibold text-[#E40014]/80 mt-1">
+              No download needed
+            </span>
+          </a>"""
+          assert closing in s; s=s.replace(closing,closing+'\n          <DownloadButton variant="closing" />',1)
+          p.write_text(s)
+          pathlib.Path("app/scholarships/download-button.jsx").write_bytes(base64.b64decode("InVzZSBjbGllbnQiOwppbXBvcnQgeyB1c2VTdGF0ZSB9IGZyb20gInJlYWN0IjsKCi8vIERvd25sb2FkIGJ1dHRvbiBmb3IgdGhlIFZlbGEgc2Nob2xhcnNoaXBzIHBhZ2UgKFdpc2RvbSAyMDI2LTEyLTE3KS4KLy8gU2VydmVzIFNjaXBwcmEgb3duIGNvcHkgYXQgL2Rvd25sb2Fkcy92ZWxhLmFway4gT24gdGFwIGl0IHNob3dzIGEKLy8gZG93bmxvYWRpbmcgc3RhdGUgc28gcGVvcGxlIGtub3cgdGhlIGRvd25sb2FkIGhhcyBzdGFydGVkLCB0aGVuCi8vIHJlc3RvcmVzIGl0c2VsZiBhZnRlciBhIGZldyBzZWNvbmRzLgpleHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBEb3dubG9hZEJ1dHRvbih7IHZhcmlhbnQgPSAiaGVybyIgfSkgewogIGNvbnN0IFtkb3dubG9hZGluZywgc2V0RG93bmxvYWRpbmddID0gdXNlU3RhdGUoZmFsc2UpOwoKICBmdW5jdGlvbiBoYW5kbGVDbGljaygpIHsKICAgIGlmIChkb3dubG9hZGluZykgcmV0dXJuOwogICAgc2V0RG93bmxvYWRpbmcodHJ1ZSk7CiAgICB3aW5kb3cuc2V0VGltZW91dCgoKSA9PiBzZXREb3dubG9hZGluZyhmYWxzZSksIDYwMDApOwogIH0KCiAgY29uc3QgYmFzZSA9CiAgICAiZmxleCBoLVs3NnB4XSB3LTcyIG1heC13LWZ1bGwgZmxleC1jb2wgaXRlbXMtY2VudGVyIGp1c3RpZnktY2VudGVyIHJvdW5kZWQtZnVsbCBweC04IHB5LTQgdGV4dC1jZW50ZXIgdGV4dC1iYXNlIGZvbnQtYm9sZCBzaGFkb3cteGwgdHJhbnNpdGlvbiI7CiAgY29uc3QgY29sb3VycyA9CiAgICB2YXJpYW50ID09PSAiY2xvc2luZyIKICAgICAgPyAiYmctWyMxNDUzMkRdIHRleHQtd2hpdGUgaG92ZXI6YmctWyMwQjNEMjJdIgogICAgICA6ICJiZy13aGl0ZSB0ZXh0LVsjMTQ1MzJEXSBob3ZlcjpiZy1ncmVlbi01MCI7CgogIHJldHVybiAoCiAgICA8YQogICAgICBocmVmPSIvZG93bmxvYWRzL3ZlbGEuYXBrIgogICAgICBkb3dubG9hZD0iVmVsYS5hcGsiCiAgICAgIG9uQ2xpY2s9e2hhbmRsZUNsaWNrfQogICAgICBhcmlhLWRpc2FibGVkPXtkb3dubG9hZGluZ30KICAgICAgY2xhc3NOYW1lPXtgJHtiYXNlfSAke2NvbG91cnN9ICR7ZG93bmxvYWRpbmcgPyAicG9pbnRlci1ldmVudHMtbm9uZSBvcGFjaXR5LTgwIiA6ICIifWB9CiAgICA+CiAgICAgIHtkb3dubG9hZGluZyA/ICJEb3dubG9hZGluZyBWZWxhLi4uIHBsZWFzZSB3YWl0IiA6ICJEb3dubG9hZCBWZWxhIEFwcCJ9CiAgICAgIDxzcGFuIGNsYXNzTmFtZT0iYmxvY2sgdGV4dC14cyBmb250LXNlbWlib2xkIG9wYWNpdHktODAgbXQtMSI+CiAgICAgICAge2Rvd25sb2FkaW5nID8gIllvdXIgZG93bmxvYWQgaGFzIHN0YXJ0ZWQiIDogIkFuZHJvaWQgYXBwLCBhYm91dCA1LjIgTUIifQogICAgICA8L3NwYW4+CiAgICA8L2E+CiAgKTsKfQo="))
+          print("patched")
+          PYEOF
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/vela-download-button.yml
+          git add app/scholarships/page.jsx app/scholarships/download-button.jsx
+          git commit -m "Vela download button on scholarships page with downloading state"
+          git push
