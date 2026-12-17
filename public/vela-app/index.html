@@ -751,8 +751,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.77";
-var APP_VERSION_CODE = 78;
+var APP_VERSION = "1.78";
+var APP_VERSION_CODE = 80;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -4293,6 +4293,40 @@ function fetchFreeSearchLimit(){
     return freeSearchLimit;
   }).catch(function(){ return freeSearchLimit; });
 }
+/* Free visible limit control (Wisdom, 2026-12-16):
+   admin sets how many open scholarships free users can see, on
+   the server in vela_settings (free_visible_limit). A whole
+   number is the visible count, 0 locks all, and the word
+   unlimited shows all. Default stays 5 when no row exists or
+   the read fails. Cached on the phone so the last known
+   setting still applies. Premium, VIP, marketer demo and
+   admin bypass it exactly as before. */
+var freeVisibleLimit = (function(){
+  try {
+    var c = String(LS.get("vela_free_visible_limit_v1") || "");
+    if(c === "unlimited") return -1;
+    var n = parseInt(c, 10);
+    if(c !== "" && n >= 0 && n <= 1000) return n;
+  } catch(e){}
+  return FREE_HOME_LIMIT;
+})();
+function fetchFreeVisibleLimit(){
+  if(!sbOn() || !isOnline()) return Promise.resolve(freeVisibleLimit);
+  var before = freeVisibleLimit;
+  return sbGet("vela_settings?select=value&key=eq.free_visible_limit").then(function(rows){
+    var v = rows && rows[0] ? String(rows[0].value == null ? "" : rows[0].value) : "";
+    if(v === "unlimited"){ freeVisibleLimit = -1; LS.set("vela_free_visible_limit_v1", "unlimited"); }
+    else {
+      var n = parseInt(v, 10);
+      if(v !== "" && n >= 0 && n <= 1000){ freeVisibleLimit = n; LS.set("vela_free_visible_limit_v1", String(n)); }
+    }
+    if(freeVisibleLimit !== before && typeof render === "function"){ try { render(); } catch(e){} }
+    return freeVisibleLimit;
+  }).catch(function(){ return freeVisibleLimit; });
+}
+function freeVisibleSlice(list){
+  return freeVisibleLimit < 0 ? list : list.slice(0, freeVisibleLimit);
+}
 function paystackOn(){ return !!PAYSTACK_PUBLIC_KEY && PAYSTACK_PUBLIC_KEY.indexOf("__VELA") !== 0 && PAYSTACK_PUBLIC_KEY.indexOf("pk_") === 0; }
 /* Admin bypass (Wisdom, 2026-12-06): his own account gets everything
    for free so he can use the app to make ads. Every other user
@@ -4909,7 +4943,7 @@ function renderOpen(){
   if(state.level !== "All levels") list = list.filter(function(s){ return (s.levels || []).indexOf(state.level) >= 0; });
   if(state.country !== "All") list = list.filter(function(s){ return s.country === state.country; });
   var homeTotal = list.length;
-  if(!isPremium()) list = list.slice(0, FREE_HOME_LIMIT);
+  if(!isPremium()) list = freeVisibleSlice(list);
   if(state.newIds.length){
     var names = [];
     for(var i=0;i<state.newIds.length;i++){ var s = schById(state.newIds[i]); if(s) names.push(s.name); }
@@ -4921,7 +4955,7 @@ function renderOpen(){
     h += '<button class="' + (state.country === countries[c] ? "on" : "") + '" onclick="STUI.setCountry(\'' + escJS(countries[c]) + '\')">' + esc(countries[c]) + "</button>";
   }
   h += "</div>";
-  if(!list.length){ h += '<div class="empty">No open scholarships right now. Check the Upcoming tab for the next ones.</div>'; }
+  if(!list.length && !homeTotal){ h += '<div class="empty">No open scholarships right now. Check the Upcoming tab for the next ones.</div>'; }
   for(var j=0;j<list.length;j++) h += summaryCardHTML(list[j]);
   if(homeTotal > list.length) h += homeLimitHTML(homeTotal - list.length);
   h += '<div class="legend"><b>What the dots mean:</b><br><span><span class="dot g"></span> Green dot = 100 days or more left</span><br><span><span class="dot o"></span> Orange dot = 11 to 99 days left</span><br><span><span class="dot r"></span> Red dot = 10 days or less left</span></div>';
@@ -4958,7 +4992,7 @@ function renderSearch(){
   h += '<div class="searchwrap"><svg class="mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><input id="courseSearch" type="search" maxlength="120" placeholder="Type a course, for example Data Science" value="' + esc(q) + '" oninput="STUI.setQuery(this.value)" aria-label="Type a course"></div>';
   h += '<div class="suggest"><button onclick="STUI.setQuery(\'Data Science\')">Data Science</button><button onclick="STUI.setQuery(\'Machine Learning\')">Machine Learning</button><button onclick="STUI.setQuery(\'Economics and Data Science\')">Economics and Data Science</button></div>';
   if(q) h += '<p class="hint">' + results.length + " scholarship" + (results.length === 1 ? "" : "s") + " offering " + esc(q) + ".</p>";
-  if(!results.length){
+  if(!results.length && (isPremium() || freeVisibleLimit !== 0)){
     if(q && !isPremium()){
       h += '<div class="premlock" data-home-search-lock="1"><h2>Search is Premium</h2><p>The scholarship you are looking for is available with Vela Premium. Go Premium to see it.</p><button class="btn apply block" onclick="STUI.openPremium()">Go Premium</button></div>';
       return h;
@@ -5124,7 +5158,7 @@ function homeFive(){
   var list = openList();
   if(state.level !== "All levels") list = list.filter(function(s){ return (s.levels || []).indexOf(state.level) >= 0; });
   if(state.country !== "All") list = list.filter(function(s){ return s.country === state.country; });
-  return list.slice(0, FREE_HOME_LIMIT);
+  return freeVisibleSlice(list);
 }
 function freeSearchesUsed(){
   if(isPremium()){ LS.del("vela_free_searches_v1"); return 0; }
@@ -5171,7 +5205,7 @@ function renderUpcomingSearch(q, homeOnly){
   }
   if(res.open.length){
     var openTotal = res.open.length;
-    if(!isPremium()) res.open = res.open.slice(0, FREE_HOME_LIMIT);
+    if(!isPremium()) res.open = freeVisibleSlice(res.open);
     h += '<h2 class="sectiontitle">Open now</h2>';
     for(var i=0;i<res.open.length;i++){
       h += summaryCardHTML(res.open[i]);
@@ -10839,7 +10873,7 @@ window.STUI = {
     /* Premium price (Wisdom, 2026-12-06): read the price the admin
        set, and show it at once if it differs from the fallback. */
     if(!isPremiumPaid() && !isVipPaid()){
-      fetchPremiumPrice().then(function(n){ if(n !== PREMIUM_PRICE_KOBO) render(); }); fetchFreeSearchLimit();
+      fetchPremiumPrice().then(function(n){ if(n !== PREMIUM_PRICE_KOBO) render(); }); fetchFreeSearchLimit(); fetchFreeVisibleLimit();
     }
     /* A payment finished in the phone browser, or the Paystack window
        closed before the app heard back, leaves a reference behind:
@@ -11593,7 +11627,7 @@ window.STUI = {
       saveState(); checkDeadlineReminders(); render(); window.scrollTo(0,0);
       /* Premium price (Wisdom, 2026-12-06): read the price the admin
          set, and show it at once if it differs from the fallback. */
-      fetchPremiumPrice().then(function(n){ if(n !== PREMIUM_PRICE_KOBO) render(); }); fetchFreeSearchLimit();
+      fetchPremiumPrice().then(function(n){ if(n !== PREMIUM_PRICE_KOBO) render(); }); fetchFreeSearchLimit(); fetchFreeVisibleLimit();
       fetchVipPrice().then(function(n){ if(n !== VIP_PRICE_KOBO) render(); });
       return true;
     };
@@ -12316,6 +12350,7 @@ function runTemplateCheck(){
      Until it answers the app renders as normal; the moment it
      fails, the turn data on screen takes over. */
   refreshServerState();
+  fetchFreeVisibleLimit();
   checkDeadlineReminders();
   /* IN-APP UPDATE (Vela 1.5): notice a newer build once a day and
      show the banner. The check is silent when nothing is newer. */

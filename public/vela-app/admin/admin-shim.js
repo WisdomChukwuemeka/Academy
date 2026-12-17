@@ -52,6 +52,8 @@
   var ADMIN_DELETE_MESSAGE = "The admin account can never be deleted.";
   var ADMIN_LOCK_MESSAGE = "The admin account can never be locked.";
   var SAVE_FAILED_MESSAGE = "The price could not be saved. Please try again.";
+  var FREE_VISIBLE_SAVE_FAILED_MESSAGE =
+    "The free scholarships setting could not be saved. Please try again.";
   var LIMITS_SAVE_FAILED_MESSAGE =
     "The limits could not be saved. Please try again.";
   var PERCENT_SAVE_FAILED_MESSAGE =
@@ -106,6 +108,7 @@
     marketers: true,
     marketer_detail: true,
     get_marketer_target: true,
+    get_free_visible_limit: true,
   };
   var READ_ATTEMPTS = 2;
   var ATTEMPT_TIMEOUT_MS = 8000;
@@ -918,6 +921,35 @@
           return { ok: false, error: serverError !== "" ? serverError : SAVE_FAILED_MESSAGE, free_search_limit: null };
         },
         function () { return { ok: false, error: SAVE_FAILED_MESSAGE, free_search_limit: null }; },
+      );
+    },
+
+    getFreeVisibleLimit: function (args, adminKey) {
+      return postToStatsFunction({ action: "get_free_visible_limit" }, adminKey).then(
+        function (body) {
+          var root = asRecord(body);
+          if (!root || root.ok !== true) return { loaded: false, free_visible_limit: null };
+          var v = asNullableText(root.free_visible_limit);
+          return { loaded: v != null, free_visible_limit: v };
+        },
+        function () { return { loaded: false, free_visible_limit: null }; },
+      );
+    },
+
+    setFreeVisibleLimit: function (args, adminKey) {
+      return postToStatsFunction(
+        { action: "set_free_visible_limit", free_visible_limit: args ? args.free_visible_limit : undefined },
+        adminKey,
+      ).then(
+        function (body) {
+          var root = asRecord(body);
+          if (root && root.ok === true) {
+            return { ok: true, error: "", free_visible_limit: asNullableText(root.free_visible_limit) };
+          }
+          var serverError = root ? asText(root.error) : "";
+          return { ok: false, error: serverError !== "" ? serverError : FREE_VISIBLE_SAVE_FAILED_MESSAGE, free_visible_limit: null };
+        },
+        function () { return { ok: false, error: FREE_VISIBLE_SAVE_FAILED_MESSAGE, free_visible_limit: null }; },
       );
     },
 
@@ -2482,6 +2514,7 @@
   var WRITE_ACTIONS = {
     setPremiumPrice: true,
     setSearchLimit: true,
+    setFreeVisibleLimit: true,
     setMarketerTarget: true,
     setVipPrice: true,
     setWithdrawalLimits: true,
