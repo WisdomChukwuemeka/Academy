@@ -644,6 +644,26 @@
           payments: asNumber(totalsRaw.payments),
           alerts_sent: asNumber(totalsRaw.alerts_sent),
           scholarships: asNumber(totalsRaw.scholarships),
+          // Revenue breakdown. Nullable on purpose: an older
+          // server answer must hide these cards, never show
+          // them as false zeros.
+          gross_charged_kobo: asNullableNumber(totalsRaw.gross_charged_kobo),
+          plan_revenue_kobo: asNullableNumber(totalsRaw.plan_revenue_kobo),
+          paystack_fees_kobo: asNullableNumber(totalsRaw.paystack_fees_kobo),
+          commission_earned_kobo: asNullableNumber(
+            totalsRaw.commission_earned_kobo,
+          ),
+          commission_paid_kobo: asNullableNumber(
+            totalsRaw.commission_paid_kobo,
+          ),
+          pending_withdrawals_kobo: asNullableNumber(
+            totalsRaw.pending_withdrawals_kobo,
+          ),
+          net_remaining_kobo: asNullableNumber(totalsRaw.net_remaining_kobo),
+          test_payments_kobo: asNullableNumber(totalsRaw.test_payments_kobo),
+          refunded_kobo: asNullableNumber(totalsRaw.refunded_kobo),
+          premium_count: asNullableNumber(totalsRaw.premium_count),
+          vip_count: asNullableNumber(totalsRaw.vip_count),
         };
 
         // Counters arrive only once the updated function is

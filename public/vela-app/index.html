@@ -751,8 +751,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.75";
-var APP_VERSION_CODE = 77;
+var APP_VERSION = "1.76";
+var APP_VERSION_CODE = 78;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -4186,7 +4186,7 @@ var EYE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.
 var SB_URL = "https://jbwxsnozsfletudmwvdr.supabase.co";
 var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impid3hzbm96c2ZsZXR1ZG13dmRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjUxMDUsImV4cCI6MjExMjA0MTEwNX0.KEDzVSUPOgLNdvXUR3qo3iCa8mFQZC8lQ2TpyhXEemE";
 
-/* Vela Premium, locked 2026-12-06 (Wisdom): one payment of 2000 naira
+/* Vela Premium, locked 2026-12-06 (Wisdom): one payment of 5000 naira
    through Paystack, never a monthly charge. The PUBLIC key is safe to
    ship in the app: it only starts a payment. The SECRET key must NEVER
    appear in this file or in the APK: it lives only as a Supabase Edge
@@ -4195,7 +4195,7 @@ var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
    in the real public key below, the Premium screen says payments are
    not set up yet and no payment can start. */
 var PAYSTACK_PUBLIC_KEY = "pk_live_8e77149e141f988a54899c5ae6c982b25d148e5d";
-var PREMIUM_PRICE_KOBO = 200000;
+var PREMIUM_PRICE_KOBO = 500000;
 /* Premium price control (Wisdom, 2026-12-06): the price lives on the
    server in vela_settings (premium_price_kobo) and Wisdom changes it
    from the Vela admin dashboard. The app reads it on sign in and
@@ -4205,7 +4205,7 @@ var PREMIUM_PRICE_KOBO = 200000;
    price: the control lives only in the admin dashboard. */
 var premiumPriceKobo = (function(){
   try {
-    var c = parseInt(LS.get("vela_premium_price_kobo_v1") || "", 10);
+    var c = parseInt(LS.get("vela_premium_price_kobo_v2") || "", 10);
     if(c >= 100 && c <= 10000000) return c;
   } catch(e){}
   return PREMIUM_PRICE_KOBO;
@@ -4221,7 +4221,7 @@ function fetchPremiumPrice(){
     var n = parseInt(String(v == null ? "" : v), 10);
     if(n >= 100 && n <= 10000000){
       premiumPriceKobo = n;
-      LS.set("vela_premium_price_kobo_v1", String(n));
+      LS.set("vela_premium_price_kobo_v2", String(n));
     }
     return premiumPriceKobo;
   }).catch(function(){ return premiumPriceKobo; });
@@ -4232,10 +4232,10 @@ function fetchPremiumPrice(){
    (vip_price_kobo) exactly like the Premium price, and the app reads
    it on sign in and when the VIP screen opens, caching it on the
    phone. VIP_PRICE_KOBO below is only the fallback. */
-var VIP_PRICE_KOBO = 2000000;
+var VIP_PRICE_KOBO = 2500000;
 var vipPriceKobo = (function(){
   try {
-    var c = parseInt(LS.get("vela_vip_price_kobo_v1") || "", 10);
+    var c = parseInt(LS.get("vela_vip_price_kobo_v2") || "", 10);
     if(c >= 100 && c <= 10000000) return c;
   } catch(e){}
   return VIP_PRICE_KOBO;
@@ -4251,7 +4251,7 @@ function fetchVipPrice(){
     var n = parseInt(String(v == null ? "" : v), 10);
     if(n >= 100 && n <= 10000000){
       vipPriceKobo = n;
-      LS.set("vela_vip_price_kobo_v1", String(n));
+      LS.set("vela_vip_price_kobo_v2", String(n));
     }
     return vipPriceKobo;
   }).catch(function(){ return vipPriceKobo; });
@@ -5042,7 +5042,7 @@ function confirmOverlayHTML(){
 /* Withdrawal card (Vela 1.6): the app's own pop-up, like the
    confirm popup, never window.confirm. It asks for the bank
    account number, account name, bank name and the amount to be
-   paid. The amount is the person's choice, at least 50,000 naira
+   paid. The amount is the person's choice, at least 5,000 naira
    and no more than the wallet balance; the admin pays exactly that
    amount by bank transfer and the rest stays in the wallet. The
    Save button locks the moment it is tapped, so a double tap can
@@ -6624,7 +6624,7 @@ function countAppFirstOpen(){
    then deletes the note, the same outbox idea as queued profile
    writes. */
 var REFERRAL_FN = "vela-referral";
-var WITHDRAW_MIN_NAIRA = 50000;
+var WITHDRAW_MIN_NAIRA = 5000;
 var REFRESH_KEY = "vela_auth_refresh_v1";
 var sessionJwt = "";
 var refreshInFlight = null;
@@ -6758,8 +6758,22 @@ function linkPendingReferral(email, pw){
   var em = email || (state.profile && state.profile.email) || "";
   if(!em) return Promise.resolve(false);
   var tokP = (pw && em) ? authUserToken(em, pw) : ensureUserToken();
-  return tokP.then(function(tok){ return callReferralFn({action: "link_referral", code: code}, tok); }).then(function(j){
+  return tokP.then(function(tok){
+    /* No token means no proof of who is asking: keep the queued
+       code for the next sign in instead of spending an anon call. */
+    if(!tok) return null;
+    return callReferralFn({action: "link_referral", code: code}, tok);
+  }).then(function(j){
     if(j && j.ok){ clearPendingReferral(); return true; }
+    /* A server refusal because a code is already linked, or
+       because this account has already paid, will never succeed
+       on a retry, so the queued code is cleared and sign in
+       stops retrying it forever. A network failure (no answer)
+       keeps the queue for the next sign in. */
+    if(j && (j.already_linked === true || j.already_paid === true ||
+        /already[^.]*linked|already_linked|already[^.]*paid|already_paid|code[^.]*already|after[^.]*payment|paid[^.]*account|account[^.]*paid/i.test(String(j.error || j.code || j.status || "")))){
+      clearPendingReferral();
+    }
     return false;
   });
 }
@@ -6780,7 +6794,7 @@ function walletBalanceNaira(w){
 }
 /* Live withdrawal limits (Vela 1.6, Wisdom 2026-12-07): the
    admin sets them, the wallet reply carries them, and the app
-   reads them here. The minimum falls back to the locked 50000
+   reads them here. The minimum falls back to the locked 5000
    naira when the server has not answered yet; the maximum is
    null when the admin left it unset, so the balance is the cap. */
 function walletMinNaira(){
@@ -7605,9 +7619,15 @@ function syncProfileRow(row){
    itself, so the phone never sends a hash and never writes the
    table directly. Returns the server answer {ok, profile} or
    {ok:false, error}. */
-function registerProfile(name, email, phone, country, pw){
+function registerProfile(name, email, phone, country, pw, referralCode){
   if(!sbOn()) return Promise.resolve({ok: false, error: "Turn your data on and try again."});
-  return callProfileFn({action: "register", name: name, email: String(email).toLowerCase(), phone: phone, country: country, password: pw, device_id: profileDeviceId(email)}).then(function(j){
+  var body = {action: "register", name: name, email: String(email).toLowerCase(), phone: phone, country: country, password: pw, device_id: profileDeviceId(email)};
+  /* The code typed or carried by the share link travels with
+     registration itself, so the server can link it to the new
+     account at the moment the account is created. Only sent
+     when a code was given, so a blank registration is unchanged. */
+  if(referralCode) body.referral_code = String(referralCode).toUpperCase();
+  return callProfileFn(body).then(function(j){
     return j || {ok: false, error: "We could not create the account. Turn your data on and try again."};
   });
 }
@@ -8196,8 +8216,8 @@ function prow2(label, icon, onclick){
    server, refreshed every time Profile opens. The bonus is 7.5
    percent of the Premium price each referred friend paid, computed
    on the server, so no bonus ever shows for a signup that has not
-   paid. Withdrawal needs at least 50,000 naira in the wallet; the
-   person chooses the amount, from 50,000 up to the full balance,
+   paid. Withdrawal needs at least 5,000 naira in the wallet; the
+   person chooses the amount, from 5,000 up to the full balance,
    and the admin pays exactly that amount by bank transfer, so any
    remainder stays in the wallet. One request at a time: while a
    request waits, the wallet locks, the Withdraw button stays
@@ -8870,11 +8890,12 @@ function renderPricing(){
     h += '<p class="helptext">Admin access: all features unlocked.</p>';
     return h;
   }
-  if(isPremium()){
+  if(isPremiumPaid() || isVipPaid()){
     h += '<p class="helptext">You have Vela Premium. Thank you.</p>';
     if(state.profile && state.profile.premiumPaidAt) h += '<p class="helptext">Paid on ' + esc(fmtDate(String(state.profile.premiumPaidAt).slice(0,10))) + '.</p>';
     return h;
   }
+  if(isPremium()) h += '<p class="helptext">' + (isManagerPremium() ? "Manager access: Premium features and templates unlocked." : "Marketer demo access: Premium features except templates unlocked for selling Vela.") + ' You can still buy your own plan below.</p>';
   h += pendingResumeHTML("premium");
   h += '<p class="fundline">One payment of <span class="funding">' + premiumPriceLabel() + '</span></p>';
   if(state.premMsg) h += '<p class="helptext">' + esc(state.premMsg) + '</p>';
@@ -8913,7 +8934,7 @@ function renderTermsUse(){
   h += '<h2 class="sectiontitle">' + "Paid plans" + '</h2>';
   h += '<p class="helptext">' + "Some features in Vela are available on paid plans. The plan you choose, what it includes and the payment terms are shown in the app before you pay. A paid plan is tied to the account that paid, not to the phone. Sharing the app with another phone does not share your plan." + '</p>';
   h += '<h2 class="sectiontitle">' + "Referrals and marketing" + '</h2>';
-  h += '<p class="helptext">' + "If you take part in a referral or marketing programme in Vela, you must promote Vela honestly, use only your own assigned code or link, and never guarantee admission, funding or income to anyone. You must never collect money from any person for Vela. All payments must be made only through the official app. Commission, where it applies, is earned only on verified paid sales tracked through your assigned code or link, at the rate and on the terms shown in your dashboard or your written agreement." + '</p>';
+  h += '<p class="helptext">' + "If you take part in a referral or marketing programme in Vela, you must promote Vela honestly, use only your own assigned code or link, and never guarantee admission, funding or income to anyone. You must never collect money from any person for Vela. All payments must be made only through the official app. Commission, where it applies, is earned only on verified paid sales tracked through your assigned code or link, at the rate and on the terms shown in your dashboard or your written agreement. You may ask to withdraw earned commission once your wallet balance is at least 5,000 naira. You may have only one withdrawal request waiting at a time. Every request needs your withdrawal PIN and correct bank details in your own name. We check each request and pay it by hand by bank transfer, so payment is not instant." + '</p>';
   h += '<h2 class="sectiontitle">' + "Links to other sites" + '</h2>';
   h += '<p class="helptext">' + "Vela links to university, funder and other third party sites for your convenience. We do not control those sites and we are not responsible for their content, rules or decisions. Your use of those sites is governed by their own terms." + '</p>';
   h += '<h2 class="sectiontitle">' + "Privacy" + '</h2>';
@@ -8957,7 +8978,7 @@ function renderTermsConditions(){
   h += '<h2 class="sectiontitle">' + "10. Refunds and payment problems" + '</h2>';
   h += '<p class="helptext">' + "Because paid access is digital and opens on verified payment, payments are not refundable except where a refund is required by Nigerian law, where the same payment was taken twice in error, or where payment was taken and the paid plan did not open and we cannot correct the problem within a reasonable time after you notify us. If any of these apply, write to scippra@gmail.com with your account email and payment reference so we can investigate. Nothing in these terms removes a right that cannot be removed under Nigerian law." + '</p>';
   h += '<h2 class="sectiontitle">' + "11. Referral and marketing programmes" + '</h2>';
-  h += '<p class="helptext">' + "Where Vela offers a referral or marketing programme, participation is subject to these terms, the rules shown in your dashboard and any written agreement issued by Scippra Global Services. Commission is earned only on verified paid sales properly tracked through your assigned marketing or referral code or link, at the rate and on the terms shown in your dashboard or written agreement. No commission is earned on free accounts, refunded or reversed payments, your own purchases where the rules exclude them, or sales obtained by deception, false promises, unauthorised discounts, collection of money from users, or breach of these terms. You must promote Vela honestly, must never guarantee admission, funding or income, must never collect money for Vela, must not manage or present yourself as an official Vela or Scippra page or representative unless authorised in writing, and must direct every person to pay only through the official app. We may withhold, reverse or recover commission obtained in breach of these rules, and may suspend or end programme participation for misuse. Withdrawal of earned commission is subject to the minimum, verification, security and payout rules shown in the app, and payment is made only after reasonable verification. Taxes on commission are your responsibility unless the law requires us to deduct them." + '</p>';
+  h += '<p class="helptext">' + "Where Vela offers a referral or marketing programme, participation is subject to these terms, the rules shown in your dashboard and any written agreement issued by Scippra Global Services. Commission is earned only on verified paid sales properly tracked through your assigned marketing or referral code or link, at the rate and on the terms shown in your dashboard or written agreement. No commission is earned on free accounts, refunded or reversed payments, your own purchases where the rules exclude them, or sales obtained by deception, false promises, unauthorised discounts, collection of money from users, or breach of these terms. You must promote Vela honestly, must never guarantee admission, funding or income, must never collect money for Vela, must not manage or present yourself as an official Vela or Scippra page or representative unless authorised in writing, and must direct every person to pay only through the official app. We may withhold, reverse or recover commission obtained in breach of these rules, and may suspend or end programme participation for misuse. You may ask to withdraw earned commission once your wallet balance is at least 5,000 naira. You may have only one withdrawal request waiting at a time, and a new request can be made only after the waiting request is paid or refused. Every request needs your withdrawal PIN and correct bank details in your own name. We check each request and pay it by hand by bank transfer after reasonable verification, so payment is not instant. Where a sales target applies to your account and has not been met, withdrawals stay locked until the target is met. We may hold a request where commission is under review for breach of these terms. Taxes on commission are your responsibility unless the law requires us to deduct them." + '</p>';
   h += '<h2 class="sectiontitle">' + "12. Your content and documents" + '</h2>';
   h += '<p class="helptext">' + "You retain ownership of documents, statements and other content you create or upload. You grant Scippra Global Services a limited permission to store, process, display and transmit your content only as needed to operate Vela for you and to comply with the law. You confirm that your content is true, that you have the right to use it, and that it does not infringe the rights of any person. We may remove content that breaks these terms or the law. You are responsible for keeping your own copies of important documents." + '</p>';
   h += '<h2 class="sectiontitle">' + "13. Intellectual property" + '</h2>';
@@ -9315,7 +9336,7 @@ function renderNotices(){
   return h;
 }
 
-/* ---------- Vela Premium (locked 2026-12-06): one payment of 2000
+/* ---------- Vela Premium (locked 2026-12-06): one payment of 5000
    naira through Paystack. Payment needs data on; everything else in
    the app stays offline first. The app never decides premium on its
    own: only the Supabase Edge Function vela-verify-payment, which
@@ -9340,9 +9361,6 @@ function loadPaystackScript(){
   });
   return paystackLoading;
 }
-function premiumRef(){
-  return "vela-" + state.deviceId + "-" + Date.now().toString(36);
-}
 
 /* Payment resume (Wisdom, 2026-12-13): minimizing Vela to make a
    bank payment must never lose the payment page. When a Premium
@@ -9364,7 +9382,7 @@ function savePendingPayments(m){
   if(m && (m.premium || m.vip)) saveJSON("vela_pending_payments_v1", m);
   else LS.del("vela_pending_payments_v1");
 }
-function pendingTierActive(tier){ return tier === "vip" ? isVip() : isPremium(); }
+function pendingTierActive(tier){ return tier === "vip" ? isVipPaid() : (isPremiumPaid() || isVipPaid()); }
 function pendingPaymentFor(tier){
   var m = pendingPayments();
   var rec = m[tier];
@@ -9382,11 +9400,14 @@ function pendingPaymentFor(tier){
   }
   return rec;
 }
-function recordPendingPayment(tier, reference, amountLabel){
+function recordPendingPayment(tier, reference, amountLabel, intent){
   if(!state.profile || !state.profile.email || !reference) return;
   var m = pendingPayments();
-  m[tier] = {tier: tier, reference: reference, email: String(state.profile.email).toLowerCase(),
-             startedAt: Date.now(), amountLabel: amountLabel || ""};
+  m[tier] = {tier: tier, reference: reference,
+             email: String(state.profile.email).toLowerCase(),
+             startedAt: Date.now(), amountLabel: amountLabel || "",
+             amountKobo: (intent && intent.amount_kobo) || null,
+             expiresAt: (intent && intent.expires_at) || ""};
   savePendingPayments(m);
   pendingPayUnconfirmed[tier] = false;
 }
@@ -9422,7 +9443,7 @@ function pendingResumeHTML(tier){
   }
   h += '<button class="btn apply big" data-verify-pending="' + tier + '" onclick="STUI.verifyPendingPayment(\'' + tier + '\')">I have sent the money</button>';
   h += '<button class="btn ghost block" onclick="STUI.cancelPendingPayment(\'' + tier + '\')">Cancel this payment check</button>';
-  h += '<p class="hint">Only cancel if you did not send the money. Cancelling lets you start the payment again.</p>';
+  h += '<p class="hint">Cancelling checks with our server first. If your payment is still confirming, this check will stay here so you do not pay twice.</p>';
   h += '</div>';
   return h;
 }
@@ -9440,19 +9461,33 @@ function verifyPendingPayment(tier, manual){
   pendingPaymentMsg(tier, "Checking your payment now. Please wait a moment.");
   render();
   var check = tier === "vip" ? verifyVipPayment(rec.reference) : verifyPremiumPayment(rec.reference);
-  return check.then(function(ok){
+  return check.then(function(res){
     pendingPayChecking[tier] = false;
-    if(ok){
+    var status = (res && res.status) || "pending";
+    if(status === "success" || status === "already_paid"){
       clearPendingPayment(tier, rec.reference);
-      pendingPaymentMsg(tier, tier === "vip" ? "Payment successful, VIP activated" : "Payment successful, Premium activated");
+      pendingPaymentMsg(tier, status === "already_paid" ? "Your payment was already confirmed. Your plan is active." : (tier === "vip" ? "Payment successful, VIP activated" : "Payment successful, Premium activated"));
       toast(tier === "vip" ? "Welcome to Vela VIP." : "Welcome to Vela Premium.");
-    } else {
-      pendingPayUnconfirmed[tier] = true;
-      pendingPaymentMsg(tier, "Your payment is not confirmed yet. If you have sent the money, tap I have sent the money to check again.");
-      if(manual) toast("Your payment is not confirmed yet. Tap I have sent the money to check again.");
+      render();
+      return true;
     }
+    if(status === "failed" || status === "abandoned"){
+      /* The server confirmed no money was taken for this
+         reference, so the check is cleared and starting again
+         is safe. */
+      clearPendingPayment(tier, rec.reference);
+      pendingPaymentMsg(tier, "That payment did not go through. No money was taken for it. You can start again when you are ready.");
+      if(manual) toast("That payment did not go through. No money was taken for it.");
+      render();
+      return false;
+    }
+    /* pending or unknown: money may still be confirming, so
+       the record and the resume card stay exactly as they are. */
+    pendingPayUnconfirmed[tier] = true;
+    pendingPaymentMsg(tier, "Your payment is not confirmed yet. If you have sent the money, tap I have sent the money to check again.");
+    if(manual) toast("Your payment is not confirmed yet. Tap I have sent the money to check again.");
     render();
-    return ok;
+    return false;
   });
 }
 function latestPendingTier(){
@@ -9496,161 +9531,344 @@ function installPendingPaymentResume(){
     if(e && e.persisted) resumePendingPayment(true);
   });
 }
-function verifyPremiumPayment(reference){
-  if(!sbOn() || !reference) return Promise.resolve(false);
-  return fetch(SB_URL + "/functions/v1/vela-verify-payment", {method: "POST",
-    headers: {"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json"},
-    body: JSON.stringify({reference: reference, device_id: state.deviceId, email: (state.profile && state.profile.email) || ""})
-  }).then(function(r){ return r.json(); }).then(function(j){
-    if(j && j.ok && j.is_premium){
-      if(!state.profile) state.profile = {};
-      state.profile.isPremium = true;
-      state.profile.premiumPaidAt = j.premium_paid_at || "";
-      state.profile.paystackReference = reference;
-      LS.del("vela_last_pay_ref_v1");
-      clearPendingPayment("premium", reference);
-      LS.del("vela_free_searches_v1");
-      saveState();
-      /* Premium activated notice (Vela 1.6): the server wrote
-         the entry when it verified this payment; read it back
-         now so the bell shows it at once. */
-      fetchReferralNotices();
-      return true;
-    }
-    return false;
-  }).catch(function(){ return false; });
-}
-function startPremiumPayment(){
-  if(isAdmin()){ toast("Admin access is free. No payment needed."); return; }
-  if(!state.signedIn || !state.profile || !state.profile.email){ toast("Sign in first to go Premium."); return; }
-  if(!isOnline()){ toast("Turn your data on to pay."); return; }
-  if(!sbOn() || !paystackOn()){ toast("Payments are not set up yet. Please check back soon."); return; }
-  if(premiumPayInFlight){ toast("Payment already in progress. Finish it first."); return; }
-  if(pendingPaymentFor("premium")){ resumePendingPayment(false); toast("You already have a Premium payment waiting to be checked. Tap I have sent the money first."); return; }
-  premiumPayInFlight = true;
-  state.premMsg = "";
-  var ref = premiumRef();
-  LS.set("vela_last_pay_ref_v1", ref);
-  recordPendingPayment("premium", ref, premiumPriceLabel());
-  loadPaystackScript().then(function(ok){
-    if(!ok){ premiumPayInFlight = false; clearPendingPayment("premium", ref); LS.del("vela_last_pay_ref_v1"); toast("Payment could not start. Turn your data on and try again."); render(); return; }
-    var paid = false;
-    /* Vela 1.18: setup can throw (for example a blocked popup or
-       a broken Paystack script). Without this catch the one
-       checkout at a time flag would stay stuck and no later
-       payment could ever start, so the flag is released here and
-       the person can try again. */
-    var handler;
-    try {
-      handler = window.PaystackPop.setup({
-        key: PAYSTACK_PUBLIC_KEY,
-        email: state.profile.email,
-        amount: premiumPriceKobo,
-        currency: "NGN",
-        ref: ref,
-        metadata: {device_id: state.deviceId},
-        callback: function(res){
-          paid = true;
-          toast("Payment received. Confirming it now.");
-          verifyPremiumPayment(res.reference || ref).then(function(ok2){
-            premiumPayInFlight = false;
-            if(ok2){ state.premMsg = "Payment successful, Premium activated"; toast("Payment successful, Premium activated"); }
-            else { pendingPayUnconfirmed.premium = true; state.premMsg = "Your payment is not confirmed yet. If you have sent the money, tap I have sent the money to check again."; toast("Your payment is not confirmed yet. Tap I have sent the money to check again."); }
-            render();
-          });
-        },
-        onClose: function(){
-          premiumPayInFlight = false;
-          if(!paid){ toast("Payment window closed. If you have sent the money, tap I have sent the money to check."); render(); }
-        }
-      });
-      handler.openIframe();
-    } catch(e){
-      premiumPayInFlight = false;
-      clearPendingPayment("premium", ref); LS.del("vela_last_pay_ref_v1");
-      toast("Payment could not start. Turn your data on and try again.");
-      render();
-    }
+/* ---------- Server payment intent (payment fixes, 2026-12-17) ----------
+   The server now opens every payment. Before Paystack is shown,
+   the app asks vela-verify-payment to create an intent for this
+   signed in account, with the account token. The server answers
+   with the reference, the amount, the account email and the
+   attribution snapshot of the code linked at that moment, and
+   the app uses those server values exactly as given. The app
+   never invents a reference or an amount. If the intent cannot
+   be created, payment fails closed: no checkout opens and no
+   pending record is left behind. If the account already paid,
+   or already has an active intent, the server says so and no
+   second checkout opens. Verify answers with a status word:
+   success, already_paid, failed, abandoned or pending. Only a
+   server answer of failed or abandoned clears a payment check.
+   Pending or unknown always keeps it, so money that is still
+   confirming can never be paid twice. */
+function paymentFnPost(body){
+  return ensureUserToken().then(function(tok){
+    if(!sbOn() || !tok) return null;
+    return fetch(SB_URL + "/functions/v1/vela-verify-payment", {method: "POST",
+      headers: {"apikey": SB_KEY, "Authorization": "Bearer " + tok, "Content-Type": "application/json"},
+      body: JSON.stringify(body || {})
+    }).then(function(r){
+      return r.json().then(function(j){ return {http: r.status, body: j}; }).catch(function(){ return {http: r.status, body: null}; });
+    }).catch(function(){ return null; });
   });
 }
-/* Vela VIP payment (1.20): mirrors the Premium payment exactly,
-   at the VIP price, with tier "vip" in the verify body. A VIP
-   payment grants both is_premium and is_vip on the server, so the
-   app sets both flags here too. Referral and marketer codes work
-   the same as on Premium, through the same server hook. */
+function paymentStatusWord(j){
+  if(!j || typeof j !== "object") return "";
+  var nested = (j.payment && typeof j.payment === "object") ? j.payment : {};
+  return String(j.status || j.payment_status || nested.status || j.state || j.code || j.error || "").toLowerCase();
+}
+function paymentIntentFrom(j, fallbackTier){
+  if(!j || typeof j !== "object") return null;
+  var src = (j.intent && typeof j.intent === "object") ? j.intent
+    : ((j.active_intent && typeof j.active_intent === "object") ? j.active_intent : j);
+  var reference = src.reference || src.ref || "";
+  var amount = parseInt(src.amount_kobo != null ? src.amount_kobo : (src.amountKobo != null ? src.amountKobo : src.amount), 10);
+  var tier = String(src.tier || fallbackTier || "").toLowerCase();
+  if(tier !== "premium" && tier !== "vip") tier = fallbackTier;
+  var attr = (src.attribution && typeof src.attribution === "object") ? src.attribution : {};
+  var meta = (src.metadata && typeof src.metadata === "object") ? src.metadata : {};
+  var attrCode = attr.code || src.attribution_code || src.attributionCode || meta.attribution_code || meta.attribution || (typeof src.attribution === "string" ? src.attribution : "");
+  var attrType = attr.type || attr.kind || src.attribution_type || src.attributionType || meta.attribution_type || "";
+  var email = src.email || src.account_email || src.customer_email || (state.profile && state.profile.email) || "";
+  if(!reference || !(amount > 0) || !email) return null;
+  return {reference: String(reference), amount_kobo: amount, email: String(email), tier: tier,
+          expires_at: src.expires_at || src.expiresAt || "",
+          attribution: {code: String(attrCode || ""), type: String(attrType || "")}};
+}
+function createPaymentIntent(tier){
+  if(!state.signedIn || !state.profile || !state.profile.email) return Promise.resolve({kind: "error"});
+  return paymentFnPost({action: "create_intent", tier: tier, device_id: state.deviceId,
+                        email: String(state.profile.email).toLowerCase()}).then(function(res){
+    var j = res && res.body;
+    if(!j || typeof j !== "object") return {kind: "error"};
+    var word = paymentStatusWord(j);
+    if(j.already_paid === true || word === "already_paid"){
+      return {kind: "already_paid", tier: tier, body: j, intent: paymentIntentFrom(j, tier)};
+    }
+    var intent = paymentIntentFrom(j, tier);
+    if(j.active === true || (j.active_intent && typeof j.active_intent === "object") ||
+       word === "active" || word === "active_intent" || word === "payment_in_progress"){
+      return intent ? {kind: "active", tier: intent.tier, intent: intent, body: j} : {kind: "error"};
+    }
+    if(j.ok === true && intent && intent.tier === tier) return {kind: "intent", tier: tier, intent: intent, body: j};
+    if(j.ok === true && intent) return {kind: "active", tier: intent.tier, intent: intent, body: j};
+    return {kind: "error", body: j};
+  });
+}
+function clearPaymentHandles(tier, reference){
+  clearPendingPayment(tier, reference);
+  LS.del(tier === "vip" ? "vela_last_vip_pay_ref_v1" : "vela_last_pay_ref_v1");
+}
+function applyPaidFlags(tier, j, reference){
+  if(!state.profile) state.profile = {};
+  if(tier === "vip" || (j && j.is_vip)){
+    state.profile.isVip = true;
+    state.profile.isPremium = true;
+    state.profile.vipPaidAt = (j && j.vip_paid_at) || state.profile.vipPaidAt || "";
+  } else {
+    state.profile.isPremium = true;
+  }
+  state.profile.premiumPaidAt = (j && j.premium_paid_at) || state.profile.premiumPaidAt || "";
+  if(reference) state.profile.paystackReference = reference;
+  LS.del("vela_free_searches_v1");
+  saveState();
+}
+function verifyPayment(tier, reference){
+  if(!sbOn() || !reference) return Promise.resolve({status: "pending", unknown: true});
+  return paymentFnPost({reference: reference, device_id: state.deviceId,
+                        email: (state.profile && state.profile.email) || "", tier: tier}).then(function(res){
+    var j = res && res.body;
+    if(!j || typeof j !== "object") return {status: "pending", unknown: true};
+    var word = paymentStatusWord(j);
+    var status = "pending";
+    if(j.already_paid === true || word === "already_paid") status = "already_paid";
+    else if(word === "success" || word === "successful") status = "success";
+    else if(word === "failed" || word === "failure" || word === "declined") status = "failed";
+    else if(word === "abandoned" || word === "expired" || word === "cancelled" || word === "canceled") status = "abandoned";
+    else if(word === "pending" || word === "processing" || word === "ongoing") status = "pending";
+    else if(j.ok === true && (tier === "vip" ? j.is_vip : j.is_premium)) status = "success";
+    else if(j.ok === true && j.is_vip) status = "success";
+    if(status === "success" || status === "already_paid"){
+      applyPaidFlags(tier, j, reference);
+      clearPaymentHandles(tier, reference);
+      if(tier === "vip" || j.is_vip) clearPaymentHandles("premium");
+      fetchReferralNotices();
+    } else if(status === "failed" || status === "abandoned"){
+      /* Server confirmed no money was taken: safe to clear and
+         safe to start again. */
+      clearPaymentHandles(tier, reference);
+    }
+    /* pending or unknown keeps every handle, untouched. */
+    return {status: status, ok: status === "success" || status === "already_paid",
+            is_premium: !!(j.is_premium || (status !== "pending" && state.profile && state.profile.isPremium)),
+            is_vip: !!(j.is_vip || (status !== "pending" && state.profile && state.profile.isVip)), body: j};
+  });
+}
+function verifyPremiumPayment(reference){ return verifyPayment("premium", reference); }
 var vipPayInFlight = false;
 var vipAutoVerifying = null;
-function verifyVipPayment(reference){
-  if(!sbOn() || !reference) return Promise.resolve(false);
-  return fetch(SB_URL + "/functions/v1/vela-verify-payment", {method: "POST",
-    headers: {"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json"},
-    body: JSON.stringify({reference: reference, device_id: state.deviceId, email: (state.profile && state.profile.email) || "", tier: "vip"})
-  }).then(function(r){ return r.json(); }).then(function(j){
-    if(j && j.ok && j.is_vip){
-      if(!state.profile) state.profile = {};
-      state.profile.isVip = true;
-      state.profile.isPremium = true;
-      state.profile.vipPaidAt = j.vip_paid_at || "";
-      state.profile.premiumPaidAt = j.premium_paid_at || state.profile.premiumPaidAt || "";
-      state.profile.paystackReference = reference;
-      LS.del("vela_last_vip_pay_ref_v1");
-      clearPendingPayment("vip", reference);
-      LS.del("vela_free_searches_v1");
-      saveState();
-      fetchReferralNotices();
-      return true;
+function verifyVipPayment(reference){ return verifyPayment("vip", reference); }
+function cancelIntentOnServer(tier, reference){
+  if(!reference) return Promise.resolve({confirmed: false, status: "pending"});
+  return paymentFnPost({action: "cancel_intent", reference: reference, tier: tier,
+                        device_id: state.deviceId,
+                        email: (state.profile && state.profile.email) || ""}).then(function(res){
+    var j = res && res.body;
+    if(!j || typeof j !== "object") return {confirmed: false, status: "pending", unknown: true};
+    var word = paymentStatusWord(j);
+    if(j.already_paid === true || word === "already_paid" || word === "success"){
+      return {confirmed: false, status: word === "success" ? "success" : "already_paid", body: j};
     }
-    return false;
-  }).catch(function(){ return false; });
-}
-function startVipPayment(){
-  if(isAdmin()){ toast("Admin access is free. No payment needed."); return; }
-  if(!state.signedIn || !state.profile || !state.profile.email){ toast("Sign in first to go VIP."); return; }
-  if(!isOnline()){ toast("Turn your data on to pay."); return; }
-  if(!sbOn() || !paystackOn()){ toast("Payments are not set up yet. Please check back soon."); return; }
-  if(vipPayInFlight){ toast("Payment already in progress. Finish it first."); return; }
-  if(pendingPaymentFor("vip")){ resumePendingPayment(false); toast("You already have a VIP payment waiting to be checked. Tap I have sent the money first."); return; }
-  vipPayInFlight = true;
-  state.vipMsg = "";
-  var ref = premiumRef();
-  LS.set("vela_last_vip_pay_ref_v1", ref);
-  recordPendingPayment("vip", ref, vipPriceLabel());
-  loadPaystackScript().then(function(ok){
-    if(!ok){ vipPayInFlight = false; clearPendingPayment("vip", ref); LS.del("vela_last_vip_pay_ref_v1"); toast("Payment could not start. Turn your data on and try again."); render(); return; }
-    var paid = false;
-    var handler;
-    try {
-      handler = window.PaystackPop.setup({
-        key: PAYSTACK_PUBLIC_KEY,
-        email: state.profile.email,
-        amount: vipPriceKobo,
-        currency: "NGN",
-        ref: ref,
-        metadata: {device_id: state.deviceId},
-        callback: function(res){
-          paid = true;
-          toast("Payment received. Confirming it now.");
-          verifyVipPayment(res.reference || ref).then(function(ok2){
-            vipPayInFlight = false;
-            if(ok2){ state.vipMsg = "Payment successful, VIP activated"; toast("Payment successful, VIP activated"); }
-            else { pendingPayUnconfirmed.vip = true; state.vipMsg = "Your payment is not confirmed yet. If you have sent the money, tap I have sent the money to check again."; toast("Your payment is not confirmed yet. Tap I have sent the money to check again."); }
-            render();
-          });
-        },
-        onClose: function(){
-          vipPayInFlight = false;
-          if(!paid){ toast("Payment window closed. If you have sent the money, tap I have sent the money to check."); render(); }
-        }
-      });
-      handler.openIframe();
-    } catch(e){
-      vipPayInFlight = false;
-      clearPendingPayment("vip", ref); LS.del("vela_last_vip_pay_ref_v1");
-      toast("Payment could not start. Turn your data on and try again.");
-      render();
-    }
+    var confirmed = j.ok === true || j.cancelled === true || j.canceled === true ||
+      word === "cancelled" || word === "canceled" || word === "abandoned" || word === "failed" || word === "closed";
+    return {confirmed: confirmed, status: confirmed ? "abandoned" : (word || "pending"), body: j};
   });
 }
+/* Cancel a payment check. The server decides, never the phone
+   alone: verify once first. Paid means the plan opens. Failed
+   or abandoned means no money was taken and starting again is
+   safe. Pending or unknown means the server is asked to cancel
+   the intent, and the check is cleared only when the server
+   confirms the cancel. While money may still be confirming,
+   the record stays, so the person cannot pay twice. */
+function cancelPendingPayment(tier){
+  var rec = pendingPaymentFor(tier);
+  if(!rec) return Promise.resolve(false);
+  if(pendingPayChecking[tier]) return Promise.resolve(false);
+  if(!isOnline() || !sbOn()){
+    pendingPayUnconfirmed[tier] = true;
+    pendingPaymentMsg(tier, "We cannot cancel this check yet because the payment may still be confirming. Turn your data on, then tap I have sent the money to check again.");
+    toast("We cannot cancel this check yet. Turn your data on and check again.");
+    render();
+    return Promise.resolve(false);
+  }
+  pendingPayChecking[tier] = true;
+  pendingPaymentMsg(tier, "Checking your payment now. Please wait a moment.");
+  render();
+  return verifyPayment(tier, rec.reference).then(function(res){
+    var status = (res && res.status) || "pending";
+    if(status === "success" || status === "already_paid"){
+      pendingPayChecking[tier] = false;
+      pendingPaymentMsg(tier, status === "already_paid" ? "Your payment was already confirmed. Your plan is active." : (tier === "vip" ? "Payment successful, VIP activated" : "Payment successful, Premium activated"));
+      toast(tier === "vip" ? "Welcome to Vela VIP." : "Welcome to Vela Premium.");
+      render();
+      return true;
+    }
+    return cancelIntentOnServer(tier, rec.reference).then(function(cancel){
+      pendingPayChecking[tier] = false;
+      if(cancel.status === "success" || cancel.status === "already_paid"){
+        applyPaidFlags(tier, cancel.body || {}, rec.reference);
+        clearPaymentHandles(tier, rec.reference);
+        pendingPaymentMsg(tier, "Your payment was already confirmed. Your plan is active.");
+        toast(tier === "vip" ? "Welcome to Vela VIP." : "Welcome to Vela Premium.");
+        render();
+        return true;
+      }
+      if(status === "failed" || status === "abandoned" || cancel.confirmed){
+        clearPaymentHandles(tier, rec.reference);
+        pendingPaymentMsg(tier, "Payment check cancelled. You can start again when you are ready.");
+        toast("Payment check cancelled.");
+        render();
+        return true;
+      }
+      pendingPayUnconfirmed[tier] = true;
+      pendingPaymentMsg(tier, "We cannot cancel this check yet because the payment may still be confirming. Tap I have sent the money to check again.");
+      toast("We cannot cancel this check yet because the payment may still be confirming.");
+      render();
+      return false;
+    });
+  });
+}
+function paymentResultMessage(tier, status){
+  if(status === "success") return tier === "vip" ? "Payment successful, VIP activated" : "Payment successful, Premium activated";
+  if(status === "already_paid") return "Your payment was already confirmed. Your plan is active.";
+  if(status === "failed" || status === "abandoned") return "That payment did not go through. No money was taken for it. You can start again when you are ready.";
+  return "Your payment is not confirmed yet. If you have sent the money, tap I have sent the money to check again.";
+}
+function startPayment(tier){
+  var name = tier === "vip" ? "VIP" : "Premium";
+  if(isAdmin()){ toast("Admin access is free. No payment needed."); return; }
+  if(!state.signedIn || !state.profile || !state.profile.email){ toast("Sign in first to go " + name + "."); return; }
+  if(!isOnline()){ toast("Turn your data on to pay."); return; }
+  if(!sbOn() || !paystackOn()){ toast("Payments are not set up yet. Please check back soon."); return; }
+  if(premiumPayInFlight || vipPayInFlight){ toast("Payment already in progress. Finish it first."); return; }
+  /* Paid flags only. Demo and manager access never count as
+     paid, and never block buying a plan of your own. */
+  if(tier === "vip" ? isVipPaid() : (isPremiumPaid() || isVipPaid())){
+    toast("You already have Vela " + name + ".");
+    render();
+    return;
+  }
+  var otherTier = tier === "vip" ? "premium" : "vip";
+  if(pendingPaymentFor(tier) || pendingPaymentFor(otherTier)){
+    resumePendingPayment(false);
+    toast("You already have a payment waiting to be checked. Tap I have sent the money first.");
+    return;
+  }
+  if(tier === "vip") vipPayInFlight = true; else premiumPayInFlight = true;
+  pendingPaymentMsg(tier, "");
+  var release = function(){ if(tier === "vip") vipPayInFlight = false; else premiumPayInFlight = false; };
+  createPaymentIntent(tier).then(function(outcome){
+    if(outcome.kind === "already_paid"){
+      release();
+      applyPaidFlags(tier, outcome.body || {}, outcome.intent ? outcome.intent.reference : "");
+      clearPaymentHandles(tier, outcome.intent ? outcome.intent.reference : null);
+      recheckPlanFromServer();
+      pendingPaymentMsg(tier, "Your payment was already confirmed. Your plan is active.");
+      toast("You already have Vela " + name + ".");
+      render();
+      return;
+    }
+    if(outcome.kind === "active" && outcome.intent){
+      release();
+      var active = outcome.intent;
+      LS.set(active.tier === "vip" ? "vela_last_vip_pay_ref_v1" : "vela_last_pay_ref_v1", active.reference);
+      recordPendingPayment(active.tier, active.reference, fmtNairaWhole(active.amount_kobo / 100), active);
+      state.view = active.tier; state.detail = null; state.upDetail = null;
+      toast("You already have a payment waiting to be checked. Tap I have sent the money first.");
+      render();
+      return;
+    }
+    if(outcome.kind !== "intent" || !outcome.intent){
+      /* Fail closed. No server intent means no checkout, no
+         client reference and no pending record. */
+      release();
+      pendingPaymentMsg(tier, "Payment could not start. Turn your data on and try again.");
+      toast("Payment could not start. Turn your data on and try again.");
+      render();
+      return;
+    }
+    var intent = outcome.intent;
+    LS.set(tier === "vip" ? "vela_last_vip_pay_ref_v1" : "vela_last_pay_ref_v1", intent.reference);
+    recordPendingPayment(tier, intent.reference, fmtNairaWhole(intent.amount_kobo / 100), intent);
+    loadPaystackScript().then(function(ok){
+      var abandonStart = function(){
+        /* Checkout never opened. Ask the server to cancel the
+           unpaid intent so starting again is clean. If the
+           server does not confirm, the pending check stays and
+           the person can cancel it from the card. */
+        return cancelIntentOnServer(tier, intent.reference).then(function(cancel){
+          release();
+          if(cancel.status === "success" || cancel.status === "already_paid"){
+            applyPaidFlags(tier, cancel.body || {}, intent.reference);
+            clearPaymentHandles(tier, intent.reference);
+            pendingPaymentMsg(tier, "Your payment was already confirmed. Your plan is active.");
+          } else if(cancel.confirmed){
+            clearPaymentHandles(tier, intent.reference);
+            pendingPaymentMsg(tier, "Payment could not start. Turn your data on and try again.");
+          } else {
+            pendingPayUnconfirmed[tier] = true;
+            pendingPaymentMsg(tier, "Payment could not start. Tap I have sent the money to check, or cancel this payment check to start again.");
+          }
+          toast("Payment could not start. Turn your data on and try again.");
+          render();
+        });
+      };
+      if(!ok){ abandonStart(); return; }
+      var callbackPaid = false;
+      var closeHandled = false;
+      var handler;
+      try {
+        handler = window.PaystackPop.setup({
+          key: PAYSTACK_PUBLIC_KEY,
+          email: intent.email,
+          amount: intent.amount_kobo,
+          currency: "NGN",
+          ref: intent.reference,
+          metadata: {tier: intent.tier, email: intent.email, reference: intent.reference,
+                     device_id: state.deviceId,
+                     attribution: intent.attribution.code,
+                     attribution_code: intent.attribution.code,
+                     attribution_type: intent.attribution.type},
+          callback: function(res){
+            callbackPaid = true;
+            toast("Payment received. Confirming it now.");
+            verifyPayment(tier, (res && res.reference) || intent.reference).then(function(result){
+              release();
+              var status = (result && result.status) || "pending";
+              pendingPayUnconfirmed[tier] = status === "pending";
+              pendingPaymentMsg(tier, paymentResultMessage(tier, status));
+              toast(paymentResultMessage(tier, status));
+              render();
+            });
+          },
+          onClose: function(){
+            if(callbackPaid || closeHandled) return;
+            closeHandled = true;
+            /* Closing the window proves nothing on its own.
+               Check with the server once, then branch on its
+               answer exactly like the callback does. */
+            verifyPayment(tier, intent.reference).then(function(result){
+              release();
+              var status = (result && result.status) || "pending";
+              if(status === "pending"){
+                pendingPayUnconfirmed[tier] = true;
+                pendingPaymentMsg(tier, "Your payment is not confirmed yet. If you have sent the money, tap I have sent the money to check again.");
+                toast("Payment window closed. If you have sent the money, tap I have sent the money to check.");
+              } else {
+                pendingPayUnconfirmed[tier] = false;
+                pendingPaymentMsg(tier, paymentResultMessage(tier, status));
+                toast(paymentResultMessage(tier, status));
+              }
+              render();
+            });
+          }
+        });
+        handler.openIframe();
+      } catch(e){
+        abandonStart();
+      }
+    });
+  });
+}
+function startPremiumPayment(){ startPayment("premium"); }
+function startVipPayment(){ startPayment("vip"); }
 /* ---------- Server recheck (Vela 1.22, Wisdom 2026-12-09) ----------
    The saved profile on the phone can go stale: it was written
    before a payment, and after a restart the sign-in password is
@@ -9774,8 +9992,9 @@ function refreshVipStatus(){
   if(isAdmin()) return Promise.resolve(true);
   return callProfileFnAuthed({action: "check_vip_payment"}).then(function(j){
     if(j && j.ok){
-      applyPlanStatus(j);
-      return !!j.confirmed;
+      if(typeof j.is_premium !== "undefined" && typeof j.is_vip !== "undefined") applyPlanStatus(j);
+      else if(j.confirmed) applyPaidFlags("vip", j, j.reference || "");
+      return !!j.confirmed || isVipPaid();
     }
     if(j && j.ok === false && j.error === "no_profile") return false;
     /* Unknown (no token, network, server error): fall back to the
@@ -9783,37 +10002,47 @@ function refreshVipStatus(){
        password is in memory. */
     var lastRef = LS.get("vela_last_vip_pay_ref_v1");
     var chain = lastRef ? verifyVipPayment(lastRef) : Promise.resolve(false);
-    return chain.then(function(verified){
-      if(verified) return true;
-      if(!sessionPw) return isVip();
+    return chain.then(function(result){
+      if(result && (result.status === "success" || result.status === "already_paid")) return true;
+      if(!sessionPw) return isVipPaid();
       return callProfileFn({action: "premium_status", email: state.profile.email, password: sessionPw}).then(function(pj){
-        if(!pj || !pj.ok) return isVip();
+        if(!pj || !pj.ok) return isVipPaid();
         applyPlanStatus(pj);
-        return isVip();
+        return isVipPaid();
       });
     });
   });
 }
 function refreshPremiumStatus(){
-  /* Checks a payment made on another phone or in the phone browser:
-     re verifies the last reference, then reads the flag back from the
-     account row. Never marks premium from the phone alone. */
+  /* The Premium account check, the same shape as the VIP one:
+     the server looks for a Premium payment record for this
+     signed in account, so it works after a reinstall, on a new
+     phone, or when no reference is saved here. The saved
+     reference and the account flags are the fallbacks, and the
+     answer is the paid flag only, never demo access. */
   if(!isOnline()){ toast("Turn your data on to check."); return Promise.resolve(false); }
-  var lastRef = LS.get("vela_last_pay_ref_v1");
-  var chain = lastRef ? verifyPremiumPayment(lastRef) : Promise.resolve(false);
-  return chain.then(function(){
-    if(!sbOn() || !state.profile || !state.profile.email) return false;
-    if(sessionPw){
-      return callProfileFn({action: "premium_status", email: state.profile.email, password: sessionPw}).then(function(j){
-        if(!j || !j.ok) return isPremium();
-        applyPlanStatus(j);
-        return isPremium();
-      });
+  if(!sbOn() || !state.profile || !state.profile.email) return Promise.resolve(false);
+  if(isAdmin()) return Promise.resolve(true);
+  return callProfileFnAuthed({action: "check_premium_payment"}).then(function(j){
+    if(j && j.ok){
+      if(typeof j.is_premium !== "undefined" && typeof j.is_vip !== "undefined") applyPlanStatus(j);
+      else if(j.confirmed || j.is_premium) applyPaidFlags("premium", j, j.reference || "");
+      if(j.confirmed || j.is_premium || isPremiumPaid() || isVipPaid()) return true;
     }
-    /* 1.22: no password in memory (after a restart): the token
-       recheck reads the same flags from the server, so the
-       payment re-verification above is no longer on its own. */
-    return recheckPlanFromServer().then(function(){ return isPremium(); });
+    if(j && j.ok === false && j.error === "no_profile") return false;
+    var lastRef = LS.get("vela_last_pay_ref_v1");
+    var chain = lastRef ? verifyPremiumPayment(lastRef) : Promise.resolve(null);
+    return chain.then(function(result){
+      if(result && (result.status === "success" || result.status === "already_paid")) return true;
+      if(sessionPw){
+        return callProfileFn({action: "premium_status", email: state.profile.email, password: sessionPw}).then(function(pj){
+          if(!pj || !pj.ok) return isPremiumPaid() || isVipPaid();
+          applyPlanStatus(pj);
+          return isPremiumPaid() || isVipPaid();
+        });
+      }
+      return recheckPlanFromServer().then(function(){ return isPremiumPaid() || isVipPaid(); });
+    });
   });
 }
 /* Boot session check (hardening 2026-12-06): the signed-in flag and
@@ -9981,18 +10210,18 @@ function vipCardHTML(){
   return h;
 }
 function vipUpsellHTML(){
-  if(isVip()) return "";
+  if(isVipPaid()) return "";
   return '<button class="btn apply block" onclick="STUI.openVip()">See Vela VIP</button>';
 }
 function renderVip(){
   var h = "";
   h += '<button class="backbtn detailback" onclick="STUI.openProfile()">\u2190 Vela VIP</button>';
   h += '<div class="backdiv"></div>';
-  if(!isVip()) h += pendingResumeHTML("vip");
+  if(!isVipPaid()) h += pendingResumeHTML("vip");
   h += vipCardHTML();
   h += '<p class="helptext">VIP opens everything Premium opens, plus the seven extras above. Pay once, keep it.</p>';
-  if(isVip()){
-    h += '<p class="helptext">' + (isAdmin() ? "Admin access: all VIP features unlocked." : (isManagerVip() && !state.profile.isVip ? "Manager access: VIP features unlocked." : (isMarketerVip() && !state.profile.isVip ? "Marketer demo access: VIP features except templates unlocked for selling Vela." : "You have Vela VIP. Thank you."))) + '</p>';
+  if(isVipPaid()){
+    h += '<p class="helptext">' + (isAdmin() ? "Admin access: all VIP features unlocked." : "You have Vela VIP. Thank you.") + '</p>';
     if(state.profile && state.profile.vipPaidAt) h += '<p class="helptext">Paid on ' + esc(fmtDate(String(state.profile.vipPaidAt).slice(0, 10))) + '.</p>';
     h += '<p class="helptext">Pay once, keep it.</p>';
     var star2 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.7l5.9-.9z"/></svg>';
@@ -10005,6 +10234,7 @@ function renderVip(){
     h += "</div>";
     return h;
   }
+  if(isVip()) h += '<p class="helptext">' + (isManagerVip() ? "Manager access: VIP features unlocked." : "Marketer demo access: VIP features except templates unlocked for selling Vela.") + ' You can still buy your own plan below.</p>';
   h += '<p class="fundline">One payment of <span class="funding">' + vipPriceLabel() + '</span></p>';
   if(state.vipMsg) h += '<p class="helptext">' + esc(state.vipMsg) + '</p>';
   if(pendingPaymentFor("vip")){
@@ -10421,9 +10651,9 @@ function renderPremium(){
     h += '<p class="helptext">Admin access: all features unlocked. No payment needed.</p>';
     return h;
   }
-  if(isPremium()){
+  if(isPremiumPaid() || isVipPaid()){
     h += premCardHTML();
-    h += '<p class="helptext">' + (isManagerPremium() && !state.profile.isPremium ? "Manager access: Premium features and templates unlocked." : (isMarketerPremium() && !state.profile.isPremium ? "Marketer demo access: Premium features except templates unlocked for selling Vela." : "You have Vela Premium. Thank you.")) + '</p>';
+    h += '<p class="helptext">' + (isVipPaid() && !state.profile.isPremium ? "You have Vela VIP. Thank you." : "You have Vela Premium. Thank you.") + '</p>';
     /* Vela 1.18: the payment result message shows here too, so a
        person who just paid sees "Payment successful, Premium
        activated" on this screen, not only in the toast. The
@@ -10437,6 +10667,7 @@ function renderPremium(){
   }
   h += pendingResumeHTML("premium");
   h += premCardHTML();
+  if(isPremium()) h += '<p class="helptext">' + (isManagerPremium() ? "Manager access: Premium features and templates unlocked." : "Marketer demo access: Premium features except templates unlocked for selling Vela.") + ' You can still buy your own plan below.</p>';
   h += '<p class="fundline">One payment of <span class="funding">' + premiumPriceLabel() + '</span></p>';
   if(state.premMsg) h += '<p class="helptext">' + esc(state.premMsg) + '</p>';
   if(pendingPaymentFor("premium")){
@@ -10607,41 +10838,35 @@ window.STUI = {
     state.view = "premium"; state.detail = null; state.upDetail = null; state.premReason = null; state.premPrompt = null; render(); window.scrollTo(0,0);
     /* Premium price (Wisdom, 2026-12-06): read the price the admin
        set, and show it at once if it differs from the fallback. */
-    if(!isPremium()){
+    if(!isPremiumPaid() && !isVipPaid()){
       fetchPremiumPrice().then(function(n){ if(n !== PREMIUM_PRICE_KOBO) render(); }); fetchFreeSearchLimit();
     }
     /* A payment finished in the phone browser, or the Paystack window
        closed before the app heard back, leaves a reference behind:
        check it at once so premium appears without another tap. */
-    if(!isPremium()){
+    if(!isPremiumPaid() && !isVipPaid()){
       var lr = LS.get("vela_last_pay_ref_v1");
       if(lr && lr !== premiumAutoVerifying && isOnline() && sbOn()){
         premiumAutoVerifying = lr;
-        verifyPremiumPayment(lr).then(function(ok){ premiumAutoVerifying = null; if(ok){ toast("Welcome to Vela Premium."); render(); } });
+        verifyPremiumPayment(lr).then(function(result){ premiumAutoVerifying = null; if(result && (result.status === "success" || result.status === "already_paid")){ toast("Welcome to Vela Premium."); render(); } });
       }
     }
   },
   startPremiumPayment: function(){ startPremiumPayment(); },
   verifyPendingPayment: function(tier){ verifyPendingPayment(tier, true); },
-  cancelPendingPayment: function(tier){
-    clearPendingPayment(tier);
-    LS.del(tier === "vip" ? "vela_last_vip_pay_ref_v1" : "vela_last_pay_ref_v1");
-    pendingPaymentMsg(tier, "Payment check cancelled. You can start again when you are ready.");
-    render();
-    toast("Payment check cancelled.");
-  },
+  cancelPendingPayment: function(tier){ cancelPendingPayment(tier); },
   /* Vela VIP (1.20): the VIP screen, payment and status check, and
      the four VIP tools. The tools gate to the VIP screen when the
      person is not VIP. */
   openVip: function(){
     state.view = "vip"; state.detail = null; state.upDetail = null; state.premReason = null; state.premPrompt = null; render(); window.scrollTo(0,0);
     recheckPlanFromServer();
-    if(!isVip()){
+    if(!isVipPaid()){
       fetchVipPrice().then(function(n){ if(n !== VIP_PRICE_KOBO) render(); });
       var lr = LS.get("vela_last_vip_pay_ref_v1");
       if(lr && lr !== vipAutoVerifying && isOnline() && sbOn()){
         vipAutoVerifying = lr;
-        verifyVipPayment(lr).then(function(ok){ vipAutoVerifying = null; if(ok){ toast("Welcome to Vela VIP."); render(); } });
+        verifyVipPayment(lr).then(function(result){ vipAutoVerifying = null; if(result && (result.status === "success" || result.status === "already_paid")){ toast("Welcome to Vela VIP."); render(); } });
       }
     }
   },
@@ -11194,7 +11419,7 @@ window.STUI = {
              so the person can still sign in: sign-in sets the
              profile hash from the just-verified password when the
              row is there but its hash is empty. */
-          return registerProfile(name, email, phone, country, pw).then(function(rj){
+          return registerProfile(name, email, phone, country, pw, refCode).then(function(rj){
             if(!rj || !rj.ok){
               state.authError = (rj && rj.error) || "We could not create the account. Turn your data on and try again."; setAuthBusy(""); render(); return false;
             }
@@ -11208,7 +11433,15 @@ window.STUI = {
                account is created. The link may fail here, so the
                note stays and sign in retries it, so the referral
                still lands. */
-            if(refCode){ queuePendingReferral(refCode); linkPendingReferral(email, pw); }
+            if(refCode){
+              if(rj.referral_linked === true || (rj.profile && rj.profile.referred_by_code)){
+                /* The server linked the code during registration
+                   itself, so nothing stays queued to retry. */
+                clearPendingReferral();
+              } else {
+                queuePendingReferral(refCode); linkPendingReferral(email, pw);
+              }
+            }
             state.registered = true; state.verified = false; state.regDraft = null;
             state.authScreen = "code"; state.authError = "";
             setAuthBusy("");
@@ -12178,6 +12411,9 @@ window.ST = {
   isAdmin: isAdmin,
   verifyPremiumPayment: verifyPremiumPayment,
   startPremiumPayment: startPremiumPayment,
+  startVipPayment: startVipPayment,
+  createPaymentIntent: createPaymentIntent,
+  cancelPendingPayment: cancelPendingPayment,
   pendingPaymentFor: pendingPaymentFor,
   recordPendingPayment: recordPendingPayment,
   clearPendingPayment: clearPendingPayment,
