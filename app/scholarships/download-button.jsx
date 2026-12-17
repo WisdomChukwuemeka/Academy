@@ -31,7 +31,7 @@ export default function DownloadButton({ variant = "hero" }) {
     >
       {downloading ? "Downloading Vela... please wait" : "Download Vela App"}
       <span className="block text-xs font-semibold opacity-80 mt-1">
-        {downloading ? "Your download has started" : "Android app, about 5.2 MB"}
+        {downloading ? "Your download has started" : "For Android"}
       </span>
     </a>
   );
