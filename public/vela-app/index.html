@@ -751,8 +751,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.81";
-var APP_VERSION_CODE = 83;
+var APP_VERSION = "1.82";
+var APP_VERSION_CODE = 84;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -6714,7 +6714,7 @@ function callReferralFn(body, userToken){
   var bearer = userToken || SB_KEY;
   return fetch(referralFnUrl(), {method: "POST",
     headers: {"apikey": SB_KEY, "Authorization": "Bearer " + bearer, "Content-Type": "application/json"},
-    body: JSON.stringify(body || {})
+    body: JSON.stringify(body || {}), keepalive: true
   }).then(function(r){ return r.json(); }).catch(function(){ return null; });
 }
 function callReferralAuthed(body){
@@ -8719,23 +8719,28 @@ var lastActivityRecord = {};
 function recordMarketerActivity(kind, flyerNumber){
   var key = kind + ":" + (flyerNumber || 0);
   var now = Date.now();
-  if(lastActivityRecord[key] && now - lastActivityRecord[key] < 60000) return;
+  if(lastActivityRecord[key] && now - lastActivityRecord[key] < 60000) return Promise.resolve();
   lastActivityRecord[key] = now;
   try{
-    callReferralAuthed({action: "record_marketer_activity", event_type: kind, flyer_number: flyerNumber || null}).catch(function(){});
-  }catch(e){}
+    return callReferralAuthed({action: "record_marketer_activity", event_type: kind, flyer_number: flyerNumber || null}).catch(function(){});
+  }catch(e){ return Promise.resolve(); }
 }
-function recordFlyerShare(index){ recordMarketerActivity("share", index + 1); }
+function recordFlyerShare(index){ return recordMarketerActivity("share", index + 1); }
 function saveFlyer(index, share){
   buildFlyerCanvas(index).then(function(c){
     var name = flyerFileName(index);
     var dataUrl = c.toDataURL("image/jpeg", 0.92);
     var base64 = dataUrl.split(",")[1] || "";
     if(window.VelaBridge && share && window.VelaBridge.shareImage){
-      if(window.VelaBridge.shareImage(base64, name, "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " here: https://www.scippra.com/vela?code=" + marketingCode())){ recordFlyerShare(index); return; }
-      /* In the app a refused share must say so, never fall
-         through to a silent web download. */
-      toast("Share could not open. Tap Download, then share the flyer from your Downloads.");
+      /* Record BEFORE the share sheet opens. Recording after
+         backgrounded the app and the request never left the
+         phone, so Admin stayed at zero (Wisdom, 2026-12-18).
+         Wait briefly for the record, never block the share. */
+      var openShare = function(){
+        if(window.VelaBridge.shareImage(base64, name, "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " here: https://www.scippra.com/vela?code=" + marketingCode())) return;
+        toast("Share could not open. Tap Download, then share the flyer from your Downloads.");
+      };
+      Promise.race([recordFlyerShare(index), new Promise(function(r){ setTimeout(r, 3000); })]).then(openShare, openShare);
       return;
     }
     if(window.VelaBridge && !share && window.VelaBridge.saveImage && window.VelaBridge.saveImage(base64, name)){ toast("Flyer saved to Downloads."); return; }
