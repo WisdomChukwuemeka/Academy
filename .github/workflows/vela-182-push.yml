@@ -1,0 +1,36 @@
+name: Vela 1.82 flyer sharing monitor one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-182-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Guard and decode
+        run: |
+          grep -q '"versionCode": 83' public/downloads/vela-version.json
+          rm -f /tmp/bundle.zip; cat .vela182-push/part*.b64 | tr -d "[:space:]" | base64 -d > /tmp/bundle.zip
+          echo "a820e99128d2f07c818f49e2c00b4eade1da88b29645f14c3eb99d0ed27ad879  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+          echo "4b8faf604d07f570c116fd8c208d32d8277e9ae4016f446d4cc0b8cb7bb1fdb6  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.82"' public/vela-app/index.html
+          grep -q 'create_intent' public/vela-app/index.html
+          grep -q 'fetchFreeVisibleLimit' public/vela-app/index.html
+          grep -q 'Free scholarships' public/vela-app/admin/assets/index-bsnpwcs4.js
+          grep -q 'Plan access' public/vela-app/admin/assets/index-bsnpwcs4.js
+          grep -q 'getMarketerPlanAccess' public/vela-app/admin/admin-shim.js
+          grep -q 'Flyer sharing' public/vela-app/admin/assets/index-bsnpwcs4.js
+          grep -q 'getFlyerShares' public/vela-app/admin/admin-shim.js
+          grep -q 'record_link_click' public/vela-app/index.html
+          grep -q 'Download Vela App' app/scholarships/download-button.jsx
+          test -f public/vela-app/marketing/flyer5.jpg
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm .github/workflows/vela-182-push.yml; rm -rf .vela182-push
+          git add -A public/vela-app public/downloads .github/workflows/vela-182-push.yml .vela182-push
+          git commit -m "Vela 1.82 flyer sharing monitor"; git push
