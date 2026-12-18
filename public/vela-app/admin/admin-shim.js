@@ -109,6 +109,7 @@
     marketer_detail: true,
     get_marketer_target: true,
     get_free_visible_limit: true,
+    get_marketer_plan_access: true,
   };
   var READ_ATTEMPTS = 2;
   var ATTEMPT_TIMEOUT_MS = 8000;
@@ -2297,6 +2298,63 @@
       );
     },
 
+    // Global plan access for every marketer (Vela 1.79):
+    // counts for the Plan access page in Admin More, and the
+    // bulk Premium and VIP switches. Paid personal plans are
+    // counted apart on the server and never changed here.
+    getMarketerPlanAccess: function (args, adminKey) {
+      return postToStatsFunction({ action: "get_marketer_plan_access" }, adminKey).then(
+        function (body) {
+          var root = asRecord(body);
+          if (!root || root.ok !== true || typeof root.marketers_total !== "number") {
+            return { loaded: false };
+          }
+          return {
+            loaded: true,
+            marketers_total: asNumber(root.marketers_total),
+            premium_on: asNumber(root.premium_on),
+            premium_off: asNumber(root.premium_off),
+            vip_on: asNumber(root.vip_on),
+            vip_off: asNumber(root.vip_off),
+            premium_all_on: root.premium_all_on === true,
+            vip_all_on: root.vip_all_on === true,
+            paid_premium: asNumber(root.paid_premium),
+            paid_vip: asNumber(root.paid_vip),
+          };
+        },
+        function () { return { loaded: false }; },
+      );
+    },
+
+    setMarketerPlanAccess: function (args, adminKey) {
+      return postToStatsFunction(
+        { action: "set_marketer_plan_access", access: args ? args.access : undefined, locked: args ? args.locked : undefined },
+        adminKey,
+      ).then(
+        function (body) {
+          var root = asRecord(body);
+          if (root && root.ok === true && typeof root.marketers_total === "number") {
+            return {
+              ok: true,
+              error: "",
+              updated: asNumber(root.updated),
+              marketers_total: asNumber(root.marketers_total),
+              premium_on: asNumber(root.premium_on),
+              premium_off: asNumber(root.premium_off),
+              vip_on: asNumber(root.vip_on),
+              vip_off: asNumber(root.vip_off),
+              premium_all_on: root.premium_all_on === true,
+              vip_all_on: root.vip_all_on === true,
+              paid_premium: asNumber(root.paid_premium),
+              paid_vip: asNumber(root.paid_vip),
+            };
+          }
+          return { ok: false, error: root && asText(root.error) ? asText(root.error) : SAVE_FAILED_MESSAGE, updated: 0 };
+        },
+        function () { return { ok: false, error: SAVE_FAILED_MESSAGE, updated: 0 }; },
+      );
+    },
+
     removeMarketer: function (args, adminKey) {
       var email = emailOf(args);
       return postToStatsFunction(
@@ -2515,6 +2573,8 @@
     setPremiumPrice: true,
     setSearchLimit: true,
     setFreeVisibleLimit: true,
+    setMarketerAccess: true,
+    setMarketerPlanAccess: true,
     setMarketerTarget: true,
     setVipPrice: true,
     setWithdrawalLimits: true,
