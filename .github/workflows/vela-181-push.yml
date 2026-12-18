@@ -1,0 +1,37 @@
+name: Vela 1.81 flyer sharing monitor one time push
+on:
+  push:
+    paths:
+      - .github/workflows/vela-181-push.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Guard and decode
+        run: |
+          grep -q '"versionCode": 82' public/downloads/vela-version.json
+          rm -f /tmp/bundle.zip; cat .vela181-push/part*.b64 | tr -d "[:space:]" | base64 -d > /tmp/bundle.zip
+          echo "652a6bf0a7ce3869e2a87f4c9f390b4bdb329549c5d4d48a321c49dec9f4a3b2  /tmp/bundle.zip" | sha256sum -c -
+          unzip -o /tmp/bundle.zip
+          rm -f public/vela-app/admin/assets/index-r61paqvs.js
+          echo "cc7af0c1239e7dd6b51aa6709433ffeb1591684736a2e9e1dae571a9c106fd5c  public/downloads/vela.apk" | sha256sum -c -
+          grep -q 'var APP_VERSION = "1.81"' public/vela-app/index.html
+          grep -q 'create_intent' public/vela-app/index.html
+          grep -q 'fetchFreeVisibleLimit' public/vela-app/index.html
+          grep -q 'Free scholarships' public/vela-app/admin/assets/index-bsnpwcs4.js
+          grep -q 'Plan access' public/vela-app/admin/assets/index-bsnpwcs4.js
+          grep -q 'getMarketerPlanAccess' public/vela-app/admin/admin-shim.js
+          grep -q 'Flyer sharing' public/vela-app/admin/assets/index-bsnpwcs4.js
+          grep -q 'getFlyerShares' public/vela-app/admin/admin-shim.js
+          grep -q 'record_link_click' public/vela-app/index.html
+          grep -q 'Download Vela App' app/scholarships/download-button.jsx
+          test -f public/vela-app/marketing/flyer5.jpg
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm .github/workflows/vela-181-push.yml; rm -rf .vela181-push .vela179-push
+          git add -A public/vela-app public/downloads .github/workflows/vela-181-push.yml .vela181-push .vela179-push
+          git commit -m "Vela 1.81 flyer sharing monitor"; git push
