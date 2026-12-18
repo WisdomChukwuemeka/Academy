@@ -33,5 +33,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm .github/workflows/vela-181-push.yml; rm -rf .vela181-push .vela179-push
-          git add -A public/vela-app public/downloads .github/workflows/vela-181-push.yml .vela181-push .vela179-push
+          git add -A public/vela-app public/downloads .github/workflows/vela-181-push.yml .vela181-push
           git commit -m "Vela 1.81 flyer sharing monitor"; git push
