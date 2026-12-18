@@ -2355,6 +2355,17 @@
       );
     },
 
+    getFlyerShares: function (args, adminKey) {
+      return postToStatsFunction({ action: "get_flyer_shares" }, adminKey).then(
+        function (body) {
+          var root = asRecord(body);
+          if (!root || root.ok !== true || !Array.isArray(root.rows)) return { loaded: false };
+          return { loaded: true, total_shares: asNumber(root.total_shares), shares_today: asNumber(root.shares_today), total_copies: asNumber(root.total_copies), copies_today: asNumber(root.copies_today), total_clicks: asNumber(root.total_clicks), clicks_today: asNumber(root.clicks_today), sharing_marketers: asNumber(root.sharing_marketers), zero_marketers: asNumber(root.zero_marketers), marketers_total: asNumber(root.marketers_total), rows: root.rows };
+        },
+        function () { return { loaded: false }; },
+      );
+    },
+
     removeMarketer: function (args, adminKey) {
       var email = emailOf(args);
       return postToStatsFunction(

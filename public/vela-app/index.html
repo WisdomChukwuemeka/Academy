@@ -751,8 +751,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.80";
-var APP_VERSION_CODE = 82;
+var APP_VERSION = "1.81";
+var APP_VERSION_CODE = 83;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -4712,6 +4712,11 @@ if(state.profile && typeof state.profile.marketerVipAccess !== "boolean") state.
   }
   else if(!state.registered){ state.authScreen = "register"; }
   else { state.authScreen = "signin"; }
+  if(linkCode){
+    setTimeout(function(){
+      try{ callReferralFn({action: "record_link_click", code: linkCode}).catch(function(){}); }catch(e){}
+    }, 800);
+  }
 })();
 
 function todayUTC(){
@@ -8710,13 +8715,24 @@ function buildFlyerCanvas(index){
 function flyerFileName(index){
   return "vela-flyer-" + (index + 1) + "-" + marketingCode() + ".jpg";
 }
+var lastActivityRecord = {};
+function recordMarketerActivity(kind, flyerNumber){
+  var key = kind + ":" + (flyerNumber || 0);
+  var now = Date.now();
+  if(lastActivityRecord[key] && now - lastActivityRecord[key] < 60000) return;
+  lastActivityRecord[key] = now;
+  try{
+    callReferralAuthed({action: "record_marketer_activity", event_type: kind, flyer_number: flyerNumber || null}).catch(function(){});
+  }catch(e){}
+}
+function recordFlyerShare(index){ recordMarketerActivity("share", index + 1); }
 function saveFlyer(index, share){
   buildFlyerCanvas(index).then(function(c){
     var name = flyerFileName(index);
     var dataUrl = c.toDataURL("image/jpeg", 0.92);
     var base64 = dataUrl.split(",")[1] || "";
     if(window.VelaBridge && share && window.VelaBridge.shareImage){
-      if(window.VelaBridge.shareImage(base64, name, "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " here: https://www.scippra.com/vela?code=" + marketingCode())) return;
+      if(window.VelaBridge.shareImage(base64, name, "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " here: https://www.scippra.com/vela?code=" + marketingCode())){ recordFlyerShare(index); return; }
       /* In the app a refused share must say so, never fall
          through to a silent web download. */
       toast("Share could not open. Tap Download, then share the flyer from your Downloads.");
@@ -8728,7 +8744,7 @@ function saveFlyer(index, share){
       var file = null;
       try{ file = new File([blob], name, {type: "image/jpeg"}); }catch(e){}
       if(share && file && navigator.share && navigator.canShare && navigator.canShare({files: [file]})){
-        navigator.share({files: [file], title: "Vela Scholarships", text: "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " here: https://www.scippra.com/vela?code=" + marketingCode()}).catch(function(){});
+        recordFlyerShare(index); navigator.share({files: [file], title: "Vela Scholarships", text: "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " here: https://www.scippra.com/vela?code=" + marketingCode()}).catch(function(){});
         return;
       }
       var a = document.createElement("a");
@@ -11124,7 +11140,7 @@ window.STUI = {
   copyMktCode: function(){
     var code = (state.wallet && state.wallet.marketing_code) || "";
     if(!code){ toast("Your marketing code is not ready yet."); return; }
-    copyText(code).then(function(ok){ toast(ok ? "Code copied." : "Copy did not work. Your code is " + code); });
+    copyText(code).then(function(ok){ if(ok) recordMarketerActivity("copy", null); toast(ok ? "Code copied." : "Copy did not work. Your code is " + code); });
   },
   copyRefLink: function(){
     var code = state.myCode || "";
@@ -11141,7 +11157,7 @@ window.STUI = {
     var code = (state.wallet && state.wallet.marketing_code) || "";
     if(!code){ toast("Your marketing code is not ready yet."); return; }
     var link = codeShareLink(code);
-    copyText(link).then(function(ok){ toast(ok ? "Share link copied." : "Copy did not work. Your link is " + link); });
+    copyText(link).then(function(ok){ if(ok) recordMarketerActivity("copy", null); toast(ok ? "Share link copied." : "Copy did not work. Your link is " + link); });
   },
   shareMktLink: function(){
     var code = (state.wallet && state.wallet.marketing_code) || "";
