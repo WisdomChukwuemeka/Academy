@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-18",
- "lastChecked": "2026-12-18",
+ "updated": "2026-12-19",
+ "lastChecked": "2026-12-19",
  "scholarships": [
   {
    "id": "commonwealth-shared",
@@ -3359,6 +3359,198 @@
    "fit": "Research study in Mauritius with capped fees, a part support living allowance and return airfare. Strong for MPhil and PhD applicants who can secure a supervisor and cover the extra costs.",
    "levels": [
     "Masters",
+    "PhD"
+   ]
+  },
+  {
+   "id": "wasop-phd-west-africa",
+   "name": "WASOP Pillar 3 PhD Scholarships, West Africa",
+   "body": "European Union, coordinated by IUCN and implemented by Ucoopia",
+   "uni": "PhD host university and laboratory in one of the 13 WASOP coastal countries",
+   "uniShort": "WASOP host university",
+   "country": "West Africa",
+   "tags": [
+    "Africa"
+   ],
+   "scope": "Nationals of 13 West African coastal countries including Nigeria",
+   "funding": "part",
+   "covers": "Ten PhD grants for 36 months covering university tuition fees for three years, a monthly living allowance in line with West African standards and an annual research budget for fieldwork, analyses, small equipment and consumables. The official call does not state the amounts and does not mention flights, accommodation, visa costs or health insurance, so it is not listed as fully funded here.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": false
+   },
+   "eligibility": "English test: No named English test. You must be proficient in French and or English. Nationals of Benin, Cabo Verde, Cote d Ivoire, The Gambia, Ghana, Guinea, Guinea Bissau, Liberia, Mauritania, Nigeria, Senegal, Sierra Leone and Togo can apply, so Nigerians can apply. You need a Masters 2 degree in a discipline relevant to the call by the deadline, and you must be enrolled in the first year of a PhD in 2026 to 2027 or show pre enrolment, admission or possible admission subject to funding. Proof of enrolment, pre enrolment or conditional admission is required, so an offer or admission document is needed. You need the written agreement of an authorised PhD supervisor and a host laboratory. A valid identity card or passport is required. Proof of funds is not listed. Employment evidence is not required at application, but employed applicants who are selected must prove full time availability before signing the contract, and a statement on employment status is included where applicable.",
+   "courses": [
+    "PhD research on marine and coastal biodiversity and ecology",
+    "PhD research on fisheries management",
+    "PhD research on marine and coastal dynamics, erosion and flooding",
+    "PhD research on coastal forestry and blue carbon",
+    "PhD research on modelling of marine and coastal ecosystems"
+   ],
+   "courseNote": "Your project must fall within at least one of the seven official thematic areas, which also include economic and social anthropology and legal and institutional frameworks, and the main fieldwork must be in one of the 13 countries. Apply online only through the form linked in the official call. Questions had to be sent in writing by 20 December 2026. The thesis proposal is at most 5 pages and is sent in both PDF and Word formats, with a provisional 3 year research budget.",
+   "deadlineDate": "2026-12-30",
+   "deadlineLabel": "30 December 2026 at 23:59 GMT",
+   "openedDate": "2026-11-10",
+   "openedKind": "opened",
+   "isNew": true,
+   "applyUrl": "https://www.eeas.europa.eu/delegations/liberia/call-proposals-wasop-programme-pillar-3_en?s=104",
+   "sourceName": "European External Action Service and Ucoopia official call",
+   "applyLabel": "Apply through the official WASOP call page",
+   "docs": [
+    "passport",
+    "transcripts",
+    "degree-cert",
+    "references",
+    "cv",
+    "offer-letter",
+    "research-proposal"
+   ],
+   "fit": "Three years of tuition, living allowance and research budget for a marine or coastal PhD in West Africa, with amounts and flights not stated in the official call.",
+   "levels": [
+    "PhD"
+   ]
+  },
+  {
+   "id": "anso-cas-twas-phd",
+   "name": "ANSO CAS TWAS UNESCO PhD Scholarship, China",
+   "body": "Alliance of International Science Organizations, Chinese Academy of Sciences and TWAS UNESCO",
+   "uni": "University of Science and Technology of China, University of Chinese Academy of Sciences and CAS institutes",
+   "uniShort": "USTC, UCAS and CAS institutes",
+   "country": "China",
+   "tags": [
+    "All"
+   ],
+   "scope": "Nationals of eligible developing countries including Nigeria",
+   "funding": "part",
+   "covers": "Up to 40 PhD places for up to 4 years with a tuition waiver, a monthly stipend of 6000 or 7000 Chinese yuan depending on the university qualification test for up to 48 months, health insurance, an application fee waiver, an international travel allowance for one trip from your home country to China and a one time visa allowance. Return travel home and accommodation are not listed, and the travel and visa items are paid by TWAS UNESCO only if you are eligible, so it is not listed as fully funded here.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": true,
+    "home": false
+   },
+   "eligibility": "English test: No named English test on the official TWAS page. You should be proficient in English or Chinese and meet the admission criteria for international students at USTC or UCAS, so check your chosen university for its own language rules. You must not hold Chinese citizenship and you must be a national of an eligible developing country, and Nigeria is on the official TWAS list, so Nigerians can apply. PhD applicants must be born after 1 January 1992 and hold a masters degree. No university offer letter is needed before applying, you apply for admission and the scholarship together in the USTC or UCAS system. Proof of funds, an international passport document and employment evidence are not listed on the official TWAS page, so check the USTC or UCAS application guide for the documents it asks for. You must not apply to both USTC and UCAS at the same time.",
+   "courses": [
+    "Doctoral programmes in agricultural sciences",
+    "Doctoral programmes in biological, medical and health sciences",
+    "Doctoral programmes in chemical, engineering and mathematical sciences",
+    "Doctoral programmes in astronomy, space, earth and physical sciences",
+    "Doctoral programmes in social and economic sciences"
+   ],
+   "courseNote": "Choose the CAS ANSO Scholarship in the USTC or UCAS admission system and tick the box for the ANSO CAS TWAS UNESCO PhD Scholarship. Ten of the up to 40 places are prioritised for climate related research, with preference for applicants from least developed countries and female applicants. Referees must also submit by the deadline. Anyone already in China at the time of application is not eligible for a travel subsidy.",
+   "deadlineDate": "2027-02-28",
+   "deadlineLabel": "28 February 2027, Beijing time, for applicants and referees",
+   "openedDate": "2026-11-17",
+   "openedKind": "opened",
+   "isNew": true,
+   "applyUrl": "https://twas.org/opportunity/anso-cas-twasunesco-phd-scholarship",
+   "sourceName": "TWAS UNESCO",
+   "applyLabel": "Apply through the official TWAS page",
+   "docs": [
+    "transcripts",
+    "degree-cert",
+    "references",
+    "cv",
+    "research-proposal"
+   ],
+   "fit": "Tuition waiver and a strong monthly stipend for a science PhD in China, with one trip to China covered and return travel and accommodation not listed.",
+   "levels": [
+    "PhD"
+   ]
+  },
+  {
+   "id": "sheffield-ferguson-masters",
+   "name": "Allan and Nesta Ferguson Charitable Trust Masters Scholarships, University of Sheffield",
+   "body": "University of Sheffield with the Allan and Nesta Ferguson Charitable Trust",
+   "uni": "University of Sheffield, United Kingdom",
+   "uniShort": "University of Sheffield",
+   "country": "United Kingdom",
+   "tags": [
+    "All"
+   ],
+   "scope": "Students permanently domiciled in listed low and lower middle income countries including Nigeria",
+   "funding": "part",
+   "covers": "Three scholarships for September 2027 entry, each with a full tuition fee waiver and a maintenance stipend of 12500 pounds paid in four equal instalments. Flights, visa costs and health cover are not listed, and no money is paid until you have registered in person and opened a UK bank account, so it is not listed as fully funded here.",
+   "coverBits": {
+    "tuition": true,
+    "living": true,
+    "flights": false,
+    "home": false
+   },
+   "eligibility": "English test: The scholarship does not include support for pre sessional English courses or assessments, and no English test is named on the scholarship page, so check your course page for its English requirement. You must be permanently domiciled in a listed country, and Nigeria is on the official list, so Nigerians living in Nigeria can apply. You must hold an offer for one of the five listed courses by 7 May 2027, so an offer letter is required, and course applications can take up to four weeks. You must not already hold a qualification at the same or a higher level, and you must not have previously studied outside your country of residence. Proof of funds, an international passport document and employment certificates are not listed on the scholarship page, although the panel looks for examples of work experience in international development in your course application.",
+   "courses": [
+    "International Development MSc",
+    "International Journalism MA",
+    "International Law and Global Justice LLM",
+    "International Political Economy MA",
+    "International Public and Political Communication MA"
+   ],
+   "courseNote": "Only these five one year masters courses qualify, full time and in person from Autumn 2027. There is no open scholarship form. Shortlisted applicants are invited to apply on 14 May 2027 based on their course application, and invited applicants must submit the form by 1pm UK time on 1 June 2027. Your offer must become unconditional before 2 August 2027. The scholarship cannot be combined with other funding and cannot be deferred.",
+   "deadlineDate": "2027-06-01",
+   "deadlineLabel": "1 June 2027 at 1pm UK time for invited applicants, course offer needed by 7 May 2027",
+   "openedDate": "2026-12-19",
+   "openedKind": "added",
+   "isNew": true,
+   "applyUrl": "https://sheffield.ac.uk/international/fees-and-funding/scholarships/postgraduate/ferguson",
+   "sourceName": "University of Sheffield",
+   "applyLabel": "Apply through the University of Sheffield official page",
+   "docs": [
+    "transcripts",
+    "degree-cert",
+    "references",
+    "personal-statement",
+    "offer-letter",
+    "cv"
+   ],
+   "fit": "Full tuition waiver plus 12500 pounds maintenance for five development related masters courses at Sheffield, with flights not listed and selection by invitation only.",
+   "levels": [
+    "Masters"
+   ]
+  },
+  {
+   "id": "ghent-bof-global-south-phd",
+   "name": "Ghent University BOF Doctoral Scholarships for Candidates from the Global South, Belgium",
+   "body": "Ghent University Special Research Fund, BOF",
+   "uni": "Ghent University, Belgium, with a partner university in the Global South",
+   "uniShort": "Ghent University",
+   "country": "Belgium",
+   "tags": [
+    "All"
+   ],
+   "scope": "Nationals of listed Global South countries including Nigeria",
+   "funding": "part",
+   "covers": "Fifteen sandwich PhD scholarships each year. Ghent University funds only the 24 months you research in Ghent, at about 2850 euros a month, and your Ghent supervisor receives a bench fee of 310 euros a month plus an 8000 euro travel budget for part of the operational and travelling costs. The other 24 months in the South must be funded in full by your partner institution or another funder, so it is not listed as fully funded here.",
+   "coverBits": {
+    "tuition": false,
+    "living": true,
+    "flights": true,
+    "home": false
+   },
+   "eligibility": "English test: No named English test in the official call, and application forms must be submitted in English. You must come from and hold the nationality of a listed Global South country, and Nigeria is on the official 2027 country list, so Nigerians can apply. You need the full support of a Ghent University professor as supervisor and a supervisor at a partner university or research centre in the South, so supervisor agreement is required rather than a standard offer letter. Co funding is mandatory, your partner must state in writing that you will receive a full time local PhD scholarship or salary for 24 months and be exempted from teaching and other duties beyond 10 percent of your time, which is the proof of funds for the South period. An international passport document and employment evidence are not listed in the official call pages checked. At 1 October 2027 at least 36 months of doctoral research must still be needed to complete your PhD.",
+   "courses": [
+    "PhD research in any field relevant to the South North context, Ghent University degree or joint PhD"
+   ],
+   "courseNote": "The 48 month PhD is split between 24 months in Ghent in at least two stays, starting and ending in Ghent, and at least 24 months of locally funded research in the South in between. The first Ghent stay must start between 1 October 2027 and 28 February 2028. Exception requests on the funding or mobility scheme must be sent by 15 January 2027. Submit the application form in English by email to the address on the official page, and your Ghent supervisor sends advice on you and on the ethical and biosafety context.",
+   "deadlineDate": "2027-02-09",
+   "deadlineLabel": "9 February 2027 at 23:59 Belgian time, exception requests by 15 January 2027",
+   "openedDate": "2026-12-19",
+   "openedKind": "added",
+   "isNew": true,
+   "applyUrl": "https://www.ugent.be/en/research/funding/bof/dos/docos.htm",
+   "sourceName": "Ghent University",
+   "applyLabel": "Apply through the Ghent University official page",
+   "docs": [
+    "transcripts",
+    "degree-cert",
+    "references",
+    "cv",
+    "research-proposal",
+    "proof-funds"
+   ],
+   "fit": "About 2850 euros a month for 24 months in Ghent within a sandwich PhD, provided your home partner funds the other 24 months in full.",
+   "levels": [
     "PhD"
    ]
   }
