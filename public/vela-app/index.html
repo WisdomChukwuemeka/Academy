@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vela</title>
+<meta name="description" content="Find fully funded scholarships on Vela, track your documents and never miss a deadline.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vela">
+<meta property="og:title" content="Vela Scholarships">
+<meta property="og:description" content="Find fully funded scholarships on Vela, track your documents and never miss a deadline.">
+<meta property="og:url" content="https://www.scippra.com/vela">
+<meta property="og:image" content="https://www.scippra.com/scholarships/vela-hero.webp">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14532D">
 <meta name="mobile-web-app-capable" content="yes">
@@ -751,8 +759,8 @@ video::-webkit-media-controls-overflow-button{display:none}
 })();
 var DATA_URL = "https://www.scippra.com/downloads/scholarships.json";
 var VERSION_URL = "https://www.scippra.com/downloads/vela-version.json";
-var APP_VERSION = "1.82";
-var APP_VERSION_CODE = 84;
+var APP_VERSION = "1.83";
+var APP_VERSION_CODE = 85;
 var SEED = {
  "updated": "2026-12-13",
  "lastChecked": "13 December 2026",
@@ -6745,14 +6753,21 @@ function callPipelineAuthed(body){
 function codeShareLink(code){
   return "https://www.scippra.com/vela?code=" + encodeURIComponent(String(code || "").toUpperCase());
 }
+function shareCodeText(code){
+  /* WhatsApp only makes a link tappable in a plain text message,
+     and it can glue a separate url field onto the text. So the
+     full link travels inside the text, alone on its own line,
+     with nothing after it (Wisdom, 2026-12-19). */
+  return "Register on Vela and find fully funded scholarships made for you:\n" + codeShareLink(code);
+}
 function shareCodeLink(code){
   var link = codeShareLink(code);
-  var text = "Register on Vela and find fully funded scholarships made for you: " + link;
+  var text = shareCodeText(code);
   try{
     if(window.VelaBridge && window.VelaBridge.shareText && window.VelaBridge.shareText(text)) return;
   }catch(e){}
   if(navigator.share){
-    navigator.share({title: "Vela", text: text, url: link}).catch(function(){});
+    navigator.share({title: "Vela", text: text}).catch(function(){});
     return;
   }
   copyText(link).then(function(ok){ toast(ok ? "Share link copied." : "Copy did not work. Your link is " + link); });
@@ -8669,7 +8684,8 @@ function renderWeeklyFlyers(){
     var f = WEEKLY_FLYERS[i];
     h += '<div class="flycard"><div class="flywrap"><img src="' + f.file + '" alt="Vela weekly flyer ' + (i + 1) + '">';
     h += '<span class="flypill" style="right:' + (f.pillX * 100) + '%;top:' + (f.pillY * 100) + '%;color:' + f.labelColor + ';text-shadow:0 1px 6px ' + f.shadow + '"><span>Use my code</span><b style="color:' + f.codeColor + '">' + esc(code || "YOURCODE") + '</b></span></div>';
-    h += '<div class="rowbtns" style="margin-top:12px"><button class="btn apply" style="flex:1" onclick="STUI.downloadFlyer(' + i + ')">Download</button><button class="btn ghost" style="flex:1" onclick="STUI.shareFlyer(' + i + ')">Share</button></div>';
+    h += '<div class="rowbtns" style="margin-top:12px"><button class="btn apply" style="flex:1" onclick="STUI.downloadFlyer(' + i + ')">Download</button><button class="btn ghost" style="flex:1" onclick="STUI.shareFlyer(' + i + ')">Share flyer</button><button class="btn ghost" style="flex:1" onclick="STUI.shareMktLink()">Share link</button></div>';
+    h += '<p class="helptext" style="text-align:center;margin-top:8px">On WhatsApp, share the flyer first, then share the link as its own message so people can tap it.</p>';
     h += '<p class="helptext" style="text-align:center;margin-top:8px">Design ' + (i + 1) + ' of ' + WEEKLY_FLYERS.length + '</p></div>';
   }
   return h;
@@ -8737,7 +8753,7 @@ function saveFlyer(index, share){
          phone, so Admin stayed at zero (Wisdom, 2026-12-18).
          Wait briefly for the record, never block the share. */
       var openShare = function(){
-        if(window.VelaBridge.shareImage(base64, name, "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " here: https://www.scippra.com/vela?code=" + marketingCode())) return;
+        if(window.VelaBridge.shareImage(base64, name, "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + ".\n" + codeShareLink(marketingCode()))) return;
         toast("Share could not open. Tap Download, then share the flyer from your Downloads.");
       };
       Promise.race([recordFlyerShare(index), new Promise(function(r){ setTimeout(r, 3000); })]).then(openShare, openShare);
@@ -8749,7 +8765,7 @@ function saveFlyer(index, share){
       var file = null;
       try{ file = new File([blob], name, {type: "image/jpeg"}); }catch(e){}
       if(share && file && navigator.share && navigator.canShare && navigator.canShare({files: [file]})){
-        recordFlyerShare(index); navigator.share({files: [file], title: "Vela Scholarships", text: "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + " here: https://www.scippra.com/vela?code=" + marketingCode()}).catch(function(){});
+        recordFlyerShare(index); navigator.share({files: [file], title: "Vela Scholarships", text: "Find fully funded scholarships on Vela. Use my marketing code " + marketingCode() + ".\n" + codeShareLink(marketingCode())}).catch(function(){});
         return;
       }
       var a = document.createElement("a");
